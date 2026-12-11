@@ -506,6 +506,8 @@ pub struct Playlist {
     pub duration_ms: u64,
     pub is_owner: bool,
     pub saved: bool,
+    #[serde(default)]
+    pub category: Option<CategoryRef>,
     pub tracks: Vec<PlaylistTrack>,
 }
 
@@ -518,6 +520,9 @@ pub struct CreatePlaylistRequest {
     pub visibility: Option<Visibility>,
     #[serde(default)]
     pub track_ids: Vec<TrackId>,
+    /// Category slug, so the playlist shows up on that category page when public.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -528,11 +533,18 @@ pub struct UpdatePlaylistRequest {
     pub description: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visibility: Option<Visibility>,
+    /// Category slug; an empty string clears it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PlaylistTracksRequest {
     pub track_ids: Vec<TrackId>,
+    /// On add only: one position per id, to put removed tracks back where they were (Undo).
+    /// Empty appends at the end.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub positions: Vec<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

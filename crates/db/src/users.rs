@@ -1,13 +1,14 @@
 //! Own profile edits, taste onboarding, public profiles and user follows.
 
 use api_types::*;
-use nada_core::media::{cover_size_key, UrlSigner};
 use nada_core::users::ProfileEdit;
 use nada_core::AppResult;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::catalog::ArtistRow;
 use crate::db_err;
+use crate::playlists::PlaylistRow;
 use crate::rows::{TrackRow, UserRefRow, TRACK_LISTED, TRACK_SELECT, USER_REF_COLS};
 
 const PROFILE_LIST_MAX: i64 = 50;
@@ -67,25 +68,6 @@ pub async fn set_onboarded(db: &PgPool, me: UserId) -> AppResult<()> {
 }
 
 // ---------------------------------------------------------------- taste (M04)
-
-#[derive(Debug, Clone, sqlx::FromRow)]
-pub struct ArtistRow {
-    pub id: Uuid,
-    pub name: String,
-    pub image_key: Option<String>,
-    pub track_count: i64,
-}
-
-impl ArtistRow {
-    pub fn to_summary(&self, signer: &dyn UrlSigner) -> ArtistSummary {
-        ArtistSummary {
-            id: ArtistId(self.id),
-            name: self.name.clone(),
-            image_url: signer.avatar(self.image_key.as_deref()),
-            track_count: self.track_count,
-        }
-    }
-}
 
 const PUBLIC_TRACK: &str = "t.status = 'ready' AND t.visibility = 'public' AND NOT t.hidden";
 
@@ -234,41 +216,6 @@ pub async fn stats(db: &PgPool, viewer: UserId, user: UserId) -> AppResult<Profi
         minutes_listened_30d: row.minutes_listened_30d,
         plays_30d: row.plays_30d,
     })
-}
-
-#[derive(Debug, Clone, sqlx::FromRow)]
-pub struct PlaylistRow {
-    pub id: Uuid,
-    pub title: String,
-    pub cover_key: Option<String>,
-    pub visibility: String,
-    pub track_count: i64,
-    pub updated_at: time::OffsetDateTime,
-    pub mosaic: Vec<String>,
-    pub owner_id: Uuid,
-    pub owner_username: String,
-    pub owner_display_name: String,
-    pub owner_avatar_key: Option<String>,
-}
-
-impl PlaylistRow {
-    pub fn to_summary(&self, signer: &dyn UrlSigner) -> PlaylistSummary {
-        PlaylistSummary {
-            id: PlaylistId(self.id),
-            title: self.title.clone(),
-            owner: UserRef {
-                id: UserId(self.owner_id),
-                username: self.owner_username.clone(),
-                display_name: self.owner_display_name.clone(),
-                avatar_url: signer.avatar(self.owner_avatar_key.as_deref()),
-            },
-            cover: signer.cover(self.cover_key.as_deref(), None),
-            mosaic: self.mosaic.iter().map(|k| signer.image_url(&cover_size_key(k, 300))).collect(),
-            visibility: Visibility::parse(&self.visibility).unwrap_or_default(),
-            track_count: self.track_count,
-            updated_at: self.updated_at,
-        }
-    }
 }
 
 /// Public playlists of `user`, or all of them when the viewer is the owner.
