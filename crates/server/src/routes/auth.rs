@@ -195,10 +195,10 @@ async fn refresh(State(state): State<AppState>, headers: HeaderMap, jar: CookieJ
 
 async fn logout(State(state): State<AppState>, headers: HeaderMap, jar: CookieJar) -> ApiResult<(CookieJar, StatusCode)> {
     check_csrf(&state, &headers)?;
-    if let Some(raw) = jar.get(REFRESH_COOKIE).map(|c| c.value().to_owned()) {
-        if let Some(row) = repo::find_refresh(&state.db, &tokens::sha256_hex_exact(&raw)).await? {
-            repo::revoke_family(&state.db, row.family_id).await?;
-        }
+    if let Some(raw) = jar.get(REFRESH_COOKIE).map(|c| c.value().to_owned())
+        && let Some(row) = repo::find_refresh(&state.db, &tokens::sha256_hex_exact(&raw)).await?
+    {
+        repo::revoke_family(&state.db, row.family_id).await?;
     }
     let removal = refresh_cookie(&state, String::new(), time::Duration::ZERO);
     Ok((jar.remove(removal), StatusCode::NO_CONTENT))
