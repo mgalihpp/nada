@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cover lagu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div style="position: relative; overflow: hidden; flex: none; width: {{s}}px; height: {{s}}px; border-radius: {{r}}; background: {{bg}}">
+  <div style="position: absolute; left: {{cx}}%; top: {{cy}}%; width: {{cw}}%; height: {{cw}}%; box-sizing: border-box; border-radius: 50%; background: {{c1}}; border: {{ring}}"></div>
+  <div style="position: absolute; left: 0; right: 0; top: {{by}}%; height: {{bh}}%; background: {{c2}}; transform: rotate({{rot}}deg); transform-origin: center"></div>
+  <div style="position: absolute; left: {{dx}}%; top: {{dy}}%; width: 14%; height: 14%; border-radius: 50%; background: {{c3}}"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"v":{"editor":"int","default":0,"min":0,"max":11},"s":{"editor":"int","default":160},"r":{"editor":"int","default":8},"round":{"editor":"boolean","default":false},"$preview":{"width":160,"height":160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const V = [
+      ['#2B1B4F', '#FFB13D', '#A99BFF', '#F4F2EE', 18, 46, 64, 0, 0, -12],
+      ['#0F3B3A', '#7FE3C8', '#164F4C', '#FFB13D', 52, -10, 70, 1, 0, 0],
+      ['#5A1F2B', '#FF8A80', '#3A121B', '#FFD08A', -14, 30, 58, 0, 1, 18],
+      ['#16243F', '#8FB8FF', '#FFB13D', '#16243F', 30, 30, 40, 1, 0, -30],
+      ['#3D2A12', '#FFB13D', '#6B4A1F', '#F4F2EE', 50, 50, 80, 0, 1, 0],
+      ['#1E1E24', '#F4F2EE', '#FF6B6B', '#FFB13D', 8, 8, 50, 1, 0, 24],
+      ['#24133A', '#FF7AC8', '#5B3B8C', '#7FE3C8', 40, 58, 70, 0, 0, 10],
+      ['#0E2A1C', '#B7F37A', '#15402A', '#F4F2EE', -20, -20, 90, 1, 1, 0],
+      ['#3A1630', '#FFB13D', '#FF7AC8', '#2B1B4F', 56, 12, 46, 0, 0, -40],
+      ['#122E3B', '#FFD08A', '#2F6F86', '#F4F2EE', 22, 60, 56, 0, 1, 6],
+      ['#2A2113', '#F4F2EE', '#FFB13D', '#0B0C10', 30, 18, 52, 1, 0, -6],
+      ['#1B2340', '#A99BFF', '#FF8A80', '#F4F2EE', 46, 36, 62, 0, 1, 30]
+    ];
+    const v = V[Math.abs(Number(this.props.v ?? 0)) % 12];
+    const isRing = v[7] === 1;
+    return {
+      s: Number(this.props.s ?? 160), r: this.props.round ? '50%' : (Number(this.props.r ?? 8) + 'px'),
+      bg: v[0], c1: isRing ? 'transparent' : v[1], ring: isRing ? Math.max(3, Math.round(Number(this.props.s ?? 160) * 0.07)) + 'px solid ' + v[1] : 'none', c2: v[2], c3: v[3],
+      cx: v[4], cy: v[5], cw: v[6], by: v[8] ? 62 : 70, bh: v[8] ? 10 : 30, rot: v[9], dx: 74, dy: 14
+    };
+  }
+}
+</script>
+</body>
+</html>

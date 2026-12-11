@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Mini player dan tab bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; display: flex; flex-direction: column; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: {{ink}}">
+  <sc-if value="{{mini}}" hint-placeholder-val="{{ true }}">
+    <div style="padding: 0 8px 6px">
+      <div role="button" aria-label="Buka player: Senja di Braga, Kala Biru" style="position: relative; height: 60px; border-radius: 12px; background: {{miniBg}}; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 8px; overflow: hidden">
+        <dc-import name="Cover" v="0" s="44" r="6" hint-size="44px,44px"></dc-import>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Senja di Braga</span>
+          <span style="font-size: 12px; color: {{sub}}">Kala Biru</span>
+        </div>
+        <button aria-label="Hapus dari Lagu disukai" style="width: 44px; height: 44px; border: none; background: transparent; color: #FFB13D; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="heartf" s="22" hint-size="22px,22px"></dc-import></button>
+        <button aria-label="Jeda" style="width: 44px; height: 44px; border: none; background: transparent; color: {{ink}}; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="pause" s="22" hint-size="22px,22px"></dc-import></button>
+        <div style="position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; background: {{track}}"><div style="width: 43%; height: 2px; background: #FFB13D"></div></div>
+      </div>
+    </div>
+  </sc-if>
+  <nav aria-label="Tab utama" style="height: 74px; box-sizing: border-box; padding: 6px 8px 18px; background: {{tabBg}}; border-top: 1px solid {{line}}; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+      <a href="#" aria-current="{{t.cur}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: {{t.c}}; font-size: 11px; font-weight: 700">
+        <dc-import name="Icon" n="{{t.i}}" s="24" hint-size="24px,24px"></dc-import>
+        <span>{{t.l}}</span>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","default":"home","options":["home","search","library","upload"]},"mini":{"editor":"boolean","default":true},"light":{"editor":"boolean","default":false},"$preview":{"width":390,"height":140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'home';
+    const L = !!this.props.light;
+    const on = L ? '#15161A' : '#F4F2EE', off = L ? '#5C616C' : '#A8ADB8';
+    const tabs = [['home', 'home', 'Beranda'], ['search', 'search', 'Cari'], ['library', 'library', 'Koleksi'], ['upload', 'upload', 'Unggah']].map(([k, i, l]) => ({ i, l, c: k === a ? on : off, cur: k === a ? 'page' : 'false' }));
+    return {
+      tabs, mini: this.props.mini ?? true, ink: on, sub: off,
+      miniBg: L ? '#ECE7FF' : '#2B1B4F', track: L ? '#CFC6F5' : '#4A3A72',
+      tabBg: L ? '#FFFFFF' : '#0B0C10', line: L ? '#E7E3DC' : '#1C1F27'
+    };
+  }
+}
+</script>
+</body>
+</html>

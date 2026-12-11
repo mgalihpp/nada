@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Nada: ringkasan desain</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFB13D}a:hover{color:#FFD08A}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1040px; box-sizing: border-box; padding: 72px 80px; background: #0B0C10; color: #F4F2EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 48px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 20px; max-width: 760px">
+      <dc-import name="Logo" s="2" hint-size="220px,64px"></dc-import>
+      <h1 style="margin: 0; font-size: 56px; line-height: 64px; font-weight: 800; letter-spacing: -0.02em">Remake music player kamu, dari nol sampai detail terakhir.</h1>
+      <p style="margin: 0; font-size: 18px; line-height: 28px; color: #A8ADB8">Desain lengkap untuk desktop dan mobile. Pola tata letak, navigasi dan player diamati dan ditiru dari app musik besar yang sudah terbukti enak dipakai. Nama, logo, warna dan semua gambar di sini milik Nada sendiri.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; width: 360px; background: #14161C; border: 1px solid #262A34; border-radius: 20px; padding: 24px; box-sizing: border-box">
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #A8ADB8">ISI CANVAS</div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px"><span>Layar desktop</span><span style="font-weight: 700; color: #FFB13D">15</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px"><span>Layar mobile</span><span style="font-weight: 700; color: #FFB13D">23</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px"><span>Papan UX & gestur</span><span style="font-weight: 700; color: #FFB13D">3</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px"><span>Papan arsitektur</span><span style="font-weight: 700; color: #FFB13D">2</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px"><span>Komponen dasar</span><span style="font-weight: 700; color: #FFB13D">8</span></div>
+      <div style="font-size: 13px; line-height: 20px; color: #A8ADB8; padding-top: 8px; border-top: 1px solid #262A34">Pindah halaman lewat menu Pages di kiri atas canvas.</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+    <div style="background: #14161C; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFB13D">01 · AMATI</div>
+      <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Pola yang sudah terbukti</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 22px; color: #A8ADB8">Desktop tiga panel (sidebar koleksi, konten, panel sedang diputar) dan player bar di bawah. Mobile pakai tab bar bawah, mini player yang di-swipe ke atas jadi player penuh, chip mood di beranda.</p>
+    </div>
+    <div style="background: #14161C; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFB13D">02 · TIRU</div>
+      <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Cara kerjanya juga ditiru</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 22px; color: #A8ADB8">Player hidup di luar router jadi musik nggak putus pas pindah halaman, antrean disimpan di state global, streaming pakai HTTP range, kontrol media di lock screen. Detailnya di halaman Arsitektur.</p>
+    </div>
+    <div style="background: #14161C; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFB13D">03 · BIKIN</div>
+      <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Siap dibangun ulang</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 22px; color: #A8ADB8">Frontend React, backend Python (FastAPI) dengan PostgreSQL dan penyimpanan file. Semua fitur lama tetap ada: upload, playlist, kategori, rekomendasi, profil, mode gelap dan terang.</p>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 20px">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 16px">
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #A8ADB8">FITUR APP LAMA YANG TETAP ADA</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Masuk & daftar</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Semua lagu</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Cari lagu</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Kategori: 70-an, 80-an, galau, senang</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Rekomendasi (paling sering diputar)</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Buat, isi & hapus playlist</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Upload lagu + cover</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Hapus lagu</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Edit profil + foto</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Mode gelap & terang</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #1C1F27; font-size: 14px">Tentang app</span>
+      </div>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 16px">
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #A8ADB8">YANG BARU DI REMAKE</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Antrean & putar berikutnya</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Lirik tersinkron</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Lagu disukai</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Halaman album & artis</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Seek bar gelombang suara</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Gestur swipe</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Shortcut keyboard</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Mode offline</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Pengaturan pemutaran</span>
+        <span style="padding: 8px 14px; border-radius: 999px; background: #2A2113; color: #FFD08A; font-size: 14px">Undo setelah hapus</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

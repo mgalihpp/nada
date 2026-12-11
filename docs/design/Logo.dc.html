@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Logo Nada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: inline-flex; align-items: center; gap: {{gap}}px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: {{ink}}">
+  <svg width="{{box}}" height="{{box}}" viewBox="0 0 32 32" role="img" aria-label="Logo Nada">
+    <rect x="0" y="0" width="32" height="32" rx="9" fill="#FFB13D"></rect>
+    <rect x="7" y="13" width="3.2" height="6" rx="1.6" fill="#0B0C10"></rect>
+    <rect x="12.4" y="8" width="3.2" height="16" rx="1.6" fill="#0B0C10"></rect>
+    <rect x="17.8" y="11" width="3.2" height="10" rx="1.6" fill="#0B0C10"></rect>
+    <circle cx="24.6" cy="16" r="1.9" fill="#0B0C10"></circle>
+  </svg>
+  <span style="font-size: {{fs}}px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">nada</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"s":{"editor":"float","default":1,"min":0.5,"max":3},"light":{"editor":"boolean","default":false},"$preview":{"width":220,"height":64}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = Number(this.props.s ?? 1);
+    return { box: Math.round(30 * s), fs: Math.round(24 * s), gap: Math.round(9 * s), ink: this.props.light ? '#15161A' : '#F4F2EE' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Upload mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#A8ADB8}a:hover{color:#F4F2EE}button{font-family:'Plus Jakarta Sans', system-ui, sans-serif;cursor:pointer}input,textarea,select{font-family:'Plus Jakarta Sans', system-ui, sans-serif}
+table.t{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+table.t th{text-align:left;font-size:12px;font-weight:600;color:#A8ADB8;padding:0 12px 10px;border-bottom:1px solid #262A34}
+table.t td{padding:0 12px;height:56px;font-size:14px;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0C10; color: #F4F2EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <div style="position: absolute; inset: 0 0 140px 0; overflow: hidden; box-sizing: border-box; padding: 56px 20px 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 44px"><a href="#" aria-label="Profil kamu" style="width: 36px; height: 36px; border-radius: 999px; background: #A99BFF; color: #1B1640; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; text-decoration: none; flex: none">S</a><h1 style="margin: 0; font-size: 24px; font-weight: 800; flex: 1">Upload lagu</h1></div>
+<button style="height: 140px; border-radius: 16px; border: 2px dashed #FFB13D; background: #2A2113; color: #F4F2EE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 800 16px 'Plus Jakarta Sans', system-ui, sans-serif"><span style="width: 48px; height: 48px; border-radius: 999px; background: #FFB13D; color: #0B0C10; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="upload" s="24" hint-size="24px,24px"></dc-import></span></span>Pilih file lagu<span style="font-size: 12px; font-weight: 500; color: #A8ADB8">MP3, M4A, FLAC, WAV, OGG · maks 100 MB</span></button>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #1C1F27"><div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="color: #A8ADB8; display: inline-flex; flex: none"><dc-import name="Icon" n="note" s="20" hint-size="20px,20px"></dc-import></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">senja-di-braga.mp3</span><span style="font-size: 12px; color: #A8ADB8">8,4 MB · 3:58</span></span><span style="font-size: 12px; font-weight: 700; color: #4ADE80">Siap</span><button aria-label="Batalkan senja-di-braga.mp3" style="width: 36px; height: 36px; border-radius: 999px; border: none; background: transparent; color: #A8ADB8; display: inline-flex; align-items: center; justify-content: center; flex: none"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="close" s="16" hint-size="16px,16px"></dc-import></span></button></div><div style="height: 4px; border-radius: 999px; background: #262A34"><div style="width: 100%; height: 4px; border-radius: 999px; background: #4ADE80"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #1C1F27"><div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="color: #A8ADB8; display: inline-flex; flex: none"><dc-import name="Icon" n="note" s="20" hint-size="20px,20px"></dc-import></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">hujan-kedua.flac</span><span style="font-size: 12px; color: #A8ADB8">31,2 MB</span></span><span style="font-size: 12px; font-weight: 700; color: #FFB13D">64%</span><button aria-label="Batalkan hujan-kedua.flac" style="width: 36px; height: 36px; border-radius: 999px; border: none; background: transparent; color: #A8ADB8; display: inline-flex; align-items: center; justify-content: center; flex: none"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="close" s="16" hint-size="16px,16px"></dc-import></span></button></div><div style="height: 4px; border-radius: 999px; background: #262A34"><div style="width: 64%; height: 4px; border-radius: 999px; background: #FFB13D"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #1C1F27"><div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="color: #A8ADB8; display: inline-flex; flex: none"><dc-import name="Icon" n="note" s="20" hint-size="20px,20px"></dc-import></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">rekaman-hp.amr</span><span style="font-size: 12px; color: #A8ADB8">1,1 MB</span></span><span style="font-size: 12px; font-weight: 700; color: #FF6B6B">Format nggak didukung</span><button aria-label="Batalkan rekaman-hp.amr" style="width: 36px; height: 36px; border-radius: 999px; border: none; background: transparent; color: #A8ADB8; display: inline-flex; align-items: center; justify-content: center; flex: none"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="close" s="16" hint-size="16px,16px"></dc-import></span></button></div><div style="height: 4px; border-radius: 999px; background: #262A34"><div style="width: 100%; height: 4px; border-radius: 999px; background: #FF6B6B"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; border: 1px solid #262A34"><span style="font-size: 13px; font-weight: 700">Lanjut isi detail</span><span style="font-size: 13px; line-height: 19px; color: #A8ADB8">Upload jalan terus di belakang. Kamu boleh pindah halaman, nanti ada notifikasi pas selesai.</span><button style="height: 40px; padding: 0 20px; border-radius: 999px; background: #262A34; color: #F4F2EE; border: none; font: 700 14px 'Plus Jakarta Sans', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none">Isi judul & sampul</button></div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0"><dc-import name="MobileDock" active="upload" mini="true" light="false" hint-size="390px,140px"></dc-import></div>
+  
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

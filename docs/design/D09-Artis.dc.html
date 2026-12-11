@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Artis desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#A8ADB8}a:hover{color:#F4F2EE}button{font-family:'Plus Jakarta Sans', system-ui, sans-serif;cursor:pointer}input,textarea,select{font-family:'Plus Jakarta Sans', system-ui, sans-serif}
+table.t{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+table.t th{text-align:left;font-size:12px;font-weight:600;color:#A8ADB8;padding:0 12px 10px;border-bottom:1px solid #262A34}
+table.t td{padding:0 12px;height:56px;font-size:14px;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0B0C10; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #F4F2EE; overflow: hidden">
+  <div style="flex: 1; min-height: 0; display: flex; gap: 8px; padding: 8px 8px 0px">
+    <dc-import name="Sidebar" active="none" h="804" hint-size="264px,804px"></dc-import>
+    <main style="flex: 1; min-width: 0; background: #14161C; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; position: relative">
+      <dc-import name="TopBar" q="" tint="rgba(43,27,79,.0)" hint-size="100%,64px"></dc-import>
+      <div style="flex: 1; min-height: 0; overflow: hidden; padding: 4px 28px 28px; display: flex; flex-direction: column; gap: 28px">
+        <div style="margin: -4px -28px 0; height: 300px; position: relative; background: radial-gradient(120% 140% at 80% 10%, #6A4DFF 0%, #2B1B4F 45%, #14161C 100%); display: flex; align-items: flex-end; padding: 0 28px 28px; box-sizing: border-box; overflow: hidden">
+          <div style="position: absolute; right: 80px; top: 40px; opacity: .9"><dc-import name="Cover" v="0" s="220" r="999" round="true" hint-size="220px,220px"></dc-import></div>
+          <div style="position: relative; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; font-weight: 600; display: flex; gap: 6px; align-items: center"><span aria-hidden="true" style="color: #A99BFF; display: inline-flex; flex: none"><dc-import name="Icon" n="check" s="16" hint-size="16px,16px"></dc-import></span>Artis di Nada</span>
+            <h1 style="margin: 0; font-size: 88px; line-height: 88px; font-weight: 800; letter-spacing: -0.04em">Kala Biru</h1>
+            <span style="font-size: 14px">128.400 pendengar bulanan</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px">
+          <button aria-label="Putar Kala Biru" style="width: 56px; height: 56px; border-radius: 999px; border: none; background: #FFB13D; color: #0B0C10; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="play" s="24" hint-size="24px,24px"></dc-import></span></button>
+          <button aria-label="Acak" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent; color: #A8ADB8; display: inline-flex; align-items: center; justify-content: center; flex: none"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="shuffle" s="24" hint-size="24px,24px"></dc-import></span></button><button style="height: 36px; padding: 0 20px; border-radius: 999px; background: transparent; color: #F4F2EE; border: 1px solid #3A3F4B; font: 700 14px 'Plus Jakarta Sans', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none">Ikuti</button><button aria-label="Opsi lainnya" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent; color: #A8ADB8; display: inline-flex; align-items: center; justify-content: center; flex: none"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="more" s="24" hint-size="24px,24px"></dc-import></span></button>
+        </div>
+        <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 32px">
+          <section style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Populer</h2></div><div style="display: grid; grid-template-columns: 32px 48px 1fr 160px 90px; align-items: center; gap: 12px; height: 56px; padding: 0 12px; border-radius: 8px; background: transparent"><span style="color: #FFB13D"><span aria-hidden="true" style="color: #FFB13D; display: inline-flex; flex: none"><dc-import name="Icon" n="volume" s="16" hint-size="16px,16px"></dc-import></span></span><dc-import name="Cover" v="0" s="40" r="4" hint-size="40px,40px"></dc-import><span style="font-weight: 600; color: #FFB13D">Senja di Braga</span><span style="font-size: 13px; color: #A8ADB8">2.481.002</span><span style="display: flex; gap: 12px; justify-content: flex-end; color: #A8ADB8; font-size: 13px">3:58</span></div><div style="display: grid; grid-template-columns: 32px 48px 1fr 160px 90px; align-items: center; gap: 12px; height: 56px; padding: 0 12px; border-radius: 8px; background: transparent"><span style="color: #A8ADB8">2</span><dc-import name="Cover" v="3" s="40" r="4" hint-size="40px,40px"></dc-import><span style="font-weight: 600; color: #F4F2EE">Hujan Kedua</span><span style="font-size: 13px; color: #A8ADB8">1.204.775</span><span style="display: flex; gap: 12px; justify-content: flex-end; color: #A8ADB8; font-size: 13px">4:40</span></div><div style="display: grid; grid-template-columns: 32px 48px 1fr 160px 90px; align-items: center; gap: 12px; height: 56px; padding: 0 12px; border-radius: 8px; background: #1C1F27"><span style="color: #A8ADB8"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="play" s="16" hint-size="16px,16px"></dc-import></span></span><dc-import name="Cover" v="5" s="40" r="4" hint-size="40px,40px"></dc-import><span style="font-weight: 600; color: #F4F2EE">Kala Biru</span><span style="font-size: 13px; color: #A8ADB8">998.410</span><span style="display: flex; gap: 12px; justify-content: flex-end; color: #A8ADB8; font-size: 13px"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="heart" s="18" hint-size="18px,18px"></dc-import></span>3:36</span></div><div style="display: grid; grid-template-columns: 32px 48px 1fr 160px 90px; align-items: center; gap: 12px; height: 56px; padding: 0 12px; border-radius: 8px; background: transparent"><span style="color: #A8ADB8">4</span><dc-import name="Cover" v="9" s="40" r="4" hint-size="40px,40px"></dc-import><span style="font-weight: 600; color: #F4F2EE">Jalan Asia Afrika</span><span style="font-size: 13px; color: #A8ADB8">640.233</span><span style="display: flex; gap: 12px; justify-content: flex-end; color: #A8ADB8; font-size: 13px">4:05</span></div><div style="display: grid; grid-template-columns: 32px 48px 1fr 160px 90px; align-items: center; gap: 12px; height: 56px; padding: 0 12px; border-radius: 8px; background: transparent"><span style="color: #A8ADB8">5</span><dc-import name="Cover" v="11" s="40" r="4" hint-size="40px,40px"></dc-import><span style="font-weight: 600; color: #F4F2EE">Tidur di Bus</span><span style="font-size: 13px; color: #A8ADB8">412.908</span><span style="display: flex; gap: 12px; justify-content: flex-end; color: #A8ADB8; font-size: 13px">3:27</span></div></section>
+          <section style="display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Pilihan artis</h2></div><a href="#" style="display: flex; gap: 14px; align-items: center; text-decoration: none; color: #F4F2EE; background: #1C1F27; padding: 14px; border-radius: 12px"><dc-import name="Cover" v="5" s="88" r="8" hint-size="88px,88px"></dc-import><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #A8ADB8">Rilis terbaru · Single</span><span style="font-weight: 800">Kala Biru</span><span style="font-size: 12px; color: #A8ADB8">2026</span></span></a>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 20px; color: #A8ADB8"><b style="color: #F4F2EE; font-size: 15px">Tentang</b>Band indie dari Bandung yang suka nulis soal jalanan kota pas jam pulang kerja. Aktif sejak 2019.</div></section>
+        </div>
+      </div>
+    </main>
+    <dc-import name="RightPanel" mode="now" hint-size="320px,804px" h="804"></dc-import>
+  </div>
+  <dc-import name="PlayerBar" hint-size="100%,88px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

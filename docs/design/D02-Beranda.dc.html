@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Beranda desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#A8ADB8}a:hover{color:#F4F2EE}</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0B0C10; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #F4F2EE; overflow: hidden">
+  <div style="flex: 1; min-height: 0; display: flex; gap: 8px; padding: 8px 8px 0">
+    <dc-import name="Sidebar" active="home" hint-size="264px,804px"></dc-import>
+    <main style="flex: 1; min-width: 0; background: #14161C; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+      <dc-import name="TopBar" hint-size="100%,64px"></dc-import>
+      <div style="flex: 1; min-height: 0; overflow: hidden; padding: 4px 28px 28px; display: flex; flex-direction: column; gap: 28px">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 800; letter-spacing: -0.01em">Selamat sore, Stunob</h1>
+          <div role="tablist" aria-label="Mood" style="display: flex; gap: 8px; flex-wrap: wrap">
+            <sc-for list="{{moods}}" as="m" hint-placeholder-count="8">
+              <button role="tab" aria-selected="{{m.sel}}" style="height: 34px; padding: 0 16px; border-radius: 999px; border: none; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; background: {{m.bg}}; color: {{m.c}}">{{m.l}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{quick}}" as="q" hint-placeholder-count="8">
+            <a href="#" style="display: flex; align-items: center; gap: 12px; height: 56px; border-radius: 8px; background: #1C1F27; text-decoration: none; color: #F4F2EE; overflow: hidden; padding-right: 10px">
+              <dc-import name="Cover" v="{{q.v}}" s="56" r="0" hint-size="56px,56px"></dc-import>
+              <span style="font-size: 13px; font-weight: 700; line-height: 17px; flex: 1; min-width: 0">{{q.t}}</span>
+              <sc-if value="{{q.on}}" hint-placeholder-val="{{ false }}"><span style="color: #FFB13D; display: flex"><dc-import name="Icon" n="volume" s="16" hint-size="16px,16px"></dc-import></span></sc-if>
+            </a>
+          </sc-for>
+        </div>
+        <section style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Paling sering diputar minggu ini</h2><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">Lihat semua</a></div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+            <sc-for list="{{top}}" as="c" hint-placeholder-count="5">
+              <a href="#" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #F4F2EE; padding: 10px; margin: -10px; border-radius: 12px; background: {{c.bg}}; position: relative">
+                <dc-import name="Cover" v="{{c.v}}" s="128" r="8" hint-size="128px,128px"></dc-import>
+                <sc-if value="{{c.hover}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 94px; top: 94px; width: 40px; height: 40px; border-radius: 999px; background: #FFB13D; color: #0B0C10; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,.45)"><dc-import name="Icon" n="play" s="18" hint-size="18px,18px"></dc-import></span></sc-if>
+                <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 700">{{c.t}}</span><span style="font-size: 12px; color: #A8ADB8">{{c.a}}</span></span>
+              </a>
+            </sc-for>
+          </div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Baru diunggah</h2><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">Lihat semua</a></div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+            <sc-for list="{{fresh}}" as="c" hint-placeholder-count="5">
+              <a href="#" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #F4F2EE">
+                <dc-import name="Cover" v="{{c.v}}" s="128" r="8" hint-size="128px,128px"></dc-import>
+                <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 700">{{c.t}}</span><span style="font-size: 12px; color: #A8ADB8">{{c.a}}</span></span>
+              </a>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dc-import name="RightPanel" mode="now" hint-size="320px,804px"></dc-import>
+  </div>
+  <dc-import name="PlayerBar" hint-size="100%,88px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const moods = ['Semua', 'Galau', 'Senang', '70-an', '80-an', 'Santai', 'Fokus', 'Olahraga'].map((l, i) => ({ l, sel: i === 0 ? 'true' : 'false', bg: i === 0 ? '#F4F2EE' : '#1C1F27', c: i === 0 ? '#0B0C10' : '#F4F2EE' }));
+    const quick = [[0, 'Senja Pulang Kantor', true], [2, 'Galau Maksimal'], [4, 'Teduh'], [7, 'Lari Pagi'], [9, 'Fokus Ngoding'], [5, 'Lagu 80-an Ayah'], [6, 'Rindu Dalam Saku'], [3, 'Kala Biru: Radio']].map(([v, t, on]) => ({ v, t, on: !!on }));
+    const top = [[1, 'Sabtu Tanpa Rencana', 'Sora & Senandika'], [8, 'Langit Jingga', 'Dimas Arka'], [3, 'Hujan Kedua', 'Kala Biru'], [10, 'Kopi Dingin', 'Rintik Sendu'], [11, 'Kota Tanpa Lampu', 'Pelangi Neon']].map(([v, t, a], i) => ({ v, t, a, hover: i === 1, bg: i === 1 ? '#1C1F27' : 'transparent' }));
+    const fresh = [[6, 'Rindu Dalam Saku', 'Nadia Prameswari'], [9, 'Lari ke Pantai', 'Orkes Lintas Malam'], [2, 'Malam Panjang', 'Rintik Sendu'], [4, 'Pulang Pelan-Pelan', 'Laut Teduh'], [7, 'Di Persimpangan', 'Dimas Arka']].map(([v, t, a]) => ({ v, t, a }));
+    return { moods, quick, top, fresh };
+  }
+}
+</script>
+</body>
+</html>

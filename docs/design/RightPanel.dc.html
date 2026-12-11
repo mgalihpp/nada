@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panel kanan desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<aside aria-label="{{title}}" style="width: 320px; height: {{h}}px; box-sizing: border-box; background: #14161C; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #F4F2EE">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; gap: 4px; background: #0B0C10; border-radius: 999px; padding: 4px">
+      <span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: {{tabNow}}">Diputar</span>
+      <span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: {{tabQ}}">Antrean</span>
+      <span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #A8ADB8">Lirik</span>
+    </div>
+    <button aria-label="Tutup panel" style="width: 32px; height: 32px; border-radius: 999px; border: none; background: transparent; color: #A8ADB8; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="close" s="18" hint-size="18px,18px"></dc-import></button>
+  </div>
+
+  <sc-if value="{{isNow}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <dc-import name="Cover" v="0" s="288" r="12" hint-size="288px,288px"></dc-import>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.01em">Senja di Braga</span><span style="font-size: 14px; color: #A8ADB8">Kala Biru</span></div>
+        <span style="color: #FFB13D; padding-top: 4px; display: flex"><dc-import name="Icon" n="heartf" s="22" hint-size="22px,22px"></dc-import></span>
+      </div>
+      <div style="background: #1C1F27; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700">Berikutnya di antrean</span>
+        <div style="display: flex; align-items: center; gap: 10px"><dc-import name="Cover" v="4" s="40" r="6" hint-size="40px,40px"></dc-import><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">Pulang Pelan-Pelan</span><span style="font-size: 12px; color: #A8ADB8">Laut Teduh</span></div></div>
+      </div>
+      <div style="background: #1C1F27; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 700">Info lagu</span>
+        <span style="font-size: 12px; line-height: 18px; color: #A8ADB8">Diunggah oleh Stunob · Kategori Senang · 2.418 kali diputar</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isQ}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <span style="font-size: 13px; font-weight: 700; color: #A8ADB8">Sedang diputar</span>
+      <div style="display: flex; align-items: center; gap: 10px"><dc-import name="Cover" v="0" s="44" r="6" hint-size="44px,44px"></dc-import><div style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="font-size: 14px; font-weight: 700; color: #FFB13D">Senja di Braga</span><span style="font-size: 12px; color: #A8ADB8">Kala Biru</span></div><span style="color: #FFB13D; display: flex"><dc-import name="Icon" n="volume" s="16" hint-size="16px,16px"></dc-import></span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px; font-weight: 700; color: #A8ADB8">Kamu tambahkan</span><a href="#" style="font-size: 12px; font-weight: 700; color: #A8ADB8">Hapus semua</a></div>
+      <sc-for list="{{manual}}" as="t" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 10px"><span style="color: #7D8390; display: flex"><dc-import name="Icon" n="drag" s="16" hint-size="16px,16px"></dc-import></span><dc-import name="Cover" v="{{t.v}}" s="40" r="6" hint-size="40px,40px"></dc-import><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">{{t.t}}</span><span style="font-size: 12px; color: #A8ADB8">{{t.a}}</span></div></div>
+      </sc-for>
+      <span style="font-size: 13px; font-weight: 700; color: #A8ADB8">Berikutnya dari Senja Pulang Kantor</span>
+      <sc-for list="{{next}}" as="t" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 10px"><span style="color: #7D8390; display: flex"><dc-import name="Icon" n="drag" s="16" hint-size="16px,16px"></dc-import></span><dc-import name="Cover" v="{{t.v}}" s="40" r="6" hint-size="40px,40px"></dc-import><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">{{t.t}}</span><span style="font-size: 12px; color: #A8ADB8">{{t.a}}</span></div></div>
+      </sc-for>
+    </div>
+  </sc-if>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","default":"now","options":["now","queue"]},"h":{"editor":"int","default":804},"$preview":{"width":320,"height":804}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = this.props.mode ?? 'now';
+    return {
+      h: Number(this.props.h ?? 804), isNow: m === 'now', isQ: m === 'queue', title: m === 'now' ? 'Sedang diputar' : 'Antrean',
+      tabNow: m === 'now' ? '#262A34' : 'transparent', tabQ: m === 'queue' ? '#262A34' : 'transparent',
+      manual: [{ v: 6, t: 'Rindu Dalam Saku', a: 'Nadia Prameswari' }, { v: 11, t: 'Kota Tanpa Lampu', a: 'Pelangi Neon' }],
+      next: [{ v: 4, t: 'Pulang Pelan-Pelan', a: 'Laut Teduh' }, { v: 1, t: 'Sabtu Tanpa Rencana', a: 'Sora & Senandika' }, { v: 8, t: 'Langit Jingga', a: 'Dimas Arka' }, { v: 10, t: 'Kopi Dingin', a: 'Rintik Sendu' }, { v: 3, t: 'Hujan Kedua', a: 'Kala Biru' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

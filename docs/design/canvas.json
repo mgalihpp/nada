@@ -1,0 +1,594 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T12:00:00Z"
+ },
+ "title": "Desain remake music player",
+ "launch": {
+  "view": "canvas",
+  "page": "ringkasan"
+ },
+ "pages": [
+  {
+   "id": "ringkasan",
+   "name": "Ringkasan & sistem desain"
+  },
+  {
+   "id": "desktop",
+   "name": "Desktop"
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile"
+  },
+  {
+   "id": "ux",
+   "name": "UX, gestur & aksesibilitas"
+  },
+  {
+   "id": "arsitektur",
+   "name": "Amati & tiru: arsitektur"
+  },
+  {
+   "id": "komponen",
+   "name": "Komponen"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1040,
+   "title": "Ringkasan",
+   "page": "ringkasan"
+  },
+  "DS-Warna-Tipe.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "Warna, tipografi, spasi",
+   "page": "ringkasan"
+  },
+  "DS-Komponen.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1500,
+   "title": "Komponen UI",
+   "page": "ringkasan"
+  },
+  "D01-Masuk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "D01 Masuk / Daftar",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D02-Beranda.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "D02 Beranda",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D03-Cari.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "D03 Cari: jelajah",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D04-Hasil-Cari.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "D04 Hasil pencarian",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D05-Kategori.dc.html": {
+   "x": 1520,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "D05 Kategori / mood",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D06-Koleksi.dc.html": {
+   "x": 3040,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "D06 Koleksi",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D07-Playlist.dc.html": {
+   "x": 0,
+   "y": 2120,
+   "w": 1440,
+   "h": 900,
+   "title": "D07 Detail playlist",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D08-Album.dc.html": {
+   "x": 1520,
+   "y": 2120,
+   "w": 1440,
+   "h": 900,
+   "title": "D08 Album + panel antrean",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D09-Artis.dc.html": {
+   "x": 3040,
+   "y": 2120,
+   "w": 1440,
+   "h": 900,
+   "title": "D09 Artis",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D10-Diputar.dc.html": {
+   "x": 0,
+   "y": 3180,
+   "w": 1440,
+   "h": 900,
+   "title": "D10 Layar penuh + lirik",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D11-Upload.dc.html": {
+   "x": 1520,
+   "y": 3180,
+   "w": 1440,
+   "h": 900,
+   "title": "D11 Upload lagu",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D12-Dialog.dc.html": {
+   "x": 3040,
+   "y": 3180,
+   "w": 1440,
+   "h": 900,
+   "title": "D12 Dialog & menu",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D13-Profil.dc.html": {
+   "x": 0,
+   "y": 4240,
+   "w": 1440,
+   "h": 900,
+   "title": "D13 Profil",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D14-Pengaturan.dc.html": {
+   "x": 1520,
+   "y": 4240,
+   "w": 1440,
+   "h": 900,
+   "title": "D14 Pengaturan",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "D15-State.dc.html": {
+   "x": 3040,
+   "y": 4240,
+   "w": 1440,
+   "h": 900,
+   "title": "D15 Loading, kosong, error, offline",
+   "page": "desktop",
+   "expand": "fill"
+  },
+  "M01-Sambutan.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M01 Sambutan",
+   "page": "mobile"
+  },
+  "M02-Masuk.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M02 Masuk",
+   "page": "mobile"
+  },
+  "M03-Daftar.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M03 Daftar",
+   "page": "mobile"
+  },
+  "M04-Selera.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M04 Pilih selera",
+   "page": "mobile"
+  },
+  "M05-Beranda.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M05 Beranda",
+   "page": "mobile"
+  },
+  "M06-Cari.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M06 Cari",
+   "page": "mobile"
+  },
+  "M07-Hasil-Cari.dc.html": {
+   "x": 0,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "M07 Hasil cari",
+   "page": "mobile"
+  },
+  "M08-Kategori.dc.html": {
+   "x": 470,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "M08 Kategori",
+   "page": "mobile"
+  },
+  "M09-Koleksi.dc.html": {
+   "x": 940,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "M09 Koleksi",
+   "page": "mobile"
+  },
+  "M10-Playlist.dc.html": {
+   "x": 1410,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "M10 Playlist",
+   "page": "mobile"
+  },
+  "M11-Album.dc.html": {
+   "x": 1880,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "M11 Album",
+   "page": "mobile"
+  },
+  "M12-Artis.dc.html": {
+   "x": 2350,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "M12 Artis",
+   "page": "mobile"
+  },
+  "M13-Player.dc.html": {
+   "x": 0,
+   "y": 2008,
+   "w": 390,
+   "h": 844,
+   "title": "M13 Player penuh",
+   "page": "mobile"
+  },
+  "M14-Lirik.dc.html": {
+   "x": 470,
+   "y": 2008,
+   "w": 390,
+   "h": 844,
+   "title": "M14 Lirik",
+   "page": "mobile"
+  },
+  "M15-Antrean.dc.html": {
+   "x": 940,
+   "y": 2008,
+   "w": 390,
+   "h": 844,
+   "title": "M15 Antrean",
+   "page": "mobile"
+  },
+  "M16-Aksi-Lagu.dc.html": {
+   "x": 1410,
+   "y": 2008,
+   "w": 390,
+   "h": 844,
+   "title": "M16 Menu aksi (tekan lama)",
+   "page": "mobile"
+  },
+  "M17-Tambah-Playlist.dc.html": {
+   "x": 1880,
+   "y": 2008,
+   "w": 390,
+   "h": 844,
+   "title": "M17 Tambah ke playlist",
+   "page": "mobile"
+  },
+  "M18-Buat-Playlist.dc.html": {
+   "x": 2350,
+   "y": 2008,
+   "w": 390,
+   "h": 844,
+   "title": "M18 Buat playlist",
+   "page": "mobile"
+  },
+  "M19-Upload.dc.html": {
+   "x": 0,
+   "y": 3012,
+   "w": 390,
+   "h": 844,
+   "title": "M19 Upload",
+   "page": "mobile"
+  },
+  "M20-Profil.dc.html": {
+   "x": 470,
+   "y": 3012,
+   "w": 390,
+   "h": 844,
+   "title": "M20 Profil",
+   "page": "mobile"
+  },
+  "M21-Pengaturan.dc.html": {
+   "x": 940,
+   "y": 3012,
+   "w": 390,
+   "h": 844,
+   "title": "M21 Pengaturan",
+   "page": "mobile"
+  },
+  "M22-State.dc.html": {
+   "x": 1410,
+   "y": 3012,
+   "w": 390,
+   "h": 844,
+   "title": "M22 Offline & error",
+   "page": "mobile"
+  },
+  "M23-Beranda-Terang.dc.html": {
+   "x": 1880,
+   "y": 3012,
+   "w": 390,
+   "h": 844,
+   "title": "M23 Beranda mode terang",
+   "page": "mobile"
+  },
+  "UX-Alur.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1080,
+   "title": "Peta navigasi & alur",
+   "page": "ux"
+  },
+  "UX-Gestur.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1080,
+   "title": "Gestur mobile",
+   "page": "ux"
+  },
+  "UX-Keyboard.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Keyboard, aksesibilitas, gerak",
+   "page": "ux"
+  },
+  "AT-Pola.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "Pola yang diamati & ditiru",
+   "page": "arsitektur"
+  },
+  "AT-Arsitektur.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1420,
+   "title": "Arsitektur & cara bikin (Python)",
+   "page": "arsitektur"
+  },
+  "Logo.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 64,
+   "title": "Logo",
+   "page": "komponen"
+  },
+  "Icon.dc.html": {
+   "x": 300,
+   "y": 0,
+   "w": 48,
+   "h": 48,
+   "title": "Icon",
+   "page": "komponen"
+  },
+  "Cover.dc.html": {
+   "x": 428,
+   "y": 0,
+   "w": 160,
+   "h": 160,
+   "title": "Cover",
+   "page": "komponen"
+  },
+  "Sidebar.dc.html": {
+   "x": 668,
+   "y": 0,
+   "w": 264,
+   "h": 804,
+   "title": "Sidebar desktop",
+   "page": "komponen"
+  },
+  "TopBar.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 900,
+   "h": 64,
+   "title": "Top bar desktop",
+   "page": "komponen"
+  },
+  "RightPanel.dc.html": {
+   "x": 980,
+   "y": 964,
+   "w": 320,
+   "h": 804,
+   "title": "Panel kanan",
+   "page": "komponen"
+  },
+  "PlayerBar.dc.html": {
+   "x": 1380,
+   "y": 964,
+   "w": 1440,
+   "h": 88,
+   "title": "Player bar desktop",
+   "page": "komponen"
+  },
+  "MobileDock.dc.html": {
+   "x": 2900,
+   "y": 964,
+   "w": 390,
+   "h": 140,
+   "title": "Mini player + tab bar",
+   "page": "komponen"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "DS-Warna-Tipe.dc.html",
+  "DS-Komponen.dc.html",
+  "D01-Masuk.dc.html",
+  "D02-Beranda.dc.html",
+  "D03-Cari.dc.html",
+  "D04-Hasil-Cari.dc.html",
+  "D05-Kategori.dc.html",
+  "D06-Koleksi.dc.html",
+  "D07-Playlist.dc.html",
+  "D08-Album.dc.html",
+  "D09-Artis.dc.html",
+  "D10-Diputar.dc.html",
+  "D11-Upload.dc.html",
+  "D12-Dialog.dc.html",
+  "D13-Profil.dc.html",
+  "D14-Pengaturan.dc.html",
+  "D15-State.dc.html",
+  "M01-Sambutan.dc.html",
+  "M02-Masuk.dc.html",
+  "M03-Daftar.dc.html",
+  "M04-Selera.dc.html",
+  "M05-Beranda.dc.html",
+  "M06-Cari.dc.html",
+  "M07-Hasil-Cari.dc.html",
+  "M08-Kategori.dc.html",
+  "M09-Koleksi.dc.html",
+  "M10-Playlist.dc.html",
+  "M11-Album.dc.html",
+  "M12-Artis.dc.html",
+  "M13-Player.dc.html",
+  "M14-Lirik.dc.html",
+  "M15-Antrean.dc.html",
+  "M16-Aksi-Lagu.dc.html",
+  "M17-Tambah-Playlist.dc.html",
+  "M18-Buat-Playlist.dc.html",
+  "M19-Upload.dc.html",
+  "M20-Profil.dc.html",
+  "M21-Pengaturan.dc.html",
+  "M22-State.dc.html",
+  "M23-Beranda-Terang.dc.html",
+  "UX-Alur.dc.html",
+  "UX-Gestur.dc.html",
+  "UX-Keyboard.dc.html",
+  "AT-Pola.dc.html",
+  "AT-Arsitektur.dc.html",
+  "Logo.dc.html",
+  "Icon.dc.html",
+  "Cover.dc.html",
+  "Sidebar.dc.html",
+  "TopBar.dc.html",
+  "RightPanel.dc.html",
+  "PlayerBar.dc.html",
+  "MobileDock.dc.html"
+ ],
+ "notes": {
+  "t_ringkasan": {
+   "x": 0,
+   "y": -320,
+   "text": "Ringkasan & sistem desain",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "ringkasan"
+  },
+  "t_desktop": {
+   "x": 0,
+   "y": -320,
+   "text": "Desktop",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "desktop"
+  },
+  "t_mobile": {
+   "x": 0,
+   "y": -320,
+   "text": "Mobile",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "mobile"
+  },
+  "t_ux": {
+   "x": 0,
+   "y": -320,
+   "text": "UX, gestur & aksesibilitas",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "ux"
+  },
+  "t_arsitektur": {
+   "x": 0,
+   "y": -320,
+   "text": "Amati & tiru: arsitektur",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "arsitektur"
+  },
+  "t_komponen": {
+   "x": 0,
+   "y": -320,
+   "text": "Komponen",
+   "kind": "title1",
+   "maxW": 3290,
+   "page": "komponen"
+  }
+ },
+ "designSystems": []
+}

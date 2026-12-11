@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Sidebar desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<nav aria-label="Navigasi utama" style="width: 264px; height: {{h}}px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #F4F2EE">
+  <div style="background: #14161C; border-radius: 16px; padding: 20px 12px 12px; display: flex; flex-direction: column; gap: 4px">
+    <div style="padding: 0 12px 16px"><dc-import name="Logo" s="1" hint-size="110px,30px"></dc-import></div>
+    <sc-for list="{{nav}}" as="item" hint-placeholder-count="4">
+      <a href="#" style="display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 700; color: {{item.color}}; background: {{item.bg}}">
+        <dc-import name="Icon" n="{{item.icon}}" s="22" hint-size="22px,22px"></dc-import>
+        <span>{{item.label}}</span>
+      </a>
+    </sc-for>
+  </div>
+  <div style="flex: 1; min-height: 0; background: #14161C; border-radius: 16px; padding: 16px 12px; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 12px">
+      <span style="font-size: 15px; font-weight: 700; color: #A8ADB8">Koleksi kamu</span>
+      <button aria-label="Buat playlist" style="width: 32px; height: 32px; border-radius: 999px; border: none; background: #1C1F27; color: #F4F2EE; display: flex; align-items: center; justify-content: center; cursor: pointer"><dc-import name="Icon" n="plus" s="18" hint-size="18px,18px"></dc-import></button>
+    </div>
+    <div style="display: flex; gap: 6px; padding: 0 8px">
+      <span style="padding: 6px 12px; border-radius: 999px; background: #F4F2EE; color: #0B0C10; font-size: 13px; font-weight: 600">Playlist</span>
+      <span style="padding: 6px 12px; border-radius: 999px; background: #1C1F27; font-size: 13px; font-weight: 600">Album</span>
+      <span style="padding: 6px 12px; border-radius: 999px; background: #1C1F27; font-size: 13px; font-weight: 600">Artis</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 6px 8px; border-radius: 10px; text-decoration: none; color: #F4F2EE; background: {{likedBg}}">
+        <span style="width: 44px; height: 44px; border-radius: 8px; background: #A99BFF; color: #1B1640; display: flex; align-items: center; justify-content: center; flex: none"><dc-import name="Icon" n="heartf" s="20" hint-size="20px,20px"></dc-import></span>
+        <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 600">Lagu disukai</span><span style="font-size: 12px; color: #A8ADB8">Playlist · 128 lagu</span></span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 6px 8px; border-radius: 10px; text-decoration: none; color: #F4F2EE">
+        <span style="width: 44px; height: 44px; border-radius: 8px; background: #2A2113; color: #FFB13D; display: flex; align-items: center; justify-content: center; flex: none"><dc-import name="Icon" n="upload" s="20" hint-size="20px,20px"></dc-import></span>
+        <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 600">Upload kamu</span><span style="font-size: 12px; color: #A8ADB8">12 lagu</span></span>
+      </a>
+      <sc-for list="{{lists}}" as="item" hint-placeholder-count="6">
+        <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 6px 8px; border-radius: 10px; text-decoration: none; color: #F4F2EE">
+          <dc-import name="Cover" v="{{item.v}}" s="44" r="8" hint-size="44px,44px"></dc-import>
+          <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><span style="font-size: 14px; font-weight: 600; color: {{item.tc}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{item.name}}</span><span style="font-size: 12px; color: #A8ADB8">{{item.sub}}</span></span>
+          <sc-if value="{{item.playing}}" hint-placeholder-val="{{ false }}"><span style="color: #FFB13D; display: flex"><dc-import name="Icon" n="volume" s="16" hint-size="16px,16px"></dc-import></span></sc-if>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","default":"home","options":["home","search","library","none"]},"h":{"editor":"int","default":804},"$preview":{"width":264,"height":804}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'home';
+    const nav = [['home', 'home', 'Beranda'], ['search', 'search', 'Cari'], ['explore', 'compass', 'Jelajah'], ['library', 'library', 'Koleksi']].map(([k, icon, label]) => ({
+      icon, label, color: k === a ? '#F4F2EE' : '#A8ADB8', bg: k === a ? '#1C1F27' : 'transparent'
+    }));
+    const lists = [
+      { v: 0, name: 'Senja Pulang Kantor', sub: 'Playlist · Stunob', playing: true, tc: '#FFB13D' },
+      { v: 2, name: 'Galau Maksimal', sub: 'Playlist · Stunob' },
+      { v: 4, name: 'Teduh', sub: 'Album · Laut Teduh' },
+      { v: 7, name: 'Lari Pagi', sub: 'Playlist · Stunob' },
+      { v: 3, name: 'Kala Biru', sub: 'Artis' },
+      { v: 9, name: 'Fokus Ngoding', sub: 'Playlist · Stunob' },
+      { v: 5, name: 'Lagu 80-an Ayah', sub: 'Playlist · Stunob' }
+    ].map(x => ({ tc: '#F4F2EE', playing: false, ...x }));
+    return { nav, lists, h: Number(this.props.h ?? 804), likedBg: a === 'liked' ? '#1C1F27' : 'transparent' };
+  }
+}
+</script>
+</body>
+</html>

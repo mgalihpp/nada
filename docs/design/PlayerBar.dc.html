@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Player bar desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<section aria-label="Pemutar musik" style="width: 100%; height: 88px; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; gap: 24px; background: #0B0C10; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #F4F2EE">
+  <div style="width: 300px; display: flex; align-items: center; gap: 14px; flex: none; min-width: 0">
+    <dc-import name="Cover" v="0" s="56" r="8" hint-size="56px,56px"></dc-import>
+    <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+      <a href="#" style="color: #F4F2EE; text-decoration: none; font-size: 14px; font-weight: 700; white-space: nowrap">Senja di Braga</a>
+      <a href="#" style="color: #A8ADB8; text-decoration: none; font-size: 12px; font-weight: 500">Kala Biru</a>
+    </div>
+    <button aria-label="Hapus dari Lagu disukai" style="width: 36px; height: 36px; border: none; background: transparent; color: #FFB13D; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="heartf" s="20" hint-size="20px,20px"></dc-import></button>
+  </div>
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px">
+    <div style="display: flex; align-items: center; gap: 18px">
+      <button aria-label="Acak" aria-pressed="true" style="width: 36px; height: 36px; border: none; background: transparent; color: #FFB13D; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="shuffle" s="18" hint-size="18px,18px"></dc-import></button>
+      <button aria-label="Sebelumnya" style="width: 36px; height: 36px; border: none; background: transparent; color: #F4F2EE; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="prev" s="18" hint-size="18px,18px"></dc-import></button>
+      <button aria-label="{{label}}" style="width: 40px; height: 40px; border-radius: 999px; border: none; background: #F4F2EE; color: #0B0C10; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="{{pp}}" s="18" hint-size="18px,18px"></dc-import></button>
+      <button aria-label="Berikutnya" style="width: 36px; height: 36px; border: none; background: transparent; color: #F4F2EE; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="next" s="18" hint-size="18px,18px"></dc-import></button>
+      <button aria-label="Ulangi" style="width: 36px; height: 36px; border: none; background: transparent; color: #A8ADB8; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="repeat" s="18" hint-size="18px,18px"></dc-import></button>
+    </div>
+    <div style="width: 100%; max-width: 620px; display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; color: #A8ADB8">
+      <span style="width: 32px; text-align: right">1:42</span>
+      <div role="slider" aria-label="Posisi lagu" aria-valuetext="1 menit 42 detik dari 3 menit 58 detik" tabindex="0" style="flex: 1; height: 24px; display: flex; align-items: center; gap: 2px">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="60"><span style="flex: 1; height: {{b.h}}px; border-radius: 2px; background: {{b.c}}"></span></sc-for>
+      </div>
+      <span style="width: 32px">3:58</span>
+    </div>
+  </div>
+  <div style="width: 300px; flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 6px; color: #A8ADB8">
+    <button aria-label="Lirik" style="width: 36px; height: 36px; border: none; background: transparent; color: {{lyr}}; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="lyrics" s="18" hint-size="18px,18px"></dc-import></button>
+    <button aria-label="Antrean" style="width: 36px; height: 36px; border: none; background: transparent; color: {{que}}; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="queue" s="18" hint-size="18px,18px"></dc-import></button>
+    <button aria-label="Volume" style="width: 36px; height: 36px; border: none; background: transparent; color: #A8ADB8; display: flex; align-items: center; justify-content: center"><dc-import name="Icon" n="volume" s="18" hint-size="18px,18px"></dc-import></button>
+    <div role="slider" aria-label="Volume" aria-valuenow="70" style="width: 96px; height: 4px; border-radius: 999px; background: #3A3F4B; display: flex"><span style="width: 70%; border-radius: 999px; background: #F4F2EE"></span></div>
+    <button aria-label="Layar penuh" style="width: 36px; height: 36px; border: none; background: transparent; color: #A8ADB8; display: flex; align-items: center; justify-content: center; margin-left: 4px"><dc-import name="Icon" n="full" s="18" hint-size="18px,18px"></dc-import></button>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"playing":{"editor":"boolean","default":true},"panel":{"editor":"enum","default":"none","options":["none","queue","lyrics"]},"$preview":{"width":1440,"height":88}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const bars = [];
+    for (let i = 0; i < 72; i++) {
+      const h = 5 + Math.round(Math.abs(Math.sin(i * 0.55) * 9 + Math.sin(i * 1.7) * 5 + Math.cos(i * 0.21) * 4));
+      bars.push({ h: Math.min(22, h), c: i < 31 ? '#FFB13D' : '#3A3F4B' });
+    }
+    const playing = this.props.playing ?? true;
+    const p = this.props.panel ?? 'none';
+    return { bars, pp: playing ? 'pause' : 'play', label: playing ? 'Jeda' : 'Putar', lyr: p === 'lyrics' ? '#FFB13D' : '#A8ADB8', que: p === 'queue' ? '#FFB13D' : '#A8ADB8' };
+  }
+}
+</script>
+</body>
+</html>

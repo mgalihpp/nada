@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Offline dan error mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#A8ADB8}a:hover{color:#F4F2EE}button{font-family:'Plus Jakarta Sans', system-ui, sans-serif;cursor:pointer}input,textarea,select{font-family:'Plus Jakarta Sans', system-ui, sans-serif}
+table.t{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+table.t th{text-align:left;font-size:12px;font-weight:600;color:#A8ADB8;padding:0 12px 10px;border-bottom:1px solid #262A34}
+table.t td{padding:0 12px;height:56px;font-size:14px;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0C10; color: #F4F2EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <div style="position: absolute; inset: 0 0 140px 0; overflow: hidden; box-sizing: border-box; padding: 56px 20px 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 44px"><a href="#" aria-label="Profil kamu" style="width: 36px; height: 36px; border-radius: 999px; background: #A99BFF; color: #1B1640; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; text-decoration: none; flex: none">S</a><h1 style="margin: 0; font-size: 24px; font-weight: 800; flex: 1">Koleksi kamu</h1></div>
+<div role="status" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #2A2113; color: #FFD08A; font-size: 14px; line-height: 20px; font-weight: 600; margin-top: -8px"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="wifioff" s="20" hint-size="20px,20px"></dc-import></span><span>Kamu lagi offline. Lagu yang udah diunduh tetap bisa diputar.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="display: flex; align-items: center; gap: 12px; min-height: 56px"><dc-import name="Cover" v="0" s="48" r="6" hint-size="48px,48px"></dc-import><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600; color: #F4F2EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Senja di Braga</span><span style="font-size: 13px; color: #A8ADB8; display: flex; align-items: center; gap: 4px; white-space: nowrap">Diunduh · Kala Biru</span></span><span aria-hidden="true" style="color: #4ADE80; display: inline-flex; flex: none"><dc-import name="Icon" n="download" s="16" hint-size="16px,16px"></dc-import></span></div><div style="display: flex; align-items: center; gap: 12px; min-height: 56px"><dc-import name="Cover" v="3" s="48" r="6" hint-size="48px,48px"></dc-import><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600; color: #F4F2EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Hujan Kedua</span><span style="font-size: 13px; color: #A8ADB8; display: flex; align-items: center; gap: 4px; white-space: nowrap">Diunduh · Kala Biru</span></span><span aria-hidden="true" style="color: #4ADE80; display: inline-flex; flex: none"><dc-import name="Icon" n="download" s="16" hint-size="16px,16px"></dc-import></span></div><div style="opacity: .4; display: flex; align-items: center; gap: 12px; min-height: 56px"><dc-import name="Cover" v="4" s="48" r="6" hint-size="48px,48px"></dc-import><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600; color: #F4F2EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pulang Pelan-Pelan</span><span style="font-size: 13px; color: #A8ADB8; display: flex; align-items: center; gap: 4px; white-space: nowrap">Butuh internet</span></span></div><div style="opacity: .4; display: flex; align-items: center; gap: 12px; min-height: 56px"><dc-import name="Cover" v="6" s="48" r="6" hint-size="48px,48px"></dc-import><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600; color: #F4F2EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Rindu Dalam Saku</span><span style="font-size: 13px; color: #A8ADB8; display: flex; align-items: center; gap: 4px; white-space: nowrap">Butuh internet</span></span></div></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 20px; border-radius: 16px; background: #14161C"><span style="width: 52px; height: 52px; border-radius: 999px; background: #1C1F27; color: #FF6B6B; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="display: inline-flex; flex: none"><dc-import name="Icon" n="alert" s="26" hint-size="26px,26px"></dc-import></span></span><h2 style="margin: 0; font-size: 17px; font-weight: 800">Beranda gagal dimuat</h2><p style="margin: 0; font-size: 13px; line-height: 19px; color: #A8ADB8">Tarik ke bawah buat coba lagi, atau tunggu sampai sinyal balik.</p><button style="height: 40px; padding: 0 20px; border-radius: 999px; background: #FFB13D; color: #0B0C10; border: none; font: 700 14px 'Plus Jakarta Sans', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none">Coba lagi</button></div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0"><dc-import name="MobileDock" active="library" mini="true" light="false" hint-size="390px,140px"></dc-import></div>
+  
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
