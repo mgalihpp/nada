@@ -17,6 +17,7 @@ pub mod search;
 pub mod settings;
 pub mod tracks;
 pub mod uploads;
+pub mod users;
 
 pub use sqlx::PgPool;
 

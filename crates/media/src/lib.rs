@@ -2,6 +2,8 @@
 //! ffprobe for audio; uses the `image` crate for covers.
 #![forbid(unsafe_code)]
 
+pub mod cover;
+
 /// True when both binaries run. The server refuses to start without them.
 pub async fn tools_available(ffmpeg: &str, ffprobe: &str) -> bool {
     async fn runs(bin: &str) -> bool {

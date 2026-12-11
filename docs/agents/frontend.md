@@ -1,0 +1,17 @@
+# Frontend brief (Dioxus 0.7 web)
+
+Read first: `docs/PRD.md` (features, flows, gestures, keyboard table, non-functional targets), `docs/SDD.md` section "Frontend: Dioxus", and the design in `docs/design/*.dc.html`. The design files are inline-styled HTML (1440 px desktop frames, 390 px mobile frames); `<dc-import name="X">` pulls component `X.dc.html`, and `class Component ... renderVals()` scripts hold the sample data and `{{...}}` bindings. Match the design closely: colors, sizes, radii, spacing, copy (Indonesian, casual), states.
+
+Design tokens (from `DS-Warna-Tipe.dc.html`): bg `#0B0C10`, surface1 `#14161C`, surface2 `#1C1F27`, surface3 `#262A34`, line `#3A3F4B`, text `#F4F2EE`, text2 `#A8ADB8`, text3 `#7D8390`, amber `#FFB13D`, amber-soft `#FFD08A`, amber-dark `#2A2113`, lilac `#A99BFF`, lilac-ink `#1B1640`, red `#FF6B6B`, green `#4ADE80`, mini player `#2B1B4F`. Light mode: bg `#FAF8F4`, surface `#FFFFFF`, text `#15161A`, text2 `#5C616C`, line `#E7E3DC`, chip `#EFEBE4`, mini player `#ECE7FF`. Font Plus Jakarta Sans. Type scale: display 56/64 800, h1 28/36 800, h2 22/28 800, body 14/21 500, caption 12/17 500, overline 11 700 .08em. Spacing 4/8/12/16/20/24/32/48. Radii 6/8/12/16/20/pill. Focus ring amber 2px. Touch targets 44x44. `prefers-reduced-motion` turns transitions into 120 ms fades.
+
+## Stack and rules
+
+- Dioxus 0.7.10 with `router`, web renderer. `dx` 0.7.12 is installed (`dx serve -p web`). Tailwind v4 via dx auto-detection: `crates/web/tailwind.css` (`@import "tailwindcss"; @source "./src/**/*.{rs,html,css}";` plus `@theme` tokens and CSS variables for both themes), output `crates/web/assets/tailwind.css` loaded with `document::Stylesheet { href: asset!("/assets/tailwind.css") }`. Styling lives in `class:` strings next to the markup, so screens do not collide in a shared CSS file. Arbitrary values (`bg-[var(--surface-2)]`, `text-[13px]`) are fine.
+- Same-origin dev setup: `crates/web/Dioxus.toml` proxies `/api/` and `/media/` to `http://localhost:3000` (`[[web.proxy]] backend = "http://localhost:3000/api/"` and one for `/media/`). The API client calls relative URLs `/api/v1/...`; audio URLs from `/tracks/{id}/playback` are already absolute to the dev origin.
+- Wire types come from `api-types` only. Never duplicate DTOs.
+- All browser access (audio element, Media Session, localStorage, XHR upload with progress, keydown listener, vibration, clipboard, matchMedia) lives in `crates/web/src/platform/`. Screens never call web-sys directly. Use `document::eval` small JS where web-sys is awkward (Media Session is fine through eval).
+- Pure logic (queue with sections "Sedang diputar / Kamu tambahkan / Berikutnya dari", shuffle, repeat, next/prev, undo of removals, gesture math from pointer samples, LRC active line, refresh-on-401 decision, formatting durations) is plain Rust without DOM, tested natively with `cargo test -p web` (make the crate test natively: gate web-sys code with `#[cfg(target_arch = "wasm32")]`).
+- No `dangerous_inner_html`. User text renders through rsx.
+- Accessibility: semantic buttons and links, `aria-label` on icon buttons, visible focus ring, keyboard reachable everything, live region for toasts.
+- Build check: `cargo check -p web --target wasm32-unknown-unknown` and `cargo test -p web`. Use `CARGO_TARGET_DIR=target-web` for web builds so you do not block backend builders on the shared `target/` lock.
+- Commit nothing; the coordinator commits.
