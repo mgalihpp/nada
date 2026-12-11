@@ -221,20 +221,13 @@ pub async fn stats(db: &PgPool, viewer: UserId, user: UserId) -> AppResult<Profi
 /// Public playlists of `user`, or all of them when the viewer is the owner.
 pub async fn profile_playlists(db: &PgPool, viewer: UserId, user: UserId) -> AppResult<Vec<PlaylistRow>> {
     sqlx::query_as::<_, PlaylistRow>(crate::fragments(format!(
-        "SELECT p.id, p.title, p.cover_key, p.visibility, p.updated_at,
-                (SELECT count(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id)::bigint AS track_count,
-                ARRAY(SELECT COALESCE(t.cover_key, al.cover_key)
-                      FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id
-                      LEFT JOIN albums al ON al.id = t.album_id
-                      WHERE pt.playlist_id = p.id AND COALESCE(t.cover_key, al.cover_key) IS NOT NULL AND {TRACK_LISTED}
-                      ORDER BY pt.position LIMIT 4) AS mosaic,
-                u.id AS owner_id, u.username AS owner_username, u.display_name AS owner_display_name,
-                u.avatar_key AS owner_avatar_key
-         FROM playlists p JOIN users u ON u.id = p.owner_id
-         WHERE p.owner_id = $2 AND (p.visibility = 'public' OR p.owner_id = $1)
-         ORDER BY p.updated_at DESC LIMIT $3"
+        "{} FROM playlists p JOIN users u ON u.id = p.owner_id
+         WHERE p.owner_id = $3 AND (p.visibility = 'public' OR p.owner_id = $1)
+         ORDER BY p.updated_at DESC LIMIT $4",
+        crate::playlists::playlist_select()
     )))
     .bind(viewer.0)
+    .bind(false)
     .bind(user.0)
     .bind(PROFILE_LIST_MAX)
     .fetch_all(db)

@@ -23,14 +23,14 @@ pub const NEW_UPLOADS: VirtualCategory = VirtualCategory {
     id: Uuid::from_u128(0x01937000_0000_7000_8000_0000000000f1),
     slug: "baru-diunggah",
     name: "Baru diunggah",
-    color: "#1E6F5C",
+    color: "#8A3FA0",
 };
 
 pub const MOST_PLAYED: VirtualCategory = VirtualCategory {
     id: Uuid::from_u128(0x01937000_0000_7000_8000_0000000000f2),
     slug: "paling-diputar",
     name: "Paling diputar",
-    color: "#A23B72",
+    color: "#4B6B1F",
 };
 
 pub fn category_kind(slug: &str) -> CategoryKind<'_> {

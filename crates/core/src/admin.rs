@@ -43,7 +43,11 @@ fn slug(value: &str) -> Option<FieldError> {
         && value.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
         && !value.starts_with('-')
         && !value.ends_with('-');
-    (!ok).then(|| FieldError::new("slug", "Slug pakai huruf kecil, angka, dan tanda hubung"))
+    if !ok {
+        return Some(FieldError::new("slug", "Slug pakai huruf kecil, angka, dan tanda hubung"));
+    }
+    let reserved = matches!(crate::catalog::category_kind(value), crate::catalog::CategoryKind::NewUploads | crate::catalog::CategoryKind::MostPlayed);
+    reserved.then(|| FieldError::new("slug", "Slug ini dipakai kategori bawaan"))
 }
 
 fn color(value: &str) -> Option<FieldError> {
@@ -78,7 +82,7 @@ mod tests {
         };
         let ok = category_input(&input("dangdut-koplo", "#a1b2c3")).unwrap();
         assert_eq!((ok.name.as_str(), ok.color.as_str()), ("Dangdut Koplo", "#A1B2C3"));
-        for bad in ["Dangdut", "-dangdut", "dang dut", "dangdut-", ""] {
+        for bad in ["Dangdut", "-dangdut", "dang dut", "dangdut-", "", "baru-diunggah", "paling-diputar"] {
             assert!(category_input(&input(bad, "#000000")).is_err(), "{bad}");
         }
         assert!(category_input(&input("ok", "red")).is_err());
