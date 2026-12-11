@@ -4,12 +4,21 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "web"
+path = "src/main.rs"
+
 [dependencies]
 api-types = { workspace = true }
 dioxus = { version = "0.7.10", features = ["router"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 time = { version = "0.3", features = ["serde", "wasm-bindgen", "formatting", "parsing"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+futures-channel = "0.3"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"
@@ -18,11 +27,13 @@ js-sys = "0.3"
 gloo-timers = { version = "0.3", features = ["futures"] }
 web-sys = { version = "0.3", features = [
   "Window", "Document", "Element", "HtmlElement", "HtmlAudioElement", "HtmlMediaElement", "HtmlInputElement",
-  "Storage", "Navigator", "MediaSession", "MediaMetadata", "MediaSessionAction", "MediaSessionPlaybackState",
-  "MediaImage", "XmlHttpRequest", "XmlHttpRequestUpload", "ProgressEvent", "File", "FileList", "Blob",
-  "KeyboardEvent", "PointerEvent", "Event", "EventTarget", "Headers", "Request", "RequestInit", "RequestMode",
-  "RequestCredentials", "Response", "MediaQueryList", "DomRect", "Location", "History", "Clipboard",
-  "DataTransfer", "DragEvent", "TimeRanges", "MediaError", "ServiceWorkerContainer", "VisibilityState",
+  "HtmlHeadElement", "HtmlStyleElement", "DomTokenList", "CssStyleDeclaration", "Node", "NodeList",
+  "Storage", "Navigator", "XmlHttpRequest", "XmlHttpRequestUpload", "XmlHttpRequestEventTarget", "ProgressEvent",
+  "File", "FileList", "Blob", "BlobPropertyBag", "KeyboardEvent", "MouseEvent", "PointerEvent", "TouchEvent", "Event",
+  "EventTarget", "AddEventListenerOptions", "Headers", "Request", "RequestInit", "RequestMode", "RequestCredentials",
+  "Response", "MediaQueryList", "MediaQueryListEvent", "DomRect", "Location", "History", "ScrollRestoration",
+  "TimeRanges", "MediaError", "ServiceWorkerContainer", "ServiceWorkerRegistration", "VisibilityState",
+  "Performance", "Url", "UrlSearchParams", "Cache", "CacheStorage", "CacheQueryOptions",
 ] }
 
 [features]

@@ -1,0 +1,41 @@
+//! One module per route. Each renders its screen inside the shell (or the auth frame).
+
+pub mod home;
+pub mod search;
+pub mod genre;
+pub mod library;
+pub mod liked;
+pub mod my_uploads;
+pub mod playlist;
+pub mod album;
+pub mod artist;
+pub mod upload;
+pub mod profile;
+pub mod settings;
+pub mod history;
+pub mod admin;
+pub mod login;
+pub mod register;
+pub mod welcome;
+pub mod onboarding;
+pub mod reset;
+
+pub use home::HomePage;
+pub use search::SearchPage;
+pub use genre::GenrePage;
+pub use library::LibraryPage;
+pub use liked::LikedPage;
+pub use my_uploads::MyUploadsPage;
+pub use playlist::PlaylistPage;
+pub use album::AlbumPage;
+pub use artist::ArtistPage;
+pub use upload::UploadPage;
+pub use profile::ProfilePage;
+pub use settings::SettingsPage;
+pub use history::HistoryPage;
+pub use admin::AdminPage;
+pub use login::LoginPage;
+pub use register::RegisterPage;
+pub use welcome::WelcomePage;
+pub use onboarding::OnboardingPage;
+pub use reset::ResetPage;

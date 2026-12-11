@@ -1,0 +1,168 @@
+//! Queue (M15, right panel tab): now playing, "Kamu tambahkan", "Berikutnya dari <label>".
+//! Drag the handle to reorder within a section; swipe a row left to remove it (with Undo).
+
+use dioxus::prelude::*;
+
+use crate::gesture::{self, Swipe};
+use crate::player::queue::{QueueItem, Section};
+use crate::player::use_player;
+use crate::platform::gesture::{capture_pointer, use_swipe, Allow};
+use crate::ui::cover::{Art, Cover};
+use crate::ui::icon::{Icon, IconName};
+use crate::ui::track::EqBars;
+
+const ROW_H: f64 = 60.0;
+
+#[component]
+pub fn QueueView() -> Element {
+    let player = use_player();
+    let q = player.queue.read();
+    let current = q.current().cloned();
+    let added: Vec<QueueItem> = q.added().to_vec();
+    let upcoming: Vec<QueueItem> = q.upcoming().to_vec();
+    let label = q.context().map(|c| c.label.clone()).unwrap_or_default();
+    drop(q);
+    let playing = player.is_playing();
+    if current.is_none() && added.is_empty() && upcoming.is_empty() {
+        return rsx! {
+            div { class: "flex flex-col items-center px-6 py-12 text-center",
+                Icon { name: IconName::Queue, size: 32, class: "text-ink-3" }
+                p { class: "mt-3 text-15 text-ink-2", "Antrean kosong. Putar lagu atau tambahin dari menu lagu." }
+            }
+        };
+    }
+    rsx! {
+        div { class: "flex flex-col gap-4 p-2",
+            if let Some(c) = current {
+                section {
+                    h3 { class: "px-2 pb-1 text-15 font-bold text-ink", "Sedang diputar" }
+                    div { class: "flex h-[60px] items-center gap-3 rounded-8 px-2",
+                        Cover { art: Art::track(&c.track), size: 48, class: "size-12" }
+                        div { class: "min-w-0 flex-1",
+                            p { class: "truncate text-15 font-semibold text-amber", "{c.track.title}" }
+                            p { class: "truncate text-13 text-ink-2", "{c.track.artist.name}" }
+                        }
+                        EqBars { paused: !playing }
+                    }
+                }
+            }
+            if !added.is_empty() {
+                section {
+                    div { class: "flex items-center justify-between px-2 pb-1",
+                        h3 { class: "text-15 font-bold text-ink", "Kamu tambahkan" }
+                        button { class: "h-9 rounded-full px-3 text-13 font-bold text-ink-2 hover:text-ink", onclick: move |_| player.clear_added(), "Kosongkan" }
+                    }
+                    SectionRows { items: added, section: Section::Added }
+                }
+            }
+            if !upcoming.is_empty() {
+                section {
+                    h3 { class: "truncate px-2 pb-1 text-15 font-bold text-ink",
+                        if label.is_empty() { "Berikutnya" } else { "Berikutnya dari {label}" }
+                    }
+                    SectionRows { items: upcoming, section: Section::Context }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn SectionRows(items: Vec<QueueItem>, section: Section) -> Element {
+    let len = items.len();
+    rsx! {
+        ul { role: "list",
+            for (i, item) in items.into_iter().enumerate() {
+                QueueRow { key: "{item.id.0}", item, index: i, len, section }
+            }
+        }
+    }
+}
+
+#[component]
+fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section) -> Element {
+    let player = use_player();
+    let swipe = use_swipe(Allow { left: true, ..Allow::default() });
+    let mut drag_start = use_signal(|| None::<f64>);
+    let mut drag_dy = use_signal(|| 0.0f64);
+    let id = item.id;
+    let dx = swipe.drag.read().dx;
+    let dragging = drag_start().is_some();
+    let row_style = if dragging {
+        format!("transform: translateY({}px) scale(1.02); transition: none; z-index: 5;", drag_dy())
+    } else {
+        swipe.transform()
+    };
+    let lifted = if dragging { "bg-surface-3 shadow-menu" } else { "bg-surface-1 lg:bg-transparent" };
+    rsx! {
+        li { class: "relative overflow-hidden rounded-8",
+            if dx < 0.0 {
+                div { class: "absolute inset-0 flex items-center justify-end gap-2 bg-danger px-5 text-15 font-bold text-night", "aria-hidden": "true",
+                    Icon { name: IconName::Trash, size: 20 }
+                    "Hapus"
+                }
+            }
+            div {
+                class: "relative flex h-[60px] touch-pan-y items-center gap-3 px-2 {lifted}",
+                style: "{row_style}",
+                onpointerdown: move |e| swipe.down(&e),
+                onpointermove: move |e| swipe.moved(&e),
+                onpointerup: move |e| {
+                    if swipe.up(&e) == Some(Swipe::Left) {
+                        player.remove(id);
+                    }
+                },
+                onclick: move |_| {
+                    if swipe.is_tap() {
+                        player.jump_to(id);
+                    }
+                },
+                onpointercancel: move |_| swipe.cancel(),
+                Cover { art: Art::track(&item.track), size: 44, class: "size-11" }
+                div { class: "min-w-0 flex-1",
+                    p { class: "truncate text-15 font-semibold text-ink", "{item.track.title}" }
+                    p { class: "truncate text-13 text-ink-2", "{item.track.artist.name}" }
+                }
+                button {
+                    class: "flex size-11 flex-none cursor-grab touch-none items-center justify-center text-ink-3 active:cursor-grabbing",
+                    "aria-label": "Geser buat ubah urutan {item.track.title}",
+                    onclick: move |e| e.stop_propagation(),
+                    onpointerdown: move |e: PointerEvent| {
+                        e.stop_propagation();
+                        drag_start.set(Some(e.client_coordinates().y));
+                        drag_dy.set(0.0);
+                        capture_pointer(&e);
+                    },
+                    onpointermove: move |e: PointerEvent| {
+                        e.stop_propagation();
+                        if let Some(y0) = drag_start() {
+                            drag_dy.set(e.client_coordinates().y - y0);
+                        }
+                    },
+                    onpointerup: move |e: PointerEvent| {
+                        e.stop_propagation();
+                        if drag_start().is_some() {
+                            let to = gesture::reorder_target(index, drag_dy(), ROW_H, len);
+                            if to != index {
+                                player.move_item(id, section, to);
+                            }
+                        }
+                        drag_start.set(None);
+                        drag_dy.set(0.0);
+                    },
+                    onkeydown: move |e: KeyboardEvent| {
+                        let to = match e.key() {
+                            Key::ArrowUp if index > 0 => index - 1,
+                            Key::ArrowDown if index + 1 < len => index + 1,
+                            _ => return,
+                        };
+                        e.stop_propagation();
+                        e.prevent_default();
+                        player.move_item(id, section, to);
+                    },
+                    Icon { name: IconName::Drag, size: 20 }
+                }
+            }
+        }
+    }
+}

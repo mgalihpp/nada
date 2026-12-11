@@ -5004,6 +5004,8 @@ version = "0.1.0"
 dependencies = [
  "api-types",
  "dioxus",
+ "futures-channel",
+ "futures-util",
  "gloo-timers",
  "js-sys",
  "serde",

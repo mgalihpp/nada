@@ -1,0 +1,15 @@
+[application]
+name = "nada"
+
+[web.app]
+title = "Nada"
+
+[web.watcher]
+index_on_404 = true
+
+# Same-origin dev setup: the API and signed media go to the Axum server.
+[[web.proxy]]
+backend = "http://localhost:3000/api/"
+
+[[web.proxy]]
+backend = "http://localhost:3000/media/"

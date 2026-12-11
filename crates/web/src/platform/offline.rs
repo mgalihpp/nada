@@ -1,0 +1,68 @@
+//! Tracks downloaded for offline play. The audio bytes sit in the `nada-audio` Cache Storage
+//! bucket under `/offline/<track_id>`; `public/sw.js` serves that path, Range requests included.
+
+use api_types::TrackId;
+
+pub const CACHE: &str = "nada-audio";
+
+pub fn url(id: TrackId) -> String {
+    format!("/offline/{id}")
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn cache() -> Option<web_sys::Cache> {
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen_futures::JsFuture;
+    let caches = web_sys::window()?.caches().ok()?;
+    JsFuture::from(caches.open(CACHE)).await.ok()?.dyn_into().ok()
+}
+
+/// Fetches the signed audio URL and stores it. Returns false on any failure.
+pub async fn download(id: TrackId, signed_url: &str) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+        use wasm_bindgen_futures::JsFuture;
+        let Some(window) = web_sys::window() else { return false };
+        let Some(cache) = cache().await else { return false };
+        let Ok(res) = JsFuture::from(window.fetch_with_str(signed_url)).await else { return false };
+        let Ok(res) = res.dyn_into::<web_sys::Response>() else { return false };
+        if !res.ok() || res.status() == 206 {
+            return false;
+        }
+        JsFuture::from(cache.put_with_str(&url(id), &res)).await.is_ok()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (id, signed_url);
+        false
+    }
+}
+
+pub async fn is_downloaded(id: TrackId) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen_futures::JsFuture;
+        let Some(cache) = cache().await else { return false };
+        JsFuture::from(cache.match_with_str(&url(id))).await.map(|v| !v.is_undefined()).unwrap_or(false)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = id;
+        false
+    }
+}
+
+pub async fn remove(id: TrackId) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen_futures::JsFuture;
+        let Some(cache) = cache().await else { return false };
+        JsFuture::from(cache.delete_with_str(&url(id))).await.map(|v| v.as_bool().unwrap_or(false)).unwrap_or(false)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = id;
+        false
+    }
+}

@@ -1,0 +1,53 @@
+//! Root component. Creates every app-wide context once (toasts, session, settings, store, UI,
+//! player), so none of them restart on navigation, then hands the screen to the router.
+
+use dioxus::prelude::*;
+
+use crate::platform::dom;
+use crate::player::Player;
+use crate::prefs::Prefs;
+use crate::routes::Route;
+use crate::session::{Auth, Session};
+use crate::store::Store;
+use crate::ui::layer::Ui;
+use crate::ui::toast::{ToastHost, Toaster};
+
+const TAILWIND: Asset = asset!("/assets/tailwind.css");
+const FONT: Asset = asset!("/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2");
+
+#[component]
+pub fn App() -> Element {
+    let toaster = Toaster::provide();
+    let session = Session::provide();
+    let prefs = Prefs::provide();
+    Store::provide(toaster);
+    Ui::provide();
+    Player::provide(prefs, session, toaster);
+    use_hook(dom::register_service_worker);
+
+    // Server settings replace the local copy once per sign-in.
+    let mut synced_for = use_signal(|| None::<api_types::UserId>);
+    use_effect(move || {
+        if let Auth::Authed(me) = &*session.auth.read()
+            && *synced_for.peek() != Some(me.id)
+        {
+            synced_for.set(Some(me.id));
+            prefs.load_from_server();
+        }
+    });
+
+    rsx! {
+        document::Link { rel: "stylesheet", href: TAILWIND }
+        document::Link { rel: "preload", href: FONT, r#as: "font", r#type: "font/woff2", crossorigin: "anonymous" }
+        document::Style {
+            "@font-face{{font-family:'Plus Jakarta Sans';src:url('{FONT}') format('woff2');font-weight:200 800;font-style:normal;font-display:swap}}"
+        }
+        document::Link { rel: "manifest", href: "/manifest.webmanifest" }
+        document::Link { rel: "icon", r#type: "image/png", href: "/icons/favicon-32.png" }
+        document::Link { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" }
+        document::Meta { name: "theme-color", content: "#0B0C10" }
+        document::Meta { name: "description", content: "Nada, tempat dengerin dan berbagi musik bareng teman." }
+        Router::<Route> {}
+        ToastHost {}
+    }
+}
