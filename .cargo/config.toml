@@ -1,0 +1,3 @@
+[env]
+# Used by #[sqlx::test], which creates a fresh database per test on this server.
+DATABASE_URL = "postgres://nada@localhost:5433/nada_test"

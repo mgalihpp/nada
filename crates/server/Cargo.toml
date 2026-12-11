@@ -37,7 +37,7 @@ dotenvy = "0.15"
 anyhow = "1"
 futures-util = "0.3"
 bytes = "1"
-sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio"] }
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "migrate", "macros"] }
 
 [dev-dependencies]
 http-body-util = "0.1"
