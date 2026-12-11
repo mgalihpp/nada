@@ -1,0 +1,28 @@
+[package]
+name = "nada-worker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "nada_worker"
+
+[[bin]]
+name = "worker"
+path = "src/main.rs"
+
+[dependencies]
+api-types = { workspace = true }
+nada-core = { workspace = true }
+nada-db = { workspace = true }
+nada-media = { workspace = true }
+nada-storage = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dotenvy = "0.15"
+anyhow = "1"

@@ -1,0 +1,30 @@
+[package]
+name = "web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+api-types = { workspace = true }
+dioxus = { version = "0.7.10", features = ["router"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { version = "0.3", features = ["serde", "wasm-bindgen", "formatting", "parsing"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+gloo-timers = { version = "0.3", features = ["futures"] }
+web-sys = { version = "0.3", features = [
+  "Window", "Document", "Element", "HtmlElement", "HtmlAudioElement", "HtmlMediaElement", "HtmlInputElement",
+  "Storage", "Navigator", "MediaSession", "MediaMetadata", "MediaSessionAction", "MediaSessionPlaybackState",
+  "MediaImage", "XmlHttpRequest", "XmlHttpRequestUpload", "ProgressEvent", "File", "FileList", "Blob",
+  "KeyboardEvent", "PointerEvent", "Event", "EventTarget", "Headers", "Request", "RequestInit", "RequestMode",
+  "RequestCredentials", "Response", "MediaQueryList", "DomRect", "Location", "History", "Clipboard",
+  "DataTransfer", "DragEvent", "TimeRanges", "MediaError", "ServiceWorkerContainer", "VisibilityState",
+] }
+
+[features]
+default = ["web"]
+web = ["dioxus/web"]
