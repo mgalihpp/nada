@@ -37,7 +37,6 @@ pub fn router(state: AppState) -> Router {
         .merge(users::router())
         .merge(admin::router())
         .merge(tracks::router())
-        .merge(uploads::router())
         .merge(catalog::router())
         .merge(playlists::router())
         .merge(library::router())
@@ -46,7 +45,9 @@ pub fn router(state: AppState) -> Router {
         .merge(events::router())
         .merge(player::router())
         .layer(CompressionLayer::new())
-        .layer(TimeoutLayer::with_status_code(axum::http::StatusCode::REQUEST_TIMEOUT, Duration::from_secs(30)));
+        .layer(TimeoutLayer::with_status_code(axum::http::StatusCode::REQUEST_TIMEOUT, Duration::from_secs(30)))
+        // Streamed uploads on slow links outlive any fixed request timeout.
+        .merge(uploads::router());
 
     let request_id = HeaderName::from_static("x-request-id");
     let mut app = Router::new()
