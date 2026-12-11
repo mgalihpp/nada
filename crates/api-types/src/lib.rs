@@ -2,6 +2,7 @@
 //! compiles to WebAssembly unchanged.
 #![forbid(unsafe_code)]
 
+mod discovery;
 pub mod dto;
 pub mod enums;
 pub mod error;
@@ -9,6 +10,7 @@ pub mod ids;
 pub mod lrc;
 pub mod validate;
 
+pub use discovery::*;
 pub use dto::*;
 pub use enums::*;
 pub use error::{ErrorBody, ErrorDetail, FieldError};
