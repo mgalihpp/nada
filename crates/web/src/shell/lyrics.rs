@@ -7,6 +7,7 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 use crate::player::use_player;
+use crate::ui::icon::{Icon, IconName};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LyricsSize {
@@ -43,10 +44,10 @@ pub fn Lyrics(size: LyricsSize) -> Element {
         LyricsSize::Full => ("text-24 leading-tight lg:text-[30px]", "text-ink lg:text-[34px]", "text-ink/40"),
     };
     let Some(track) = track else {
-        return rsx! { p { class: "p-4 text-15 text-ink-2", "Putar lagu dulu buat lihat liriknya." } };
+        return rsx! { LyricsEmpty { size, text: "Putar lagu dulu buat lihat liriknya." } };
     };
     if !track.has_lyrics {
-        return rsx! { p { class: "p-4 text-15 text-ink-2", "Lagu ini belum ada liriknya." } };
+        return rsx! { LyricsEmpty { size, text: "Lagu ini belum ada liriknya." } };
     }
     let data = lyrics.read().clone();
     let Some(Some(l)) = data else {
@@ -88,5 +89,23 @@ pub fn Lyrics(size: LyricsSize) -> Element {
                 }
             }
         }
+    }
+}
+
+/// No lyrics to show. In the full player it fills the space with a calm, centred note, so the
+/// wide desktop column doesn't look forgotten.
+#[component]
+fn LyricsEmpty(size: LyricsSize, text: &'static str) -> Element {
+    match size {
+        LyricsSize::Panel => rsx! { p { class: "p-4 text-15 text-ink-2", "{text}" } },
+        LyricsSize::Full => rsx! {
+            div { class: "anim-fade flex h-full min-h-48 flex-col items-center justify-center gap-3 p-6 text-center",
+                span { class: "grid size-16 place-items-center rounded-full bg-white/[.06] text-ink-3",
+                    Icon { name: IconName::Lyrics, size: 28 }
+                }
+                p { class: "text-18 font-bold text-ink", "{text}" }
+                p { class: "text-14 text-ink-2", "Santai aja, musiknya tetap jalan." }
+            }
+        },
     }
 }

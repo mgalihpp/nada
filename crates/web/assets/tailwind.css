@@ -711,6 +711,9 @@
   .min-h-24 {
     min-height: calc(var(--spacing) * 24);
   }
+  .min-h-48 {
+    min-height: calc(var(--spacing) * 48);
+  }
   .min-h-\[52px\] {
     min-height: 52px;
   }
@@ -983,6 +986,9 @@
   .flex-wrap {
     flex-wrap: wrap;
   }
+  .place-items-center {
+    place-items: center;
+  }
   .items-baseline {
     align-items: baseline;
   }
@@ -1000,6 +1006,9 @@
   }
   .justify-center {
     justify-content: center;
+  }
+  .justify-center-safe {
+    justify-content: safe center;
   }
   .justify-end {
     justify-content: flex-end;
@@ -1303,6 +1312,12 @@
     background-color: color-mix(in srgb, #fff 30%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-white) 30%, transparent);
+    }
+  }
+  .bg-white\/\[\.06\] {
+    background-color: color-mix(in srgb, #fff 6%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-white) 6%, transparent);
     }
   }
   .bg-gradient-to-l {
@@ -2264,11 +2279,6 @@
       display: none;
     }
   }
-  .max-lg\:rounded-full {
-    @media (width < 64rem) {
-      border-radius: calc(infinity * 1px);
-    }
-  }
   .max-lg\:text-14 {
     @media (width < 64rem) {
       font-size: calc(0.875rem * var(--text-scale));
@@ -2399,6 +2409,14 @@
       margin-left: auto;
     }
   }
+  .lg\:line-clamp-2 {
+    @media (width >= 64rem) {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
   .lg\:block {
     @media (width >= 64rem) {
       display: block;
@@ -2479,6 +2497,11 @@
     @media (width >= 64rem) {
       width: auto;
       height: auto;
+    }
+  }
+  .lg\:h-4 {
+    @media (width >= 64rem) {
+      height: calc(var(--spacing) * 4);
     }
   }
   .lg\:h-11 {
@@ -2581,9 +2604,9 @@
       max-width: 420px;
     }
   }
-  .lg\:max-w-\[460px\] {
+  .lg\:max-w-\[min\(420px\,44vh\)\] {
     @media (width >= 64rem) {
-      max-width: 460px;
+      max-width: min(420px, 44vh);
     }
   }
   .lg\:flex-none {
@@ -2627,14 +2650,14 @@
       grid-template-columns: 264px 1fr 320px;
     }
   }
-  .lg\:grid-cols-\[520px_1fr\] {
-    @media (width >= 64rem) {
-      grid-template-columns: 520px 1fr;
-    }
-  }
   .lg\:grid-cols-\[minmax\(0\,3fr\)_minmax\(0\,2fr\)\] {
     @media (width >= 64rem) {
       grid-template-columns: minmax(0,3fr) minmax(0,2fr);
+    }
+  }
+  .lg\:grid-cols-\[minmax\(0\,480px\)_1fr\] {
+    @media (width >= 64rem) {
+      grid-template-columns: minmax(0,480px) 1fr;
     }
   }
   .lg\:grid-cols-\[repeat\(auto-fill\,minmax\(152px\,1fr\)\)\] {
@@ -2732,9 +2755,9 @@
       gap: calc(var(--spacing) * 8);
     }
   }
-  .lg\:gap-12 {
+  .lg\:gap-16 {
     @media (width >= 64rem) {
-      gap: calc(var(--spacing) * 12);
+      gap: calc(var(--spacing) * 16);
     }
   }
   .lg\:gap-x-12 {
@@ -2770,6 +2793,11 @@
   .lg\:rounded-16 {
     @media (width >= 64rem) {
       border-radius: 16px;
+    }
+  }
+  .lg\:rounded-20 {
+    @media (width >= 64rem) {
+      border-radius: 20px;
     }
   }
   .lg\:rounded-full {
@@ -2815,6 +2843,14 @@
       background-color: transparent;
     }
   }
+  .lg\:bg-white\/\[\.04\] {
+    @media (width >= 64rem) {
+      background-color: color-mix(in srgb, #fff 4%, transparent);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--color-white) 4%, transparent);
+      }
+    }
+  }
   .lg\:bg-\[linear-gradient\(180deg\,\#0B0C10\,var\(--surface-1\)\)\] {
     @media (width >= 64rem) {
       background-image: linear-gradient(180deg,#0B0C10,var(--surface-1));
@@ -2843,6 +2879,11 @@
   .lg\:p-4 {
     @media (width >= 64rem) {
       padding: calc(var(--spacing) * 4);
+    }
+  }
+  .lg\:p-6 {
+    @media (width >= 64rem) {
+      padding: calc(var(--spacing) * 6);
     }
   }
   .lg\:p-12 {
@@ -2883,6 +2924,11 @@
   .lg\:px-\[18px\] {
     @media (width >= 64rem) {
       padding-inline: 18px;
+    }
+  }
+  .lg\:py-4 {
+    @media (width >= 64rem) {
+      padding-block: calc(var(--spacing) * 4);
     }
   }
   .lg\:pt-0 {
@@ -2938,11 +2984,6 @@
   .lg\:pb-8 {
     @media (width >= 64rem) {
       padding-bottom: calc(var(--spacing) * 8);
-    }
-  }
-  .lg\:pb-10 {
-    @media (width >= 64rem) {
-      padding-bottom: calc(var(--spacing) * 10);
     }
   }
   .lg\:text-left {
@@ -3061,6 +3102,12 @@
       line-height: 88px;
     }
   }
+  .lg\:leading-tight {
+    @media (width >= 64rem) {
+      --tw-leading: var(--leading-tight);
+      line-height: var(--leading-tight);
+    }
+  }
   .lg\:font-bold {
     @media (width >= 64rem) {
       --tw-font-weight: var(--font-weight-bold);
@@ -3083,6 +3130,16 @@
     @media (width >= 64rem) {
       --tw-tracking: -0.04em;
       letter-spacing: -0.04em;
+    }
+  }
+  .lg\:break-words {
+    @media (width >= 64rem) {
+      overflow-wrap: break-word;
+    }
+  }
+  .lg\:whitespace-normal {
+    @media (width >= 64rem) {
+      white-space: normal;
     }
   }
   .lg\:text-ink-2 {
@@ -3163,6 +3220,11 @@
       &:focus-visible {
         opacity: 100%;
       }
+    }
+  }
+  .xl\:grid-cols-\[minmax\(0\,520px\)_1fr\] {
+    @media (width >= 80rem) {
+      grid-template-columns: minmax(0,520px) 1fr;
     }
   }
   .light\:bg-white {
@@ -3671,25 +3733,23 @@
       rotate: 360deg;
     }
   }
-  @media (max-width: 1023.98px) {
-    .vinyl {
-      border-radius: 9999px;
-      animation: nada-spin 14s linear infinite;
-      animation-play-state: paused;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 28px 60px rgba(0, 0, 0, 0.6);
-    }
-    .vinyl.spinning {
-      animation-play-state: running;
-    }
-    .vinyl-grooves {
-      border-radius: 9999px;
-      background: radial-gradient(circle, transparent 0 17%, rgba(0, 0, 0, 0.55) 17.4% 18.6%, transparent 19%), repeating-radial-gradient(circle, rgba(0, 0, 0, 0.16) 0 1px, transparent 1.5px 4px), radial-gradient(circle, transparent 46%, rgba(0, 0, 0, 0.35) 70%, rgba(0, 0, 0, 0.6) 100%);
-    }
-    .vinyl-sheen {
-      border-radius: 9999px;
-      background: conic-gradient( from 210deg, transparent 0deg, rgba(255, 255, 255, 0.14) 30deg, transparent 70deg, transparent 180deg, rgba(255, 255, 255, 0.1) 215deg, transparent 255deg );
-      mix-blend-mode: screen;
-    }
+  .vinyl {
+    border-radius: 9999px;
+    animation: nada-spin 14s linear infinite;
+    animation-play-state: paused;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 28px 60px rgba(0, 0, 0, 0.6);
+  }
+  .vinyl.spinning {
+    animation-play-state: running;
+  }
+  .vinyl-grooves {
+    border-radius: 9999px;
+    background: radial-gradient(circle, transparent 0 17%, rgba(0, 0, 0, 0.55) 17.4% 18.6%, transparent 19%), repeating-radial-gradient(circle, rgba(0, 0, 0, 0.16) 0 1px, transparent 1.5px 4px), radial-gradient(circle, transparent 46%, rgba(0, 0, 0, 0.35) 70%, rgba(0, 0, 0, 0.6) 100%);
+  }
+  .vinyl-sheen {
+    border-radius: 9999px;
+    background: conic-gradient( from 210deg, transparent 0deg, rgba(255, 255, 255, 0.14) 30deg, transparent 70deg, transparent 180deg, rgba(255, 255, 255, 0.1) 215deg, transparent 255deg );
+    mix-blend-mode: screen;
   }
   @keyframes nada-stripes {
     to {
