@@ -54,6 +54,7 @@ pub fn router(state: AppState) -> Router {
         .nest(api_types::API_PREFIX, api)
         .merge(media::router())
         .merge(health::router())
+        .merge(crate::openapi::router())
         .with_state(state.clone());
 
     if let Some(dist) = &state.config.web_dist {
