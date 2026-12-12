@@ -48,7 +48,7 @@ pub fn FullPlayer() -> Element {
     let set_view = move |v: FullView| ui.open_full(v);
     let tabs = [(FullView::Cover, "Sampul"), (FullView::Lyrics, "Lirik"), (FullView::Queue, "Antrean")];
     // The backdrop takes the cover's dominant colour, darkened toward the page so text stays legible.
-    let tint = t.cover.as_ref().and_then(|c| c.color.clone()).unwrap_or_else(|| "#3B2A6E".into());
+    let tint = t.cover.as_ref().and_then(|c| c.color.clone()).unwrap_or_else(|| "#3A3A42".into());
     let t_like = t.clone();
     let t_menu = t.clone();
     let t_share = t.clone();

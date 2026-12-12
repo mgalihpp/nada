@@ -83,7 +83,7 @@ fn MiniPlayer() -> Element {
     rsx! {
         div { class: "anim-mini px-2 pb-2",
             div {
-                class: "relative flex h-[60px] touch-pan-y select-none items-center gap-3 overflow-hidden rounded-12 bg-mini pl-2 pr-1 shadow-card",
+                class: "relative flex h-[60px] touch-pan-y select-none items-center gap-3 overflow-hidden rounded-12 bg-surface-2 pl-2 pr-1 shadow-card",
                 style: "{tint}{swipe.transform()}",
                 role: "button",
                 tabindex: "0",

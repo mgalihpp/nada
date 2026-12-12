@@ -173,7 +173,7 @@ fn ArtistBody(artist: Artist) -> Element {
     rsx! {
         div { class: "pb-6",
             header {
-                class: "dark anim-fade relative h-[340px] overflow-hidden bg-[radial-gradient(120%_120%_at_70%_20%,var(--tint)_0%,#2B1B4F_50%,#0B0C10_100%)] lg:h-[300px] lg:bg-[radial-gradient(120%_140%_at_80%_10%,var(--tint)_0%,#2B1B4F_45%,#0B0C10_100%)]",
+                class: "dark anim-fade relative h-[340px] overflow-hidden bg-[radial-gradient(120%_120%_at_70%_20%,var(--tint)_0%,color-mix(in_srgb,var(--tint)_35%,#0B0C10)_50%,#0B0C10_100%)] lg:h-[300px] lg:bg-[radial-gradient(120%_140%_at_80%_10%,var(--tint)_0%,color-mix(in_srgb,var(--tint)_35%,#0B0C10)_45%,#0B0C10_100%)]",
                 style: "--tint:{tint}",
                 div { class: "absolute -right-[30px] top-[60px] opacity-85 lg:right-20 lg:top-10 lg:opacity-90",
                     Cover { art, size: 300, round: true, class: "size-[230px] lg:size-[220px]" }
