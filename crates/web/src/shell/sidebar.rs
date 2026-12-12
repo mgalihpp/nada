@@ -92,9 +92,11 @@ pub fn Sidebar() -> Element {
     }
 }
 
+type RowParts = (Route, Option<Art>, String, String, Option<(IconName, &'static str)>);
+
 #[component]
 fn LibraryRow(item: LibraryItem, playing_href: Option<String>) -> Element {
-    let (to, art, title, sub, special): (Route, Option<Art>, String, String, Option<(IconName, &str)>) = match &item {
+    let (to, art, title, sub, special): RowParts = match &item {
         LibraryItem::LikedSongs { count } => (
             Route::Liked {},
             None,

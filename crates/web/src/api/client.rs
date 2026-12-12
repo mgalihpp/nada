@@ -53,9 +53,11 @@ pub enum SessionEvent {
 
 type RefreshFuture = Shared<LocalBoxFuture<'static, ApiResult<AuthResponse>>>;
 
+type Listener = Rc<dyn Fn(SessionEvent)>;
+
 thread_local! {
     static TOKEN: RefCell<Option<String>> = const { RefCell::new(None) };
-    static LISTENER: RefCell<Option<Rc<dyn Fn(SessionEvent)>>> = RefCell::new(None);
+    static LISTENER: RefCell<Option<Listener>> = RefCell::new(None);
     static REFRESH: RefCell<Option<RefreshFuture>> = const { RefCell::new(None) };
 }
 

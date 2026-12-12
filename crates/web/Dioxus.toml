@@ -9,7 +9,7 @@ index_on_404 = true
 
 # Same-origin dev setup: the API and signed media go to the Axum server.
 [[web.proxy]]
-backend = "http://localhost:3000/api/"
+backend = "http://127.0.0.1:3000/api/"
 
 [[web.proxy]]
-backend = "http://localhost:3000/media/"
+backend = "http://127.0.0.1:3000/media/"

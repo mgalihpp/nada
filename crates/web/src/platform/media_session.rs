@@ -33,8 +33,9 @@ mod imp {
 
     use super::{MediaAction, Metadata};
 
+    type Handler = Closure<dyn FnMut(JsValue)>;
     thread_local! {
-        static HANDLERS: RefCell<Vec<Closure<dyn FnMut(JsValue)>>> = const { RefCell::new(Vec::new()) };
+        static HANDLERS: RefCell<Vec<Handler>> = const { RefCell::new(Vec::new()) };
     }
 
     fn session() -> Option<JsValue> {

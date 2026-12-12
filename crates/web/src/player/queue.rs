@@ -43,6 +43,8 @@ pub enum Advance {
 }
 
 /// What the audio engine should do after a queue operation.
+// Steps are returned and consumed at once, never stored, so the larger variant costs nothing.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, PartialEq)]
 pub enum Step {
     Play(QueueItem),
@@ -266,11 +268,10 @@ impl Queue {
         let slot = if let Some(i) = self.added.iter().position(|x| x.id == id) {
             self.added.drain(..i);
             Slot { item: self.added.remove(0), from: Section::Added }
-        } else if let Some(i) = self.upcoming.iter().position(|x| x.id == id) {
+        } else {
+            let i = self.upcoming.iter().position(|x| x.id == id)?;
             self.upcoming.drain(..i);
             Slot { item: self.upcoming.remove(0), from: Section::Context }
-        } else {
-            return None;
         };
         let item = slot.item.clone();
         if let Some(old) = self.current.replace(slot) {
