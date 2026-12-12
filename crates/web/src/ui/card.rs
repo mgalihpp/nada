@@ -49,10 +49,10 @@ pub fn Card(
 pub fn Shelf(title: String, more: Option<Route>, children: Element) -> Element {
     rsx! {
         section { class: "py-3",
-            div { class: "flex items-baseline justify-between px-4 lg:px-8",
-                h2 { class: "text-22 font-extrabold tracking-tight text-ink", "{title}" }
+            div { class: "flex items-baseline justify-between gap-4 px-4 lg:px-8",
+                h2 { class: "min-w-0 truncate text-22 font-extrabold tracking-tight text-ink", "{title}" }
                 if let Some(to) = more {
-                    Link { to, class: "text-14 font-bold text-ink-2 hover:text-ink", "Lihat semua" }
+                    Link { to, class: "flex-none whitespace-nowrap text-14 font-bold text-ink-2 hover:text-ink", "Lihat semua" }
                 }
             }
             div { class: "no-scrollbar mt-2 flex gap-1 overflow-x-auto px-2 lg:px-6", {children} }

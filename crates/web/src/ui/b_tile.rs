@@ -94,10 +94,10 @@ pub fn MediaTile(
 /// Section title with an optional "Lihat semua".
 #[component]
 pub fn SectionHead(title: String, #[props(default)] more: Option<Route>, #[props(default)] on_more: Option<EventHandler<()>>) -> Element {
-    let link = "text-13 font-bold text-ink-2 hover:text-ink";
+    let link = "flex-none whitespace-nowrap text-13 font-bold text-ink-2 hover:text-ink";
     rsx! {
         div { class: "flex items-baseline justify-between gap-4",
-            h2 { class: "text-20 font-extrabold tracking-tight text-ink lg:text-22", "{title}" }
+            h2 { class: "min-w-0 truncate text-20 font-extrabold tracking-tight text-ink lg:text-22", "{title}" }
             if let Some(to) = more {
                 Link { to, class: link, "Lihat semua" }
             } else if let Some(h) = on_more {
