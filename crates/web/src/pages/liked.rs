@@ -108,7 +108,7 @@ pub fn LikedPage() -> Element {
 fn LikedBody(tracks: Vec<TrackSummary>, has_more: bool, loading: bool, on_more: EventHandler<()>) -> Element {
     let nav = use_navigator();
     let context = PlayContext { source: PlaySource::Liked, label: "Lagu disukai".into(), href: Some("/liked".into()) };
-    let count = if has_more { format!("{}+ lagu", tracks.len()) } else { crate::format::songs(tracks.len() as i64) };
+    let count = if has_more { format!("{}+", tracks.len()) } else { crate::format::count(tracks.len() as i64) };
     let total = crate::format::total(tracks.iter().map(|t| t.duration_ms as u64).sum());
     rsx! {
         div { class: "pb-6",
@@ -153,7 +153,10 @@ fn LikedHeader(count: String, total: String, on_back: EventHandler<()>) -> Eleme
             div { class: "flex min-w-0 flex-col gap-1.5 text-white lg:gap-2.5",
                 span { class: "hidden text-12 font-bold tracking-[.08em] lg:block", "PLAYLIST" }
                 h1 { class: "text-24 font-extrabold lg:text-[60px] lg:leading-[64px] lg:tracking-[-0.03em]", "Lagu disukai" }
-                span { class: "banner-text text-13 text-white/80 lg:text-14", "{count} · {total}" }
+                crate::ui::Stats { class: "banner-text text-13 font-semibold text-white/80 lg:text-14",
+                    crate::ui::Stat { icon: IconName::Note, value: count, label: "lagu" }
+                    crate::ui::Stat { icon: IconName::Clock, value: total, label: "durasi", bare: true }
+                }
             }
         }
         div { class: "banner-fade lg:[--fade-to:var(--surface-1)]", style: "--tint:#6A55D8", "aria-hidden": "true" }

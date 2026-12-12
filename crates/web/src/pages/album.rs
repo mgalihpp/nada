@@ -55,7 +55,7 @@ fn AlbumBody(album: Album) -> Element {
     let tint = a.cover.as_ref().and_then(|c| c.color.clone()).unwrap_or_else(|| DEFAULT_TINT.to_string());
     let kind = kind_label(a.kind);
     let year = a.year.map(|y| format!(" · {y}")).unwrap_or_default();
-    let count = crate::format::songs(album.tracks.len() as i64);
+    let count = crate::format::count(album.tracks.len() as i64);
     let total = crate::format::total(album.duration_ms);
     let tracks = album.tracks.clone();
     let album_id = a.id.to_string();
@@ -82,11 +82,21 @@ fn AlbumBody(album: Album) -> Element {
                 tint,
                 meta: rsx! {
                     Link { to: Route::Artist { id: artist.id }, class: "font-bold text-ink hover:underline", "{artist.name}" }
-                    span { class: "text-ink-2", "{year} · {count} · {total}" }
+                    crate::ui::Stats { class: "text-ink-2",
+                        if let Some(y) = a.year {
+                            span { "{y}" }
+                        }
+                        crate::ui::Stat { icon: IconName::Note, value: count.clone(), label: "lagu" }
+                        crate::ui::Stat { icon: IconName::Clock, value: total.clone(), label: "durasi", bare: true }
+                    }
                 },
                 mobile_meta: rsx! {
                     Link { to: Route::Artist { id: artist.id }, class: "text-14 font-bold text-ink", "{artist.name}" }
-                    span { class: "text-13 text-ink-2", "{kind}{year} · {total}" }
+                    crate::ui::Stats { class: "text-13 text-ink-2",
+                        span { "{kind}{year}" }
+                        crate::ui::Stat { icon: IconName::Note, value: count.clone(), label: "lagu" }
+                        crate::ui::Stat { icon: IconName::Clock, value: total.clone(), label: "durasi", bare: true }
+                    }
                 },
             }
             div { class: "flex flex-col gap-6 px-5 lg:gap-7 lg:px-7",
@@ -122,7 +132,7 @@ fn AlbumBody(album: Album) -> Element {
                     }
                 }
                 if let Some(y) = a.year {
-                    p { class: "-mt-3 text-12 text-ink-3", "{kind} · {y} · {count} · {total}" }
+                    p { class: "-mt-3 text-12 text-ink-3", "{kind} · {y} · {count} lagu · {total}" }
                 }
                 if !album.more_by_artist.is_empty() {
                     TileShelf { title: "Lainnya dari {artist.name}", more: Some(Route::Artist { id: artist.id }),

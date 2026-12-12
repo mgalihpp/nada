@@ -63,12 +63,9 @@ pub fn FullPlayer() -> Element {
             role: "dialog",
             "aria-modal": "true",
             "aria-label": "Pemutar layar penuh",
-            // Drag handle, part of the pull-down area with the header (finger or mouse).
-            div { class: "flex h-3 flex-none touch-none items-end justify-center lg:h-4", "aria-hidden": "true",
-                span { class: "h-1 w-9 rounded-full bg-white/30" }
-            }
-            header {
-                class: "relative z-10 flex h-16 flex-none touch-pan-x items-center gap-2 px-2 lg:h-20 lg:px-8",
+            // Pull-down area: the drag handle and the header (finger or mouse).
+            div {
+                class: "relative z-10 flex-none",
                 onpointerdown: move |e| pull.down(&e),
                 onpointermove: move |e| pull.moved(&e),
                 onpointerup: move |e| {
@@ -78,38 +75,44 @@ pub fn FullPlayer() -> Element {
                     }
                 },
                 onpointercancel: move |_| pull.cancel(),
-                IconButton { icon: IconName::Down, label: "Tutup pemutar", class: "text-ink lg:hidden", onclick: move |_| close.call(()) }
-                // On desktop the tabs sit at the exact center of the header, so the source text
-                // stops short of them instead of pushing them aside.
-                div { class: "min-w-0 flex-1 text-center lg:max-w-[calc(50%-11rem)] lg:text-left",
-                    p { class: "text-11 font-bold tracking-[.12em] text-ink-2", "DIPUTAR DARI" }
-                    p { class: "truncate text-14 font-bold text-ink", "{source}" }
+                div { class: "flex h-5 cursor-grab touch-none items-end justify-center active:cursor-grabbing lg:h-6", "aria-hidden": "true",
+                    span { class: "h-1 w-9 rounded-full bg-white/30" }
                 }
-                div { class: "absolute left-1/2 hidden -translate-x-1/2 gap-1 rounded-full bg-white/10 p-1 lg:flex", role: "tablist",
-                    for (v, label) in tabs {
-                        button {
-                            key: "{label}",
-                            role: "tab",
-                            "aria-selected": view == v,
-                            class: "press h-9 rounded-full px-4 text-14 font-bold",
-                            class: if view == v { "bg-ink text-night" } else { "text-ink-2 hover:text-ink" },
-                            onclick: move |_| set_view(v),
-                            "{label}"
+                header {
+                    class: "relative flex h-16 touch-pan-x items-center gap-2 px-2 lg:h-20 lg:px-8",
+                    IconButton { icon: IconName::Down, label: "Tutup pemutar", class: "text-ink lg:hidden", onclick: move |_| close.call(()) }
+                    // On desktop the tabs sit at the exact center of the header, so the source text
+                    // stops short of them instead of pushing them aside.
+                    div { class: "min-w-0 flex-1 text-center lg:max-w-[calc(50%-11rem)] lg:text-left",
+                        p { class: "text-11 font-bold tracking-[.12em] text-ink-2", "DIPUTAR DARI" }
+                        p { class: "truncate text-14 font-bold text-ink", "{source}" }
+                    }
+                    div { class: "absolute left-1/2 hidden -translate-x-1/2 gap-1 rounded-full bg-white/10 p-1 lg:flex", role: "tablist",
+                        for (v, label) in tabs {
+                            button {
+                                key: "{label}",
+                                role: "tab",
+                                "aria-selected": view == v,
+                                class: "press h-9 rounded-full px-4 text-14 font-bold",
+                                class: if view == v { "bg-ink text-night" } else { "text-ink-2 hover:text-ink" },
+                                onclick: move |_| set_view(v),
+                                "{label}"
+                            }
                         }
                     }
-                }
-                div { class: "hidden flex-1 lg:block" }
-                button {
-                    class: "press hidden h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-14 font-bold lg:flex",
-                    onclick: move |_| close.call(()),
-                    kbd { class: "rounded-6 bg-white/15 px-1.5 text-12", "Esc" }
-                    "Keluar"
-                }
-                IconButton {
-                    icon: IconName::More,
-                    label: "Opsi lagu",
-                    class: "text-ink",
-                    onclick: move |_| ui.song_menu(vec![t_menu.clone()], None, None),
+                    div { class: "hidden flex-1 lg:block" }
+                    button {
+                        class: "press hidden h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-14 font-bold lg:flex",
+                        onclick: move |_| close.call(()),
+                        kbd { class: "rounded-6 bg-white/15 px-1.5 text-12", "Esc" }
+                        "Keluar"
+                    }
+                    IconButton {
+                        icon: IconName::More,
+                        label: "Opsi lagu",
+                        class: "text-ink",
+                        onclick: move |_| ui.song_menu(vec![t_menu.clone()], None, None),
+                    }
                 }
             }
             div {
@@ -185,6 +188,19 @@ pub fn FullPlayer() -> Element {
     }
 }
 
+/// Length of the throw-out after a side swipe, in ms.
+const SLIDE_OUT_MS: u32 = 180;
+/// Length of the new record sliding in, in ms.
+const SLIDE_IN_MS: u32 = 320;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Slide {
+    /// The old record leaves toward the swipe.
+    Out(Swipe),
+    /// The new record arrives from the opposite side.
+    In(Swipe),
+}
+
 /// The cover with its gestures.
 #[component]
 fn CoverStage(track: api_types::TrackSummary, on_close: Callback<()>, hero: bool) -> Element {
@@ -197,17 +213,52 @@ fn CoverStage(track: api_types::TrackSummary, on_close: Callback<()>, hero: bool
     let id = track.id;
     let liked_now = store.liked(&track);
     let playing = player.is_playing();
+    // A committed side swipe throws the record out that way, changes the song, then slides the
+    // new record in from the other side.
+    let mut slide = use_signal(|| None::<Slide>);
+    let mut skip = move |dir: Swipe| {
+        if slide.peek().is_some() {
+            return;
+        }
+        slide.set(Some(Slide::Out(dir)));
+        spawn(async move {
+            crate::platform::sleep(SLIDE_OUT_MS).await;
+            if dir == Swipe::Left {
+                player.next();
+            } else {
+                player.previous();
+            }
+            slide.set(Some(Slide::In(dir)));
+            crate::platform::sleep(SLIDE_IN_MS).await;
+            slide.set(None);
+        });
+    };
+    let style = match slide() {
+        Some(Slide::Out(dir)) => {
+            let x = if dir == Swipe::Left { "-120%" } else { "120%" };
+            format!("transform: translate3d({x}, 0, 0); opacity: 0; transition: transform {SLIDE_OUT_MS}ms ease-in, opacity {SLIDE_OUT_MS}ms ease-in;")
+        }
+        Some(Slide::In(dir)) => {
+            let from = if dir == Swipe::Left { "70%" } else { "-70%" };
+            format!("transform: none; transition: none; --cover-from: {from}; animation: nada-cover-in {SLIDE_IN_MS}ms cubic-bezier(.2,.9,.3,1) both;")
+        }
+        // Clear what the slide set: Dioxus keeps old inline properties the new style omits.
+        None => format!("{} opacity: 1; animation: none;", swipe.transform()),
+    };
     rsx! {
         div {
-            class: "relative mx-auto aspect-square w-full max-w-[350px] flex-none touch-none select-none ",
+            class: "relative mx-auto aspect-square w-full max-w-[min(260px,34svh)] flex-none touch-none select-none transition-transform duration-200 ease-[cubic-bezier(.2,.9,.3,1)]",
             class: if hero { "lg:w-[min(560px,62vh,42vw)] lg:max-w-none" } else { "lg:max-w-[min(420px,44vh)]" },
-            style: "{swipe.transform()}",
-            onpointerdown: move |e| swipe.down(&e),
+            style,
+            onpointerdown: move |e| {
+                if slide.peek().is_none() {
+                    swipe.down(&e);
+                }
+            },
             onpointermove: move |e| swipe.moved(&e),
             onpointerup: move |e| {
                 match swipe.up(&e) {
-                    Some(Swipe::Left) => player.next(),
-                    Some(Swipe::Right) => player.previous(),
+                    Some(dir @ (Swipe::Left | Swipe::Right)) => skip(dir),
                     Some(Swipe::Down) => on_close.call(()),
                     Some(Swipe::Up) => ui.open_full(FullView::Lyrics),
                     None => {

@@ -1,5 +1,6 @@
 //! Overlay containers: centred dialog, bottom sheet and pointer-anchored context menu. Esc and
-//! a tap on the scrim close them; focus moves into the container when it opens.
+//! a tap on the scrim close them; focus moves into the container when it opens. Both lift
+//! above the on-screen keyboard by `--kb` (set by `platform::dom::install_keyboard_aware`).
 
 use dioxus::prelude::*;
 
@@ -18,10 +19,10 @@ pub fn Dialog(title: String, on_close: EventHandler<()>, #[props(default)] wide:
     let width = if wide { "max-w-[560px]" } else { "max-w-[420px]" };
     rsx! {
         div {
-            class: "anim-fade fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4",
+            class: "anim-fade fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 pb-[calc(1rem_+_var(--kb,0px))]",
             onclick: move |_| on_close.call(()),
             div {
-                class: "anim-dialog flex max-h-[90vh] w-full flex-col overflow-hidden rounded-16 bg-surface-2 shadow-menu outline-none {width}",
+                class: "anim-dialog flex max-h-[calc(90vh_-_var(--kb,0px))] w-full flex-col overflow-hidden rounded-16 bg-surface-2 shadow-menu outline-none {width}",
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": "{title}",
@@ -81,7 +82,7 @@ pub fn Sheet(label: String, on_close: EventHandler<()>, #[props(default)] header
             class: if closing() { "opacity-0" } else { "" },
             onclick: move |_| close(),
             div {
-                class: "anim-sheet absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col overflow-hidden rounded-t-20 bg-surface-2 pb-[max(16px,env(safe-area-inset-bottom))] shadow-menu outline-none transition-transform duration-[220ms] ease-[cubic-bezier(.2,.9,.3,1)] lg:left-1/2 lg:right-auto lg:w-[480px] lg:-translate-x-1/2",
+                class: "anim-sheet absolute inset-x-0 bottom-[var(--kb,0px)] flex max-h-[calc(85vh_-_var(--kb,0px))] flex-col overflow-hidden rounded-t-20 bg-surface-2 pb-[max(16px,env(safe-area-inset-bottom))] shadow-menu outline-none transition-transform duration-[220ms] ease-[cubic-bezier(.2,.9,.3,1)] lg:left-1/2 lg:right-auto lg:w-[480px] lg:-translate-x-1/2",
                 style,
                 role: "dialog",
                 "aria-modal": "true",

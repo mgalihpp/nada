@@ -149,8 +149,8 @@ fn ArtistBody(artist: Artist) -> Element {
     };
 
     let tint = artist.cover_color.clone().unwrap_or_else(|| "#6A4DFF".to_string());
-    let followers_text = format!("{} pengikut", crate::format::count(followers()));
-    let plays_text = format!("{} diputar minggu ini", crate::format::count(artist.plays_7d));
+    let followers_count = crate::format::count(followers());
+    let plays_count = crate::format::count(artist.plays_7d);
     let art = artist.image_url.clone().map(|u| Art::Image { small: u.clone(), medium: u.clone(), large: u }).unwrap_or_else(|| Art::seeded(&id.to_string()));
     let latest = artist.albums.iter().max_by_key(|al| al.year.unwrap_or(0)).cloned();
     let follow_btn = rsx! {
@@ -179,7 +179,10 @@ fn ArtistBody(artist: Artist) -> Element {
                         "Artis di Nada"
                     }
                     h1 { class: "text-[48px] leading-[50px] font-extrabold tracking-[-0.03em] lg:text-[88px] lg:leading-[88px] lg:tracking-[-0.04em]", "{artist.name}" }
-                    span { class: "text-13 lg:text-14", "{followers_text} · {plays_text}" }
+                    crate::ui::Stats { class: "text-13 font-semibold lg:text-14",
+                        crate::ui::Stat { icon: IconName::User, value: followers_count, label: "pengikut" }
+                        crate::ui::Stat { icon: IconName::Note, value: plays_count, label: "diputar minggu ini" }
+                    }
                 }
             }
             div { class: "h-5 bg-[linear-gradient(180deg,#0B0C10,var(--bg))] lg:bg-[linear-gradient(180deg,#0B0C10,var(--surface-1))]", "aria-hidden": "true" }

@@ -91,32 +91,27 @@ fn Profile(profile: UserProfile) -> Element {
     };
 
     // Stat tiles: own profile leads with listening; the 4th tile only fits on desktop.
-    let tiles: Vec<(String, &str, &str)> = if p.is_me {
+    let tiles: Vec<(IconName, String, &str, &str)> = if p.is_me {
         vec![
-            (listened(s.minutes_listened_30d), "Didengar bulan ini", "Bulan ini"),
-            (crate::format::count(s.public_playlists), "Playlist publik", "Playlist"),
-            (crate::format::count(s.uploads), "Lagu diupload", "Upload"),
-            (crate::format::count(s.plays_30d), "Diputar bulan ini", "Diputar"),
+            (IconName::Clock, listened(s.minutes_listened_30d), "Didengar bulan ini", "Bulan ini"),
+            (IconName::Library, crate::format::count(s.public_playlists), "Playlist publik", "Playlist"),
+            (IconName::Upload, crate::format::count(s.uploads), "Lagu diupload", "Upload"),
+            (IconName::Note, crate::format::count(s.plays_30d), "Diputar bulan ini", "Diputar"),
         ]
     } else {
         vec![
-            (crate::format::count(s.public_playlists), "Playlist publik", "Playlist"),
-            (crate::format::count(s.uploads), "Lagu diupload", "Upload"),
-            (crate::format::count(s.followers), "Pengikut", "Pengikut"),
-            (crate::format::count(s.following), "Mengikuti", "Mengikuti"),
+            (IconName::Library, crate::format::count(s.public_playlists), "Playlist publik", "Playlist"),
+            (IconName::Upload, crate::format::count(s.uploads), "Lagu diupload", "Upload"),
+            (IconName::User, crate::format::count(s.followers), "Pengikut", "Pengikut"),
+            (IconName::UserCheck, crate::format::count(s.following), "Mengikuti", "Mengikuti"),
         ]
     };
-    let stat = "flex items-center gap-1 hover:underline";
     let counts = rsx! {
-        span { class: "inline-flex items-center gap-3",
-            button { r#type: "button", class: stat, title: "Pengikut", "aria-label": "{s.followers} pengikut", onclick: move |_| list.set(Some(Follows::Followers)),
-                crate::ui::icon::Icon { name: IconName::User, size: 16 }
-                "{crate::format::count(s.followers)}"
-            }
-            button { r#type: "button", class: stat, title: "Mengikuti", "aria-label": "{s.following} mengikuti", onclick: move |_| list.set(Some(Follows::Following)),
-                crate::ui::icon::Icon { name: IconName::UserCheck, size: 16 }
-                "{crate::format::count(s.following)}"
-            }
+        button { r#type: "button", class: "hover:underline", onclick: move |_| list.set(Some(Follows::Followers)),
+            crate::ui::Stat { icon: IconName::User, value: crate::format::count(s.followers), label: "pengikut" }
+        }
+        button { r#type: "button", class: "hover:underline", onclick: move |_| list.set(Some(Follows::Following)),
+            crate::ui::Stat { icon: IconName::UserCheck, value: crate::format::count(s.following), label: "mengikuti" }
         }
     };
     let action = if p.is_me {
@@ -144,13 +139,10 @@ fn Profile(profile: UserProfile) -> Element {
             div { class: "flex min-w-0 flex-col items-center gap-2.5 lg:items-start",
                 span { class: "hidden text-12 font-bold tracking-[.08em] lg:block", "PROFIL" }
                 h1 { class: "max-w-full truncate text-[calc(1.625rem*var(--text-scale))] font-extrabold lg:text-[calc(4.5rem*var(--text-scale))] lg:leading-[1.06] lg:tracking-[-0.03em]", "{user.display_name}" }
-                span { class: "text-13 text-ink-2 lg:hidden", {counts.clone()} }
-                span { class: "hidden items-center gap-3 text-14 lg:flex",
-                    "@{user.username}"
-                    span { class: "flex items-center gap-1", title: "Playlist publik", "aria-label": "{s.public_playlists} playlist publik",
-                        crate::ui::icon::Icon { name: IconName::Library, size: 16 }
-                        "{crate::format::count(s.public_playlists)}"
-                    }
+                crate::ui::Stats { class: "justify-center text-13 text-ink-2 lg:hidden", {counts.clone()} }
+                crate::ui::Stats { class: "hidden! text-14 lg:flex!",
+                    span { "@{user.username}" }
+                    crate::ui::Stat { icon: IconName::Library, value: crate::format::count(s.public_playlists), label: "playlist publik" }
                     {counts}
                 }
                 if let Some(bio) = p.bio.clone().filter(|b| !b.trim().is_empty()) {
@@ -164,11 +156,17 @@ fn Profile(profile: UserProfile) -> Element {
         }
         div { class: "flex flex-col gap-[22px] px-5 pb-8 lg:gap-7 lg:px-7",
             div { class: "grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-3",
-                for (i, (value, long, short)) in tiles.into_iter().enumerate() {
+                for (i, (icon, value, long, short)) in tiles.into_iter().enumerate() {
                     div { key: "{i}", class: if i == 3 { "hidden flex-col gap-1 rounded-12 bg-surface-2 p-4 lg:flex" } else { "flex flex-col gap-0.5 rounded-12 bg-surface-2 p-3 lg:gap-1 lg:p-4" },
                         span { class: "text-18 font-extrabold lg:text-24", "{value}" }
-                        span { class: "text-11 text-ink-2 lg:hidden", "{short}" }
-                        span { class: "hidden text-12 text-ink-2 lg:block", "{long}" }
+                        span { class: "flex items-center gap-1 text-11 text-ink-2 lg:hidden",
+                            crate::ui::icon::Icon { name: icon, size: 13 }
+                            "{short}"
+                        }
+                        span { class: "hidden items-center gap-1.5 text-12 text-ink-2 lg:flex",
+                            crate::ui::icon::Icon { name: icon, size: 14 }
+                            "{long}"
+                        }
                     }
                 }
             }
@@ -251,7 +249,9 @@ fn PlaylistTile(playlist: PlaylistSummary) -> Element {
             Cover { art: Art::playlist(&playlist), size: 128, class: "size-[52px] lg:aspect-square lg:size-auto lg:w-full" }
             span { class: "flex min-w-0 flex-1 flex-col gap-[3px] lg:w-full",
                 span { class: "truncate text-15 font-semibold lg:text-14 lg:font-bold", "{playlist.title}" }
-                span { class: "text-13 text-ink-2 lg:text-12", "{crate::format::songs(playlist.track_count)}" }
+                span { class: "flex text-13 text-ink-2 lg:text-12",
+                    crate::ui::Stat { icon: IconName::Note, value: crate::format::count(playlist.track_count), label: "lagu" }
+                }
             }
         }
     }

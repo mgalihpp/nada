@@ -28,13 +28,17 @@ fn sample(e: &PointerEvent) -> Sample {
 }
 
 /// Keeps pointer events coming to the element under the finger while it drags.
+///
+/// Dioxus listens on its root element, so `current_target` is that root. Capturing there
+/// retargets later moves to the root, which has no handler, and the drag stops. Capture the
+/// element the event fired on instead: later events bubble from it to the handler.
 pub fn capture_pointer(e: &PointerEvent) {
     #[cfg(target_arch = "wasm32")]
     {
         use dioxus::web::WebEventExt;
         use wasm_bindgen::JsCast;
         let ev: web_sys::PointerEvent = e.data().as_web_event();
-        if let Some(el) = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
+        if let Some(el) = ev.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
             let _ = el.set_pointer_capture(ev.pointer_id());
         }
     }
@@ -57,7 +61,7 @@ pub fn scroll_box(e: &PointerEvent) -> Option<ScrollBox> {
         use wasm_bindgen::JsCast;
         let ev: web_sys::PointerEvent = e.data().as_web_event();
         let win = web_sys::window()?;
-        let mut cur = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok())?.parent_element();
+        let mut cur = ev.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok())?.parent_element();
         while let Some(el) = cur {
             let overflow = win.get_computed_style(&el).ok().flatten().and_then(|s| s.get_property_value("overflow-y").ok()).unwrap_or_default();
             if matches!(overflow.as_str(), "auto" | "scroll") && el.scroll_height() > el.client_height() {
@@ -211,11 +215,14 @@ impl SwipeTracker {
         !swallow
     }
 
-    /// Inline transform that follows the finger.
+    /// Inline transform that follows the finger. At rest it is `transform: none`, never empty:
+    /// Dioxus leaves the previous inline style in place when `style` becomes `""`, which kept
+    /// a released surface stuck where the finger let go. `transition: revert-layer` undoes the
+    /// drag's `transition: none`, so the surface springs back with its class transition.
     pub fn transform(&self) -> String {
         let d = self.drag.read();
         if !d.active || (d.dx == 0.0 && d.dy == 0.0) {
-            return String::new();
+            return "transform: none; transition: revert-layer;".to_string();
         }
         format!("transform: translate3d({}px, {}px, 0); transition: none;", d.dx, d.dy)
     }

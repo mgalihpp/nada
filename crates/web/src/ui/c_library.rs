@@ -21,6 +21,8 @@ pub struct Entry {
     pub key: String,
     pub title: String,
     pub subtitle: String,
+    /// Song count shown after the subtitle as an icon and a number.
+    pub songs: Option<i64>,
     pub look: Look,
     pub to: Route,
     pub action: Option<ItemAction>,
@@ -46,7 +48,8 @@ pub fn entry(item: &LibraryItem, me: Option<UserId>) -> Entry {
         LibraryItem::LikedSongs { count } => Entry {
             key: "liked".into(),
             title: "Lagu disukai".into(),
-            subtitle: format!("Playlist · {}", crate::format::songs(*count)),
+            subtitle: "Playlist".into(),
+            songs: Some(*count),
             look: Look::Pinned { icon: IconName::HeartFilled, lilac: true },
             to: Route::Liked {},
             action: None,
@@ -54,7 +57,8 @@ pub fn entry(item: &LibraryItem, me: Option<UserId>) -> Entry {
         LibraryItem::Uploads { count } => Entry {
             key: "uploads".into(),
             title: "Upload kamu".into(),
-            subtitle: format!("Playlist · {}", crate::format::songs(*count)),
+            subtitle: "Playlist".into(),
+            songs: Some(*count),
             look: Look::Pinned { icon: IconName::Upload, lilac: false },
             to: Route::MyUploads {},
             action: None,
@@ -65,6 +69,7 @@ pub fn entry(item: &LibraryItem, me: Option<UserId>) -> Entry {
                 key: format!("p-{}", p.id),
                 title: p.title.clone(),
                 subtitle: format!("Playlist · {}", p.owner.display_name),
+                songs: None,
                 look: Look::Art { art: Art::playlist(p), round: false },
                 to: Route::Playlist { id: p.id },
                 action: Some(if own {
@@ -78,6 +83,7 @@ pub fn entry(item: &LibraryItem, me: Option<UserId>) -> Entry {
             key: format!("a-{}", a.id),
             title: a.title.clone(),
             subtitle: format!("Album · {}", a.artist.name),
+            songs: None,
             look: Look::Art { art: Art::album(a), round: false },
             to: Route::Album { id: a.id },
             action: Some(ItemAction::Unsave { kind: LibraryKind::Album, id: a.id.to_string(), title: a.title.clone() }),
@@ -86,6 +92,7 @@ pub fn entry(item: &LibraryItem, me: Option<UserId>) -> Entry {
             key: format!("r-{}", a.id),
             title: a.name.clone(),
             subtitle: "Artis".into(),
+            songs: None,
             look: Look::Art { art: Art::artist(a), round: true },
             to: Route::Artist { id: a.id },
             action: Some(ItemAction::Unfollow { id: a.id, name: a.name.clone() }),
@@ -224,7 +231,13 @@ pub fn LibTile(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>)
                 }
                 span { class: "flex w-full min-w-0 flex-col gap-[3px] {align}",
                     span { class: "w-full truncate text-13 font-bold lg:text-14", "{entry.title}" }
-                    span { class: "w-full truncate text-12 text-ink-2", "{entry.subtitle}" }
+                    span { class: if round { "flex w-full min-w-0 items-center justify-center gap-1.5 text-12 text-ink-2" } else { "flex w-full min-w-0 items-center gap-1.5 text-12 text-ink-2" },
+                        span { class: "truncate", "{entry.subtitle}" }
+                        if let Some(n) = entry.songs {
+                            "·"
+                            super::Stat { icon: IconName::Note, value: crate::format::count(n), label: "lagu" }
+                        }
+                    }
                 }
             }
         }
@@ -264,7 +277,13 @@ pub fn LibRow(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>) 
                     Thumb { look: entry.look.clone(), size: 64, class: "size-14" }
                     span { class: "flex min-w-0 flex-1 flex-col gap-[3px]",
                         span { class: if playing.is_some() { "truncate text-15 font-semibold text-amber" } else { "truncate text-15 font-semibold text-ink" }, "{entry.title}" }
-                        span { class: "truncate text-13 text-ink-2", "{entry.subtitle}" }
+                        span { class: "flex min-w-0 items-center gap-1.5 text-13 text-ink-2",
+                            span { class: "truncate", "{entry.subtitle}" }
+                            if let Some(n) = entry.songs {
+                                "·"
+                                super::Stat { icon: IconName::Note, value: crate::format::count(n), label: "lagu" }
+                            }
+                        }
                     }
                     if playing.is_some() {
                         super::track::PlayingBars {}
