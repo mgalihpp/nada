@@ -24,9 +24,9 @@ pub fn EqBars(#[props(default)] paused: bool) -> Element {
     let state = if paused { "eq-paused" } else { "" };
     rsx! {
         span { class: "inline-flex h-4 w-4 items-end gap-[2px] text-amber {state}", "aria-hidden": "true",
-            span { class: "eq-bar w-[3px] bg-current" }
-            span { class: "eq-bar w-[3px] bg-current [animation-delay:-.3s]" }
-            span { class: "eq-bar w-[3px] bg-current [animation-delay:-.6s]" }
+            span { class: "eq-bar h-full w-[3px] rounded-[1px] bg-current" }
+            span { class: "eq-bar h-full w-[3px] rounded-[1px] bg-current [animation-delay:-.3s]" }
+            span { class: "eq-bar h-full w-[3px] rounded-[1px] bg-current [animation-delay:-.6s]" }
         }
     }
 }
