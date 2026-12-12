@@ -384,6 +384,37 @@ pub fn viewport() -> (f64, f64) {
     }
 }
 
+/// Keeps the CSS variable `--mobile-chrome` equal to the height the fixed mobile dock covers at
+/// the bottom of the screen, so sticky bars can sit just above it.
+pub fn track_dock_height(id: &'static str) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+        let Some(el) = window().document().and_then(|d| d.get_element_by_id(id)) else { return };
+        let target = el.clone();
+        let update = move |_: js_sys::Array, _: web_sys::ResizeObserver| {
+            let pad = window()
+                .get_computed_style(&target)
+                .ok()
+                .flatten()
+                .and_then(|s| s.get_property_value("padding-top").ok())
+                .and_then(|v| v.trim_end_matches("px").parse::<f64>().ok())
+                .unwrap_or(0.0);
+            let h = (target.get_bounding_client_rect().height() - pad).max(0.0);
+            if let Some(root) = window().document().and_then(|d| d.document_element()).and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok()) {
+                let _ = root.style().set_property("--mobile-chrome", &format!("{h}px"));
+            }
+        };
+        let closure = wasm_bindgen::closure::Closure::<dyn FnMut(js_sys::Array, web_sys::ResizeObserver)>::new(update);
+        if let Ok(observer) = web_sys::ResizeObserver::new(closure.as_ref().unchecked_ref()) {
+            observer.observe(&el);
+        }
+        closure.forget();
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = id;
+}
+
 /// `(left, width)` of an element in client px, for seek bars.
 pub fn rect_x(id: &str) -> Option<(f64, f64)> {
     #[cfg(target_arch = "wasm32")]

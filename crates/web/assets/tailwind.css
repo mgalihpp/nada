@@ -304,6 +304,9 @@
   .bottom-\[calc\(var\(--mobile-chrome\,0px\)\+12px\)\] {
     bottom: calc(var(--mobile-chrome,0px) + 12px);
   }
+  .bottom-\[var\(--mobile-chrome\,0px\)\] {
+    bottom: var(--mobile-chrome,0px);
+  }
   .-left-3 {
     left: calc(var(--spacing) * -3);
   }
@@ -1113,6 +1116,9 @@
   }
   .overflow-x-auto {
     overflow-x: auto;
+  }
+  .overflow-x-hidden {
+    overflow-x: hidden;
   }
   .overflow-y-auto {
     overflow-y: auto;

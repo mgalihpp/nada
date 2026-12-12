@@ -114,7 +114,7 @@ pub fn FullPlayer() -> Element {
                 class: if view == FullView::Cover { "lg:mx-auto lg:w-full lg:max-w-[1280px]" } else { "lg:grid-cols-[minmax(0,480px)_1fr] lg:gap-16 xl:grid-cols-[minmax(0,520px)_1fr]" },
                 // Left column on desktop; the whole screen on mobile when showing the cover.
                 div {
-                    class: "scroll-thin min-h-0 flex-col justify-center-safe overflow-y-auto px-6 pb-6 lg:flex lg:px-0 lg:py-4",
+                    class: "scroll-thin min-h-0 flex-col justify-center-safe overflow-x-hidden overflow-y-auto px-6 pt-6 pb-6 lg:flex lg:px-0 lg:py-4",
                     class: if view == FullView::Cover { "flex lg:flex-row lg:items-center lg:justify-center lg:gap-12 lg:overflow-visible xl:gap-20" } else { "hidden" },
                     CoverStage { track: t.clone(), on_close: close, hero: view == FullView::Cover }
                     div { class: "min-w-0 lg:w-[min(460px,40vw)] lg:flex-none",
@@ -149,13 +149,11 @@ pub fn FullPlayer() -> Element {
                         IconButton { icon: IconName::Lyrics, label: "Lirik", class: "text-ink-2", onclick: move |_| set_view(FullView::Lyrics) }
                         IconButton { icon: IconName::Queue, label: "Antrean", class: "text-ink-2", onclick: move |_| set_view(FullView::Queue) }
                     }
-                    p { class: "mt-4 text-center text-12 text-ink-3 lg:hidden", "Geser ke atas buat lirik" }
-                    p { class: "mt-4 hidden text-center text-12 text-ink-3 lg:block", "Seret sampul ke kiri atau kanan buat ganti lagu, ke bawah buat nutup" }
                     }
                 }
                 // Right column on desktop; replaces the cover on mobile.
                 div {
-                    class: "scroll-thin min-h-0 overflow-y-auto",
+                    class: "scroll-thin min-h-0 overflow-x-hidden overflow-y-auto",
                     class: if view == FullView::Cover { "hidden" } else { "block lg:rounded-20 lg:bg-white/[.04] lg:p-6" },
                     if view == FullView::Queue {
                         div { class: "flex items-center justify-between px-4 lg:hidden",

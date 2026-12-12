@@ -113,7 +113,7 @@ pub fn UploadPage() -> Element {
                         },
                     }
                     if pending > 0 {
-                        div { class: "sticky bottom-0 z-10 -mx-4 mt-auto flex flex-col gap-2 border-t border-line/60 bg-bg px-4 py-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:pt-2",
+                        div { class: "sticky bottom-[var(--mobile-chrome,0px)] z-10 -mx-4 mt-auto flex flex-col gap-2 border-t border-line/60 bg-bg px-4 py-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:pt-2",
                             div { class: "flex justify-end gap-2.5 max-lg:[&>*]:flex-1",
                                 Button { variant: Variant::Outline, onclick: cancel_all, "Batal" }
                                 Button { disabled: sending, onclick: save, "{save_label}" }
