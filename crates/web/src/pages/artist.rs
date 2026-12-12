@@ -1,13 +1,235 @@
-//! Artis. Stub: the screen builder fills this in.
+//! Artis (D09, M12): image header with the artist's tint, follow with the follower count and
+//! weekly plays, the five most played songs (more on request), latest release, bio and albums.
 
-use api_types::ArtistId;
+use api_types::{Artist, ArtistId, PageQuery, PlayContext, PlaySource, TrackSummary};
 use dioxus::prelude::*;
 
-use crate::ui::page::PageHeading;
+use crate::pages::album::kind_label;
+use crate::routes::Route;
+use crate::store::use_store;
+use crate::ui::b_tile::{MediaTile, TileAction, TileShelf};
+use crate::ui::button::{Button, IconButton, Variant};
+use crate::ui::c_header::{PlayButton, ShuffleButton};
+use crate::ui::cover::{Art, Cover};
+use crate::ui::icon::{Icon, IconName};
+use crate::ui::state::{EmptyState, ErrorState, Skeleton, SkeletonRows};
+use crate::ui::toast::use_toaster;
+use crate::ui::track::TrackList;
+
+const TOP: usize = 5;
+const PAGE: u32 = 20;
 
 #[component]
 pub fn ArtistPage(id: ArtistId) -> Element {
+    let store = use_store();
+    let mut artist = use_resource(use_reactive!(|id| {
+        let _ = store.epoch();
+        async move { crate::api::catalog::artist(id).await }
+    }));
+    let state = artist.read().clone();
+    match state {
+        None => rsx! { ArtistSkeleton {} },
+        Some(Err(e)) => rsx! {
+            div { class: "px-5 pt-6 lg:px-7",
+                ErrorState { title: "Artis gagal dimuat", error: Some(e), on_retry: move |_| artist.restart() }
+            }
+        },
+        Some(Ok(a)) => rsx! { ArtistBody { key: "{a.id}", artist: a } },
+    }
+}
+
+/// Every song of the artist, loaded page by page once "Tampilkan lainnya" is pressed.
+#[derive(Clone, Default, PartialEq)]
+struct AllTracks {
+    tracks: Vec<TrackSummary>,
+    cursor: Option<String>,
+    loaded: bool,
+    loading: bool,
+}
+
+#[component]
+fn ArtistBody(artist: Artist) -> Element {
+    let store = use_store();
+    let toaster = use_toaster();
+    let nav = use_navigator();
+    let mut following = use_signal(|| artist.following);
+    let mut followers = use_signal(|| artist.followers);
+    let mut all = use_signal(AllTracks::default);
+    let name = artist.name.clone();
+    use_effect(use_reactive!(|name| crate::platform::dom::set_title(&format!("{name} | Nada"))));
+
+    // A refetch (epoch) brings the server's numbers back in.
+    let (srv_following, srv_followers) = (artist.following, artist.followers);
+    use_effect(use_reactive!(|srv_following, srv_followers| {
+        following.set(srv_following);
+        followers.set(srv_followers);
+    }));
+
+    let id = artist.id;
+    let context = PlayContext { source: PlaySource::Artist, label: artist.name.clone(), href: Some(format!("/artist/{id}")) };
+    let a = all.read().clone();
+    let expanded = a.loaded;
+    let shown: Vec<TrackSummary> = if expanded { a.tracks.clone() } else { artist.top_tracks.iter().take(TOP).cloned().collect() };
+    let can_expand = !expanded && (artist.top_tracks.len() > TOP || artist.track_count > TOP as i64);
+    let play_all = if artist.top_tracks.is_empty() { shown.clone() } else { artist.top_tracks.clone() };
+
+    let mut load_page = move |cursor: Option<String>| {
+        all.write().loading = true;
+        spawn(async move {
+            let res = crate::api::catalog::artist_tracks(id, &PageQuery { cursor, limit: Some(PAGE) }).await;
+            let mut s = all.write();
+            s.loading = false;
+            match res {
+                Ok(p) => {
+                    s.tracks.extend(p.items);
+                    s.cursor = p.next_cursor;
+                    s.loaded = true;
+                }
+                Err(e) => toaster.error(e.message()),
+            }
+        });
+    };
+    let toggle_follow = move |_| {
+        let now = !following();
+        following.set(now);
+        followers.set((followers() + if now { 1 } else { -1 }).max(0));
+        spawn(async move {
+            let res = if now { crate::api::catalog::follow_artist(id).await } else { crate::api::catalog::unfollow_artist(id).await };
+            match res {
+                Ok(_) => {
+                    toaster.info(if now { "Kamu ngikutin artis ini" } else { "Berhenti ngikutin" });
+                    store.invalidate();
+                }
+                Err(e) => {
+                    following.set(!now);
+                    followers.set((followers() + if now { -1 } else { 1 }).max(0));
+                    toaster.error(e.message());
+                }
+            }
+        });
+    };
+
+    let tint = artist.cover_color.clone().unwrap_or_else(|| "#6A4DFF".to_string());
+    let followers_text = format!("{} pengikut", crate::format::count(followers()));
+    let plays_text = format!("{} diputar minggu ini", crate::format::count(artist.plays_7d));
+    let art = artist.image_url.clone().map(|u| Art::Image { small: u.clone(), medium: u.clone(), large: u }).unwrap_or_else(|| Art::seeded(&id.to_string()));
+    let latest = artist.albums.iter().max_by_key(|al| al.year.unwrap_or(0)).cloned();
+    let follow_btn = rsx! {
+        Button {
+            variant: Variant::Outline,
+            small: true,
+            class: if following() { "border-amber! text-amber!" } else { "" },
+            onclick: toggle_follow,
+            if following() { "Mengikuti" } else { "Ikuti" }
+        }
+    };
+
     rsx! {
-        PageHeading { title: "Artis", subtitle: "{id}" }
+        div { class: "pb-6",
+            header {
+                class: "relative h-[340px] overflow-hidden bg-[radial-gradient(120%_120%_at_70%_20%,var(--tint)_0%,#2B1B4F_50%,var(--bg)_100%)] lg:h-[300px] lg:bg-[radial-gradient(120%_140%_at_80%_10%,var(--tint)_0%,#2B1B4F_45%,var(--surface-1)_100%)]",
+                style: "--tint:{tint}",
+                div { class: "absolute -right-[30px] top-[60px] opacity-85 lg:right-20 lg:top-10 lg:opacity-90",
+                    Cover { art, size: 300, round: true, class: "size-[230px] lg:size-[220px]" }
+                }
+                IconButton { icon: IconName::Back, label: "Kembali", class: "absolute left-5 top-2 bg-black/30 text-white lg:hidden", onclick: move |_| nav.go_back() }
+                div { class: "absolute bottom-4 left-5 flex flex-col gap-1 text-white lg:bottom-7 lg:left-7 lg:gap-2",
+                    span { class: "hidden items-center gap-1.5 text-13 font-semibold lg:flex",
+                        Icon { name: IconName::Check, size: 18, class: "text-lilac" }
+                        "Artis di Nada"
+                    }
+                    h1 { class: "text-[48px] leading-[50px] font-extrabold tracking-[-0.03em] lg:text-[88px] lg:leading-[88px] lg:tracking-[-0.04em]", "{artist.name}" }
+                    span { class: "text-13 lg:text-14", "{followers_text} · {plays_text}" }
+                }
+            }
+            div { class: "flex flex-col gap-[22px] px-5 pt-3.5 lg:gap-7 lg:px-7 lg:pt-6",
+                div { class: "flex items-center gap-2.5 lg:gap-4",
+                    div { class: "hidden lg:block", PlayButton { tracks: play_all.clone(), context: context.clone(), label: "Putar {artist.name}" } }
+                    div { class: "hidden lg:block", ShuffleButton { tracks: play_all.clone(), context: context.clone() } }
+                    {follow_btn}
+                    span { class: "flex-1" }
+                    div { class: "flex items-center gap-1 lg:hidden",
+                        ShuffleButton { tracks: play_all.clone(), context: context.clone() }
+                        PlayButton { tracks: play_all.clone(), context: context.clone(), label: "Putar {artist.name}" }
+                    }
+                }
+                div { class: "flex flex-col gap-[22px] lg:grid lg:grid-cols-[3fr_2fr] lg:gap-8",
+                    section { class: "flex min-w-0 flex-col gap-1 lg:gap-2.5",
+                        h2 { class: "text-20 font-extrabold text-ink lg:text-22", "Populer" }
+                        if shown.is_empty() {
+                            EmptyState { icon: IconName::Note, title: "Belum ada lagu", body: "Lagu artis ini belum ada yang bisa diputar." }
+                        } else {
+                            div { class: "-mx-2",
+                                TrackList { tracks: shown.clone(), context: context.clone() }
+                            }
+                        }
+                        if can_expand {
+                            div { class: "pt-2",
+                                Button { variant: Variant::Outline, small: true, loading: a.loading, onclick: move |_| load_page(None), "Tampilkan lainnya" }
+                            }
+                        } else if expanded && a.cursor.is_some() {
+                            div { class: "pt-2",
+                                Button { variant: Variant::Outline, small: true, loading: a.loading, onclick: move |_| load_page(all.read().cursor.clone()), "Muat lagi" }
+                            }
+                        } else if expanded {
+                            div { class: "pt-2",
+                                Button { variant: Variant::Ghost, small: true, onclick: move |_| all.set(AllTracks::default()), "Tampilkan lebih sedikit" }
+                            }
+                        }
+                    }
+                    if latest.is_some() || artist.bio.as_ref().is_some_and(|b| !b.trim().is_empty()) {
+                        section { class: "flex flex-col gap-3.5 max-lg:order-last",
+                            if let Some(l) = latest.clone() {
+                                h2 { class: "hidden text-22 font-extrabold text-ink lg:block", "Pilihan artis" }
+                                Link {
+                                    to: Route::Album { id: l.id },
+                                    class: "press hidden items-center gap-3.5 rounded-12 bg-surface-2 p-3.5 text-ink hover:bg-surface-3 lg:flex",
+                                    Cover { art: Art::album(&l), size: 300, class: "size-[88px]" }
+                                    span { class: "flex min-w-0 flex-col gap-1",
+                                        span { class: "text-12 text-ink-2", "Rilis terbaru · {kind_label(l.kind)}" }
+                                        span { class: "truncate font-extrabold", "{l.title}" }
+                                        if let Some(y) = l.year {
+                                            span { class: "text-12 text-ink-2", "{y}" }
+                                        }
+                                    }
+                                }
+                            }
+                            if let Some(bio) = artist.bio.clone().filter(|b| !b.trim().is_empty()) {
+                                div { class: "flex flex-col gap-1.5 text-13 leading-5 text-ink-2",
+                                    h2 { class: "text-15 font-bold text-ink", "Tentang" }
+                                    p { class: "whitespace-pre-line", "{bio}" }
+                                }
+                            }
+                        }
+                    }
+                }
+                if !artist.albums.is_empty() {
+                    TileShelf { title: "Diskografi", wrap: true,
+                        for al in artist.albums.iter() {
+                            MediaTile {
+                                key: "{al.id}",
+                                title: al.title.clone(),
+                                subtitle: format!("{}{}", kind_label(al.kind), al.year.map(|y| format!(" · {y}")).unwrap_or_default()),
+                                art: Art::album(al),
+                                action: TileAction::Go(Route::Album { id: al.id }),
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn ArtistSkeleton() -> Element {
+    rsx! {
+        div { role: "status", "aria-label": "Memuat artis",
+            div { class: "flex h-[340px] flex-col justify-end gap-3 bg-surface-2 px-5 pb-5 lg:h-[300px] lg:px-7 lg:pb-7",
+                Skeleton { class: "h-12 w-56 lg:h-20 lg:w-96" }
+                Skeleton { class: "h-4 w-44" }
+            }
+            div { class: "px-3 pt-6 lg:px-5", SkeletonRows { count: 5 } }
+        }
     }
 }

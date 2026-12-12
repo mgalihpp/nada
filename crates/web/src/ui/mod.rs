@@ -19,6 +19,9 @@ pub mod b_hits;
 pub mod b_pull;
 pub mod b_tile;
 pub mod b_track_table;
+pub mod c_header;
+pub mod c_library;
+pub mod c_playlist;
 
 pub use button::{Button, Chip, IconButton, Tag, Variant};
 pub use card::{Card, Shelf};
