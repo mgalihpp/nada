@@ -229,8 +229,7 @@ pub fn TrackRow(
                 icon_size: 20,
                 onclick: move |e: MouseEvent| {
                     let p = e.client_coordinates();
-                    let wide = crate::platform::dom::viewport().0 >= 1024.0;
-                    ui.song_menu(vec![t_more.clone()], wide.then_some((p.x, p.y)), playlist);
+                    ui.song_menu(vec![t_more.clone()], Some((p.x, p.y)), playlist);
                 },
             }
         }

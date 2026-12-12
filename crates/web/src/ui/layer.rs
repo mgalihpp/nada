@@ -90,7 +90,10 @@ impl Ui {
         o.set(None);
     }
 
+    /// Opens the song actions: a dropdown at `at` on desktop, a bottom sheet below the `lg`
+    /// breakpoint whatever the caller passed, so phones never get a dropdown.
     pub fn song_menu(self, tracks: Vec<TrackSummary>, at: Option<(f64, f64)>, playlist: Option<PlaylistId>) {
+        let at = at.filter(|_| crate::platform::dom::viewport().0 >= 1024.0);
         self.open(Overlay::SongMenu { tracks, at, playlist });
     }
 
