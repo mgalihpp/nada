@@ -171,7 +171,7 @@ async fn complete(
 }
 
 async fn status(State(state): State<AppState>, user: AuthUser, Path(id): Path<UploadId>) -> ApiResult<Json<UploadStatus>> {
-    let row = session(&state, id, &user, true).await?;
+    session(&state, id, &user, true).await?;
     load_status(&state, &user, id).await
 }
 
