@@ -21,7 +21,7 @@ pub fn Dialog(title: String, on_close: EventHandler<()>, #[props(default)] wide:
             class: "anim-fade fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4",
             onclick: move |_| on_close.call(()),
             div {
-                class: "anim-rise w-full {width} max-h-[90vh] overflow-y-auto rounded-16 bg-surface-2 p-6 shadow-menu outline-none",
+                class: "anim-dialog w-full {width} max-h-[90vh] overflow-y-auto rounded-16 bg-surface-2 p-6 shadow-menu outline-none",
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": "{title}",
@@ -43,17 +43,38 @@ pub fn Dialog(title: String, on_close: EventHandler<()>, #[props(default)] wide:
     }
 }
 
-/// Bottom sheet with a drag handle; swipe down closes it.
+/// How far a sheet has to be pulled down, in px, before letting go closes it.
+pub const SHEET_CLOSE_PX: f64 = 96.0;
+/// Length of the slide-out before the sheet unmounts, in ms.
+const SHEET_EXIT_MS: u32 = 220;
+
+/// Bottom sheet with a drag handle. Drag it down with a finger or the mouse: it follows,
+/// closes past [`SHEET_CLOSE_PX`] or on a flick, and springs back otherwise. Closing (drag,
+/// backdrop or Esc via the parent) slides it out before it unmounts.
 #[component]
 pub fn Sheet(label: String, on_close: EventHandler<()>, children: Element) -> Element {
     let swipe = use_swipe(Allow { down: true, ..Allow::default() });
+    let mut closing = use_signal(|| false);
+    let mut close = move || {
+        if *closing.peek() {
+            return;
+        }
+        closing.set(true);
+        spawn(async move {
+            crate::platform::sleep(SHEET_EXIT_MS).await;
+            on_close.call(());
+        });
+    };
+    let dragging = swipe.drag.read().active;
+    let style = if closing() { "transform: translate3d(0, 110%, 0);".to_string() } else { swipe.transform() };
     rsx! {
         div {
-            class: "anim-fade fixed inset-0 z-[80] bg-black/60",
-            onclick: move |_| on_close.call(()),
+            class: "anim-fade fixed inset-0 z-[80] bg-black/60 transition-opacity duration-200",
+            class: if closing() { "opacity-0" } else { "" },
+            onclick: move |_| close(),
             div {
-                class: "anim-sheet absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-20 bg-surface-2 pb-[max(16px,env(safe-area-inset-bottom))] outline-none lg:left-1/2 lg:right-auto lg:w-[480px] lg:-translate-x-1/2",
-                style: swipe.transform(),
+                class: "anim-sheet absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-20 bg-surface-2 pb-[max(16px,env(safe-area-inset-bottom))] shadow-menu outline-none transition-transform duration-[220ms] ease-[cubic-bezier(.2,.9,.3,1)] lg:left-1/2 lg:right-auto lg:w-[480px] lg:-translate-x-1/2",
+                style,
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": "{label}",
@@ -61,16 +82,26 @@ pub fn Sheet(label: String, on_close: EventHandler<()>, children: Element) -> El
                 onmounted: focus_on_mount,
                 onclick: move |e| e.stop_propagation(),
                 div {
-                    class: "flex h-6 touch-none items-center justify-center",
-                    onpointerdown: move |e| swipe.down(&e),
+                    class: "group flex h-8 cursor-grab touch-none select-none items-center justify-center active:cursor-grabbing",
+                    title: "Tarik ke bawah buat nutup",
+                    onpointerdown: move |e| {
+                        // Hold the pointer from the start, so a mouse that leaves the small
+                        // handle keeps dragging the sheet.
+                        crate::platform::gesture::capture_pointer(&e);
+                        swipe.down(&e);
+                    },
                     onpointermove: move |e| swipe.moved(&e),
                     onpointerup: move |e| {
-                        if swipe.up(&e) == Some(Swipe::Down) {
-                            on_close.call(());
+                        let pulled = swipe.drag.peek().dy;
+                        if swipe.up(&e) == Some(Swipe::Down) || pulled >= SHEET_CLOSE_PX {
+                            close();
                         }
                     },
                     onpointercancel: move |_| swipe.cancel(),
-                    span { class: "h-[5px] w-10 rounded-full bg-line" }
+                    span {
+                        class: "h-[5px] w-10 rounded-full bg-line transition-[width,background-color] duration-200 group-hover:w-12 group-hover:bg-ink-3",
+                        class: if dragging { "w-14 bg-ink-3" } else { "" },
+                    }
                 }
                 {children}
             }
@@ -95,7 +126,7 @@ pub fn ContextMenu(x: f64, y: f64, label: String, on_close: EventHandler<()>, ch
                 on_close.call(());
             },
             div {
-                class: "anim-rise fixed w-[260px] rounded-12 border border-surface-3 bg-surface-2 p-1.5 shadow-menu outline-none",
+                class: "anim-menu fixed w-[260px] rounded-12 border border-surface-3 bg-surface-2 p-1.5 shadow-menu outline-none",
                 style: "left:{left}px;top:{top_css};bottom:{bottom_css}",
                 role: "menu",
                 "aria-label": "{label}",
@@ -125,7 +156,7 @@ pub fn MenuItem(
         button {
             r#type: "button",
             role: "menuitem",
-            class: "flex w-full items-center gap-3 rounded-8 text-left text-15 font-semibold hover:bg-surface-3 focus-visible:bg-surface-3 {h} {tone}",
+            class: "tap flex w-full items-center gap-3 rounded-8 text-left text-15 font-semibold hover:bg-surface-3 focus-visible:bg-surface-3 {h} {tone}",
             onclick: move |e| onclick.call(e),
             Icon { name: icon, size: 22 }
             span { class: "min-w-0 flex-1 truncate", "{label}" }

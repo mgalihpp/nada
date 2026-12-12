@@ -22,6 +22,7 @@ pub fn MobileDock() -> Element {
         (Route::Library {}, IconName::Library, "Koleksi", matches!(route, Route::Library {} | Route::Liked {} | Route::Playlist { .. } | Route::MyUploads {})),
         (Route::Upload {}, IconName::Upload, "Unggah", matches!(route, Route::Upload {})),
     ];
+    let busy = use_context::<crate::uploads::Uploads>().active();
     rsx! {
         div { class: "fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg via-bg to-bg/0 pt-6 lg:hidden",
             MiniPlayer {}
@@ -30,9 +31,23 @@ pub fn MobileDock() -> Element {
                     Link {
                         key: "{label}",
                         to,
-                        class: if active { "flex h-[50px] flex-1 flex-col items-center justify-center gap-1 text-11 font-bold text-ink" } else { "flex h-[50px] flex-1 flex-col items-center justify-center gap-1 text-11 font-bold text-ink-3" },
+                        class: if active { "press flex h-[50px] flex-1 flex-col items-center justify-center gap-1 rounded-12 text-11 font-bold text-ink" } else { "press flex h-[50px] flex-1 flex-col items-center justify-center gap-1 rounded-12 text-11 font-bold text-ink-3 transition-colors duration-200" },
                         "aria-current": if active { "page" },
-                        Icon { name: icon, size: 24 }
+                        span { class: "relative flex h-7 w-14 items-center justify-center",
+                            if active {
+                                span { class: "anim-pill absolute inset-0 rounded-full bg-amber/20", "aria-hidden": "true" }
+                            }
+                            span { class: if active { "relative anim-pop" } else { "relative" },
+                                Icon { name: icon, size: 22 }
+                            }
+                            if label == "Unggah" && busy > 0 {
+                                span {
+                                    class: "absolute -top-0.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[10px] font-extrabold leading-4 text-night anim-pop",
+                                    "aria-label": "{busy} lagu lagi diunggah",
+                                    "{busy}"
+                                }
+                            }
+                        }
                         "{label}"
                     }
                 }
@@ -61,7 +76,7 @@ fn MiniPlayer() -> Element {
         .unwrap_or_default();
     let t2 = t.clone();
     rsx! {
-        div { class: "px-2 pb-2",
+        div { class: "anim-mini px-2 pb-2",
             div {
                 class: "relative flex h-[60px] touch-pan-y select-none items-center gap-3 overflow-hidden rounded-12 bg-mini pl-2 pr-1 shadow-card",
                 style: "{tint}{swipe.transform()}",

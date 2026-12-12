@@ -19,10 +19,10 @@ pub fn Card(
 ) -> Element {
     let align = if round { "text-center" } else { "" };
     rsx! {
-        div { class: "group relative w-[136px] flex-none rounded-12 p-2 transition-colors duration-150 hover:bg-surface-2 lg:w-[168px]",
+        div { class: "tap group relative w-[136px] flex-none rounded-12 p-2 transition-colors duration-150 hover:bg-surface-2 lg:w-[168px]",
             Link { to, class: "block focus-visible:outline-none",
                 div { class: "relative",
-                    Cover { art, size: 300, round, class: "aspect-square w-full shadow-card" }
+                    Cover { art, size: 300, round, class: "aspect-square w-full shadow-card transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(.2,.9,.3,1)] lg:group-hover:-translate-y-1 lg:group-hover:shadow-menu" }
                 }
                 p { class: "mt-2 truncate text-15 font-bold text-ink {align}", "{title}" }
                 if !subtitle.is_empty() {
@@ -33,7 +33,7 @@ pub fn Card(
             if let Some(play) = on_play {
                 button {
                     r#type: "button",
-                    class: "press absolute right-4 top-[calc(100%-96px)] flex size-10 items-center justify-center rounded-full bg-amber text-night opacity-0 shadow-card transition duration-150 group-hover:opacity-100 focus-visible:opacity-100 max-lg:hidden",
+                    class: "press absolute right-4 top-[calc(100%-96px)] flex size-10 items-center justify-center rounded-full bg-amber text-night translate-y-2 opacity-0 shadow-card transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 max-lg:hidden",
                     "aria-label": "Putar {title}",
                     onclick: move |_| play.call(()),
                     Icon { name: IconName::Play, size: 20 }

@@ -61,7 +61,8 @@ fn shelves_in(shelves: &[Shelf], slug: &str) -> Vec<Shelf> {
 pub fn HomePage() -> Element {
     let store = use_store();
     let session = use_session();
-    let mut mood = use_signal(|| None::<&'static str>);
+    // Shared with the mobile header, which shows the same chips at the top on phones.
+    let mut mood = crate::ui::layer::use_ui().mood;
     use_effect(|| crate::platform::dom::set_title("Beranda | Nada"));
 
     let mut home = use_resource(move || {
@@ -98,7 +99,7 @@ pub fn HomePage() -> Element {
                             span { class: "hidden lg:inline", ", {name}" }
                         }
                     }
-                    div { class: "no-scrollbar -mr-5 flex gap-2 overflow-x-auto pr-5 lg:mr-0 lg:flex-wrap lg:pr-0", role: "toolbar", "aria-label": "Mood",
+                    div { class: "hidden flex-wrap gap-2 lg:flex", role: "toolbar", "aria-label": "Mood",
                         for (label, slug) in MOOD_CHIPS {
                             Chip { key: "{label}", label, active: mood() == slug, onclick: move |_| mood.set(slug) }
                         }
@@ -107,7 +108,7 @@ pub fn HomePage() -> Element {
                 match state {
                     None => rsx! { HomeSkeleton {} },
                     Some(Err(e)) => rsx! {
-                        ErrorState { title: "Beranda gagal dimuat", error: Some(e), on_retry: move |_| home.restart() }
+                        ErrorState { title: "Beranda belum bisa ditampilin", error: Some(e), on_retry: move |_| home.restart() }
                     },
                     Some(Ok(h)) if h.is_empty => rsx! { EmptyHome { home: h } },
                     Some(Ok(h)) => match (mood(), picked_state) {
@@ -181,7 +182,7 @@ fn QuickPicks(tracks: Vec<TrackSummary>, label: String) -> Element {
         return rsx! {};
     }
     rsx! {
-        div { class: "grid grid-cols-2 gap-2 lg:grid-cols-4 max-lg:[&>*:nth-child(n+7)]:hidden", role: "list", "aria-label": "Quick picks",
+        div { class: "stagger grid grid-cols-2 gap-2 lg:grid-cols-4 max-lg:[&>*:nth-child(n+7)]:hidden", role: "list", "aria-label": "Quick picks",
             for (i, t) in tracks.iter().enumerate() {
                 QuickPick {
                     key: "{t.id}",
@@ -288,7 +289,7 @@ fn EmptyHome(home: Home) -> Element {
 fn HomeSkeleton() -> Element {
     rsx! {
         div { class: "flex flex-col gap-[22px] lg:gap-7", role: "status", "aria-label": "Memuat Beranda",
-            div { class: "grid grid-cols-2 gap-2 lg:grid-cols-4",
+            div { class: "stagger grid grid-cols-2 gap-2 lg:grid-cols-4",
                 for i in 0..8 {
                     Skeleton { key: "{i}", class: "h-[52px] lg:h-14 max-lg:[&:nth-child(n+7)]:hidden" }
                 }

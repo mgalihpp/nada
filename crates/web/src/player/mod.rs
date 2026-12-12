@@ -561,7 +561,7 @@ impl Player {
 
     fn fail_and_skip(self, id: TrackId, at: u32) {
         self.record(id, PlayEventKind::Error, at);
-        self.toaster.error("Lagu ini gagal diputar. Lanjut ke berikutnya.");
+        self.toaster.error("Lagu ini nggak bisa diputar, jadi lanjut ke lagu berikutnya.");
         let mut queue = self.queue;
         let step = queue.write().advance(Advance::User);
         if step == Step::End {

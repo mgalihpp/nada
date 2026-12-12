@@ -11,11 +11,11 @@ pub fn Switch(label: String, on: bool, onchange: EventHandler<bool>) -> Element 
         button {
             r#type: "button",
             role: "switch",
-            class: "relative h-6 w-11 flex-none rounded-full transition-colors duration-150 {track}",
+            class: "press relative h-6 w-11 flex-none rounded-full transition-colors duration-150 {track}",
             "aria-checked": on,
             "aria-label": "{label}",
             onclick: move |_| onchange.call(!on),
-            span { class: "absolute top-0.5 size-5 rounded-full transition-[left] duration-150 {knob}" }
+            span { class: "absolute top-0.5 size-5 rounded-full shadow-sm transition-[left] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] {knob}" }
         }
     }
 }
@@ -47,7 +47,7 @@ pub fn Segmented(label: String, options: Vec<(String, String)>, value: String, o
                     role: "radio",
                     "aria-checked": i == idx,
                     tabindex: if i == idx { "0" } else { "-1" },
-                    class: if i == idx { "h-[34px] rounded-full bg-inverse px-3.5 text-13 font-bold text-on-inverse" } else { "h-[34px] rounded-full px-3.5 text-13 font-bold text-ink hover:bg-surface-3" },
+                    class: if i == idx { "press h-[34px] rounded-full bg-inverse px-3.5 text-13 font-bold text-on-inverse" } else { "press h-[34px] rounded-full px-3.5 text-13 font-bold text-ink hover:bg-surface-3" },
                     onclick: move |_| onchange.call(v.clone()),
                     "{text}"
                 }

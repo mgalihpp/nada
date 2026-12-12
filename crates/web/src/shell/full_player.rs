@@ -22,6 +22,20 @@ pub fn FullPlayer() -> Element {
     let ui = use_ui();
     let player = use_player();
     let store = use_store();
+    // Pull the header down (finger or mouse) to close; letting go early springs back.
+    let pull = use_swipe(Allow { down: true, ..Allow::default() });
+    let mut closing = use_signal(|| false);
+    let close = use_callback(move |_: ()| {
+        if *closing.peek() {
+            return;
+        }
+        closing.set(true);
+        spawn(async move {
+            crate::platform::sleep(240).await;
+            closing.set(false);
+            ui.close_full();
+        });
+    });
     let Some(view) = *ui.full.read() else { return rsx! {} };
     let Some(t) = player.current() else { return rsx! {} };
     let context = player.context();
@@ -33,15 +47,35 @@ pub fn FullPlayer() -> Element {
     let tabs = [(FullView::Cover, "Sampul"), (FullView::Lyrics, "Lirik"), (FullView::Queue, "Antrean")];
     let t_like = t.clone();
     let t_menu = t.clone();
+    let root_move = if closing() {
+        "transform: translate3d(0, 100%, 0);".to_string()
+    } else {
+        pull.transform()
+    };
     rsx! {
         div {
-            class: "anim-sheet fixed inset-0 z-[60] flex flex-col overflow-hidden text-ink",
-            style: "background: radial-gradient(120% 80% at 30% 0%, #3B2A6E 0%, #1A1430 45%, #0B0C10 100%)",
+            class: "dark anim-sheet fixed inset-0 z-[60] flex flex-col overflow-hidden text-ink transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(.2,.9,.3,1)]",
+            class: if closing() { "opacity-0" } else { "" },
+            style: "background: radial-gradient(120% 80% at 30% 0%, #3B2A6E 0%, #1A1430 45%, #0B0C10 100%);{root_move}",
             role: "dialog",
             "aria-modal": "true",
             "aria-label": "Pemutar layar penuh",
-            header { class: "flex h-16 flex-none items-center gap-2 px-2 lg:h-20 lg:px-8",
-                IconButton { icon: IconName::Down, label: "Tutup pemutar", class: "text-ink lg:hidden", onclick: move |_| ui.close_full() }
+            // Drag handle (phones), part of the pull-down area with the header.
+            div { class: "flex h-3 flex-none touch-none items-end justify-center lg:hidden", "aria-hidden": "true",
+                span { class: "h-1 w-9 rounded-full bg-white/30" }
+            }
+            header {
+                class: "flex h-16 flex-none touch-pan-x items-center gap-2 px-2 lg:h-20 lg:px-8",
+                onpointerdown: move |e| pull.down(&e),
+                onpointermove: move |e| pull.moved(&e),
+                onpointerup: move |e| {
+                    let pulled = pull.drag.peek().dy;
+                    if pull.up(&e) == Some(Swipe::Down) || pulled >= crate::ui::overlay::SHEET_CLOSE_PX {
+                        close.call(());
+                    }
+                },
+                onpointercancel: move |_| pull.cancel(),
+                IconButton { icon: IconName::Down, label: "Tutup pemutar", class: "text-ink lg:hidden", onclick: move |_| close.call(()) }
                 div { class: "min-w-0 flex-1 text-center lg:text-left",
                     p { class: "text-11 font-bold tracking-[.12em] text-ink-2", "DIPUTAR DARI" }
                     p { class: "truncate text-14 font-bold text-ink", "{source}" }
@@ -52,7 +86,7 @@ pub fn FullPlayer() -> Element {
                             key: "{label}",
                             role: "tab",
                             "aria-selected": view == v,
-                            class: "h-9 rounded-full px-4 text-14 font-bold",
+                            class: "press h-9 rounded-full px-4 text-14 font-bold",
                             class: if view == v { "bg-ink text-night" } else { "text-ink-2 hover:text-ink" },
                             onclick: move |_| set_view(v),
                             "{label}"
@@ -62,7 +96,7 @@ pub fn FullPlayer() -> Element {
                 div { class: "hidden flex-1 lg:block" }
                 button {
                     class: "press hidden h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-14 font-bold lg:flex",
-                    onclick: move |_| ui.close_full(),
+                    onclick: move |_| close.call(()),
                     kbd { class: "rounded-6 bg-white/15 px-1.5 text-12", "Esc" }
                     "Keluar"
                 }
@@ -78,7 +112,7 @@ pub fn FullPlayer() -> Element {
                 div {
                     class: "min-h-0 flex-col justify-center px-6 pb-6 lg:flex lg:px-0",
                     class: if view == FullView::Cover { "flex" } else { "hidden" },
-                    CoverStage { track: t.clone() }
+                    CoverStage { track: t.clone(), on_close: close }
                     div { class: "mt-6 flex items-center gap-3",
                         div { class: "min-w-0 flex-1",
                             h2 { class: "truncate text-22 font-extrabold lg:text-32", "{t.title}" }
@@ -141,7 +175,7 @@ pub fn FullPlayer() -> Element {
 
 /// The cover with its gestures.
 #[component]
-fn CoverStage(track: api_types::TrackSummary) -> Element {
+fn CoverStage(track: api_types::TrackSummary, on_close: Callback<()>) -> Element {
     let ui = use_ui();
     let player = use_player();
     let store = use_store();
@@ -150,6 +184,7 @@ fn CoverStage(track: api_types::TrackSummary) -> Element {
     let mut burst = use_signal(|| 0u32);
     let id = track.id;
     let liked_now = store.liked(&track);
+    let playing = player.is_playing();
     rsx! {
         div {
             class: "relative mx-auto aspect-square w-full max-w-[350px] touch-none select-none lg:max-w-[460px]",
@@ -160,7 +195,7 @@ fn CoverStage(track: api_types::TrackSummary) -> Element {
                 match swipe.up(&e) {
                     Some(Swipe::Left) => player.next(),
                     Some(Swipe::Right) => player.previous(),
-                    Some(Swipe::Down) => ui.close_full(),
+                    Some(Swipe::Down) => on_close.call(()),
                     Some(Swipe::Up) => ui.open_full(FullView::Lyrics),
                     None => {
                         if double.tap(&e) {
@@ -173,7 +208,20 @@ fn CoverStage(track: api_types::TrackSummary) -> Element {
                 }
             },
             onpointercancel: move |_| swipe.cancel(),
-            Cover { art: Art::track(&track), size: 640, class: "size-full rounded-12 shadow-cover lg:rounded-16" }
+            // Phones: a record that turns while music plays and rests on pause. Desktop: the
+            // square cover.
+            div {
+                class: "vinyl relative size-full overflow-hidden lg:rounded-16",
+                class: if playing { "spinning" } else { "" },
+                Cover { art: Art::track(&track), size: 640, class: "size-full shadow-cover max-lg:rounded-full lg:rounded-16" }
+                div { class: "vinyl-grooves pointer-events-none absolute inset-0 lg:hidden", "aria-hidden": "true" }
+                // Spindle hole in the middle of the label.
+                div {
+                    class: "pointer-events-none absolute left-1/2 top-1/2 size-[7%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0B0C10] ring-4 ring-white/15 lg:hidden",
+                    "aria-hidden": "true",
+                }
+            }
+            div { class: "vinyl-sheen pointer-events-none absolute inset-0 lg:hidden", "aria-hidden": "true" }
             if burst() > 0 {
                 span {
                     key: "{burst}",

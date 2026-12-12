@@ -1,6 +1,6 @@
 // Nada service worker: keeps the app shell and WASM available offline and serves downloaded
 // tracks. API and signed media requests are never cached.
-const SHELL = "nada-shell-v1";
+const SHELL = "nada-shell-v2";
 const AUDIO = "nada-audio";
 const SHELL_URLS = ["/", "/manifest.webmanifest", "/icons/logo.svg", "/icons/icon-192.png"];
 

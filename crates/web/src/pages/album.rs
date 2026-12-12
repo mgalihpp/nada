@@ -36,7 +36,7 @@ pub fn AlbumPage(id: AlbumId) -> Element {
         None => rsx! { CollectionSkeleton {} },
         Some(Err(e)) => rsx! {
             div { class: "px-5 pt-6 lg:px-7",
-                ErrorState { title: "Album gagal dimuat", error: Some(e), on_retry: move |_| album.restart() }
+                ErrorState { title: "Album ini belum bisa dibuka", error: Some(e), on_retry: move |_| album.restart() }
             }
         },
         Some(Ok(a)) => rsx! { AlbumBody { key: "{a.album.id}", album: a } },
@@ -68,7 +68,7 @@ fn AlbumBody(album: Album) -> Element {
             if crate::platform::dom::copy_text(&url).await {
                 toaster.info("Link disalin");
             } else {
-                toaster.error("Link gagal disalin");
+                toaster.error("Link-nya belum kesalin. Coba sekali lagi");
             }
         });
     };

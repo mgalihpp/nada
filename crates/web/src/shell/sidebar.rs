@@ -78,7 +78,7 @@ pub fn Sidebar() -> Element {
                             }
                         },
                         Some(Err(_)) => rsx! {
-                            p { class: "px-3 py-2 text-13 text-ink-2", "Koleksi gagal dimuat." }
+                            p { class: "px-3 py-2 text-13 text-ink-2", "Koleksi kamu belum bisa ditampilin." }
                         },
                         Some(Ok(lib)) => rsx! {
                             for item in lib.items.iter().cloned() {

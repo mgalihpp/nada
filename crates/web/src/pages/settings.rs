@@ -67,7 +67,8 @@ pub fn SettingsPage() -> Element {
                                 span { class: "max-lg:hidden", "0 dtk" }
                                 input {
                                     r#type: "range",
-                                    class: "w-[120px] accent-amber lg:w-[180px]",
+                                    class: "slider w-[120px] lg:w-[180px]",
+                                    style: "--val:{fade() as f64 * 100.0 / 12.0:.1}%",
                                     min: "0",
                                     max: "12",
                                     step: "1",

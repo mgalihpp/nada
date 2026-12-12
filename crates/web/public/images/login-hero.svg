@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Pegunungan saat senja di tepi danau">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B0C10"/>
+      <stop offset=".28" stop-color="#1F1640"/>
+      <stop offset=".5" stop-color="#4A2F6E"/>
+      <stop offset=".64" stop-color="#C2607A"/>
+      <stop offset=".72" stop-color="#FFB13D"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFE3B0"/>
+      <stop offset=".45" stop-color="#FFB13D"/>
+      <stop offset="1" stop-color="#FFB13D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E38C55"/>
+      <stop offset=".18" stop-color="#5B3A78"/>
+      <stop offset=".6" stop-color="#1A1430"/>
+      <stop offset="1" stop-color="#0B0C10"/>
+    </linearGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFB13D" stop-opacity=".0"/>
+      <stop offset="1" stop-color="#FFB13D" stop-opacity=".35"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#sky)"/>
+  <g fill="#FFFFFF">
+    <circle cx="96" cy="88" r="1.6" opacity=".8"/><circle cx="210" cy="160" r="1.2" opacity=".6"/>
+    <circle cx="330" cy="64" r="1.8" opacity=".9"/><circle cx="452" cy="138" r="1.1" opacity=".5"/>
+    <circle cx="566" cy="52" r="1.4" opacity=".7"/><circle cx="680" cy="120" r="1.9" opacity=".85"/>
+    <circle cx="790" cy="70" r="1.2" opacity=".6"/><circle cx="842" cy="196" r="1.5" opacity=".7"/>
+    <circle cx="140" cy="250" r="1.1" opacity=".45"/><circle cx="388" cy="232" r="1.3" opacity=".5"/>
+    <circle cx="612" cy="214" r="1.1" opacity=".45"/><circle cx="742" cy="300" r="1.2" opacity=".4"/>
+    <circle cx="58" cy="340" r="1.4" opacity=".4"/><circle cx="268" cy="322" r="1" opacity=".35"/>
+  </g>
+  <circle cx="560" cy="742" r="210" fill="url(#sun)" opacity=".9"/>
+  <circle cx="560" cy="742" r="74" fill="#FFD48A"/>
+  <path d="M0 700 L90 640 L170 676 L260 590 L340 648 L420 600 L500 668 L590 610 L680 660 L760 596 L840 646 L900 620 L900 800 L0 800Z" fill="#7A4A8C" opacity=".55"/>
+  <path d="M0 742 L70 690 L150 724 L240 650 L310 700 L380 668 L470 720 L560 676 L640 716 L730 660 L820 712 L900 684 L900 820 L0 820Z" fill="#4A2F6E"/>
+  <rect y="600" width="900" height="220" fill="url(#haze)"/>
+  <path d="M0 800 L60 760 L120 784 L200 736 L280 778 L350 752 L430 790 L520 760 L600 792 L690 750 L770 786 L850 758 L900 776 L900 820 L0 820Z" fill="#2B1B4F"/>
+  <rect y="818" width="900" height="382" fill="url(#lake)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M470 846 h180" stroke="#FFD48A" stroke-width="5" opacity=".8"/>
+    <path d="M440 878 h240" stroke="#FFB13D" stroke-width="4" opacity=".55"/>
+    <path d="M490 910 h140" stroke="#FFB13D" stroke-width="4" opacity=".45"/>
+    <path d="M420 946 h280" stroke="#C2607A" stroke-width="3" opacity=".4"/>
+    <path d="M500 984 h120" stroke="#A99BFF" stroke-width="3" opacity=".35"/>
+    <path d="M460 1024 h200" stroke="#A99BFF" stroke-width="2.5" opacity=".25"/>
+  </g>
+  <path d="M0 818 C 120 812, 220 826, 330 818 S 560 812, 680 820 S 840 814, 900 818" stroke="#FFB13D" stroke-width="1.5" fill="none" opacity=".4"/>
+  <path d="M0 1060 L0 1200 L900 1200 L900 1100 C 760 1060, 640 1120, 520 1096 C 400 1072, 300 1120, 180 1092 C 110 1076, 50 1060, 0 1060Z" fill="#0B0C10"/>
+  <g fill="#0B0C10">
+    <path d="M40 1080 l14 -60 l14 60z"/><path d="M70 1088 l18 -82 l18 82z"/>
+    <path d="M108 1084 l12 -50 l12 50z"/><path d="M780 1100 l16 -70 l16 70z"/>
+    <path d="M812 1096 l20 -96 l20 96z"/><path d="M850 1104 l12 -48 l12 48z"/>
+  </g>
+</svg>

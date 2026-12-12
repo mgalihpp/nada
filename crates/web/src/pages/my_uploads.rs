@@ -61,7 +61,7 @@ pub fn MyUploadsPage() -> Element {
     let state = uploads.read().clone();
     let body = match state {
         None => rsx! { SkeletonRows { count: 6 } },
-        Some(Err(e)) => rsx! { ErrorState { title: "Upload gagal dimuat", error: Some(e), on_retry: move |_| uploads.restart() } },
+        Some(Err(e)) => rsx! { ErrorState { title: "Daftar upload kamu belum bisa ditampilin", error: Some(e), on_retry: move |_| uploads.restart() } },
         Some(Ok(page)) if page.items.is_empty() => rsx! {
             EmptyState { icon: IconName::Upload, title: "Kamu belum upload lagu", body: "Lagu yang kamu upload muncul di sini, lengkap sama statusnya.",
                 Link { to: Route::Upload {}, class: "press inline-flex h-11 items-center rounded-full bg-amber px-5 font-bold text-night", "Upload lagu" }
@@ -115,7 +115,7 @@ fn StatusBadge(status: TrackStatus) -> Element {
             span { class: "inline-flex items-center gap-1 text-12 font-bold text-ok", Icon { name: IconName::Check, size: 14 } "Siap" }
         },
         TrackStatus::Failed => rsx! {
-            span { class: "inline-flex items-center gap-1 text-12 font-bold text-danger", Icon { name: IconName::Alert, size: 14 } "Gagal" }
+            span { class: "inline-flex items-center gap-1 text-12 font-bold text-danger", Icon { name: IconName::Alert, size: 14 } "Belum berhasil" }
         },
         TrackStatus::Processing => rsx! {
             span { class: "inline-flex items-center gap-1.5 text-12 font-bold text-amber",
@@ -190,7 +190,7 @@ fn UploadRow(upload: UploadStatus, ready: Vec<api_types::TrackSummary>, on_edit:
         li { class: "group flex min-h-16 items-center gap-1 rounded-8 hover:bg-surface-2",
             button {
                 r#type: "button",
-                class: "flex min-w-0 flex-1 items-center gap-3 rounded-8 px-2 py-1.5 text-left disabled:cursor-default",
+                class: "tap flex min-w-0 flex-1 items-center gap-3 rounded-8 px-2 py-1.5 text-left disabled:cursor-default",
                 disabled: !is_ready,
                 "aria-label": if is_ready { "Putar {title}" } else { "{title}" },
                 onclick: play,

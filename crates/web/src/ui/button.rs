@@ -104,8 +104,25 @@ pub fn IconButton(
                     h.call(e);
                 }
             },
-            Icon { name: icon, size: icon_size }
+            // Icons that flip with state (play/pause, like) animate the change; keyed so the
+            // animation replays on every flip.
+            match swap_anim(icon) {
+                Some(anim) => rsx! {
+                    span { key: "{icon:?}", class: "inline-flex {anim}", Icon { name: icon, size: icon_size } }
+                },
+                None => rsx! { Icon { name: icon, size: icon_size } },
+            }
         }
+    }
+}
+
+/// The animation an icon gets when it replaces its pair, if it is one of a pair.
+fn swap_anim(icon: IconName) -> Option<&'static str> {
+    match icon {
+        IconName::Play | IconName::Pause => Some("anim-swap"),
+        IconName::HeartFilled => Some("anim-pop"),
+        IconName::Heart => Some(""),
+        _ => None,
     }
 }
 
@@ -116,7 +133,7 @@ pub fn Chip(label: String, #[props(default)] active: bool, onclick: Option<Event
     rsx! {
         button {
             r#type: "button",
-            class: "press h-[34px] flex-none rounded-full px-4 text-14 font-semibold {tone}",
+            class: "press h-[34px] flex-none rounded-full px-4 text-14 font-semibold transition-colors duration-200 {tone}",
             "aria-pressed": active,
             onclick: move |e| {
                 if let Some(h) = &onclick {

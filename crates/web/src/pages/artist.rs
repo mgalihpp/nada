@@ -31,7 +31,7 @@ pub fn ArtistPage(id: ArtistId) -> Element {
         None => rsx! { ArtistSkeleton {} },
         Some(Err(e)) => rsx! {
             div { class: "px-5 pt-6 lg:px-7",
-                ErrorState { title: "Artis gagal dimuat", error: Some(e), on_retry: move |_| artist.restart() }
+                ErrorState { title: "Halaman artis belum bisa dibuka", error: Some(e), on_retry: move |_| artist.restart() }
             }
         },
         Some(Ok(a)) => rsx! { ArtistBody { key: "{a.id}", artist: a } },
@@ -127,13 +127,14 @@ fn ArtistBody(artist: Artist) -> Element {
     rsx! {
         div { class: "pb-6",
             header {
-                class: "relative h-[340px] overflow-hidden bg-[radial-gradient(120%_120%_at_70%_20%,var(--tint)_0%,#2B1B4F_50%,var(--bg)_100%)] lg:h-[300px] lg:bg-[radial-gradient(120%_140%_at_80%_10%,var(--tint)_0%,#2B1B4F_45%,var(--surface-1)_100%)]",
+                class: "dark anim-fade relative h-[340px] overflow-hidden bg-[radial-gradient(120%_120%_at_70%_20%,var(--tint)_0%,#2B1B4F_50%,#0B0C10_100%)] lg:h-[300px] lg:bg-[radial-gradient(120%_140%_at_80%_10%,var(--tint)_0%,#2B1B4F_45%,#0B0C10_100%)]",
                 style: "--tint:{tint}",
                 div { class: "absolute -right-[30px] top-[60px] opacity-85 lg:right-20 lg:top-10 lg:opacity-90",
                     Cover { art, size: 300, round: true, class: "size-[230px] lg:size-[220px]" }
                 }
                 IconButton { icon: IconName::Back, label: "Kembali", class: "absolute left-5 top-2 bg-black/30 text-white lg:hidden", onclick: move |_| nav.go_back() }
-                div { class: "absolute bottom-4 left-5 flex flex-col gap-1 text-white lg:bottom-7 lg:left-7 lg:gap-2",
+                div { class: "pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/55 to-transparent", "aria-hidden": "true" }
+                div { class: "absolute bottom-4 left-5 flex flex-col gap-1 text-white [text-shadow:0_2px_16px_rgba(0,0,0,.4)] lg:bottom-7 lg:left-7 lg:gap-2",
                     span { class: "hidden items-center gap-1.5 text-13 font-semibold lg:flex",
                         Icon { name: IconName::Check, size: 18, class: "text-lilac" }
                         "Artis di Nada"
@@ -142,6 +143,7 @@ fn ArtistBody(artist: Artist) -> Element {
                     span { class: "text-13 lg:text-14", "{followers_text} · {plays_text}" }
                 }
             }
+            div { class: "h-5 bg-[linear-gradient(180deg,#0B0C10,var(--bg))] lg:bg-[linear-gradient(180deg,#0B0C10,var(--surface-1))]", "aria-hidden": "true" }
             div { class: "flex flex-col gap-[22px] px-5 pt-3.5 lg:gap-7 lg:px-7 lg:pt-6",
                 div { class: "flex items-center gap-2.5 lg:gap-4",
                     div { class: "hidden lg:block", PlayButton { tracks: play_all.clone(), context: context.clone(), label: "Putar {artist.name}" } }

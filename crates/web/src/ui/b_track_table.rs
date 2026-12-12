@@ -31,7 +31,7 @@ pub fn TrackTable(tracks: Vec<TrackSummary>, context: PlayContext) -> Element {
                     }
                 }
             }
-            tbody {
+            tbody { class: "stagger",
                 for (i, t) in tracks.iter().enumerate() {
                     TableRow {
                         key: "{t.id}-{i}",

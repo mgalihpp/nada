@@ -133,8 +133,8 @@ fn DropZone() -> Element {
     let mut over = use_signal(|| false);
     rsx! {
         div {
-            class: "hidden h-[180px] flex-col items-center justify-center gap-1.5 rounded-16 border-2 border-dashed text-center transition-colors lg:flex",
-            class: if over() { "border-amber bg-amber-dark" } else { "border-line bg-surface-1" },
+            class: "hidden h-[180px] flex-col items-center justify-center gap-1.5 rounded-16 border-2 border-dashed text-center transition-[scale,background-color,border-color] duration-200 ease-out lg:flex",
+            class: if over() { "scale-[1.02] border-amber bg-amber-dark" } else { "border-line bg-surface-1" },
             ondragover: move |e| {
                 e.prevent_default();
                 over.set(true);
@@ -145,7 +145,9 @@ fn DropZone() -> Element {
                 over.set(false);
                 uploads.add(crate::platform::upload::files_of_drop(&e.data()));
             },
-            Icon { name: IconName::Upload, size: 28, class: "text-amber" }
+            span { class: if over() { "text-amber transition-transform duration-200 -translate-y-1" } else { "text-amber transition-transform duration-200" },
+                Icon { name: IconName::Upload, size: 28 }
+            }
             span { class: "text-16 font-bold text-ink", "Seret file lagu ke sini" }
             span { class: "text-13 text-ink-2", "atau" }
             label { r#for: FILE_INPUT, class: "cursor-pointer text-14 font-bold text-amber hover:underline", "pilih dari komputer" }
@@ -169,13 +171,77 @@ fn status_text(item: &Item) -> (String, &'static str) {
         Phase::Sending { sent, total } => {
             let pct = if *total == 0 { 0 } else { sent * 100 / total };
             let eta = Uploads::eta(item).map(|s| format!(" · {}", crate::format::eta(s))).unwrap_or_default();
-            (format!("{pct}%{eta}"), "text-ink-2")
+            (format!("Mengirim {pct}%{eta}"), "text-ink-2")
         }
-        Phase::Uploaded => ("Siap".into(), "text-success"),
-        Phase::Saving => ("Menyimpan…".into(), "text-ink-2"),
-        Phase::Processing => ("Lagi diproses…".into(), "text-amber"),
+        Phase::Uploaded => ("Terkirim. Tinggal isi detailnya".into(), "text-success"),
+        Phase::Saving => ("Menyimpan detail…".into(), "text-ink-2"),
+        Phase::Processing => ("Lagi disiapin biar bisa diputar…".into(), "text-amber"),
         Phase::Ready(_) => ("Siap diputar".into(), "text-success"),
         Phase::Failed(why) => (why.clone(), "text-danger"),
+    }
+}
+
+/// How far along a file is, for the ring and the bar: a share of the transfer while sending,
+/// `None` while the server works with no figure to show.
+fn progress(phase: &Phase) -> Option<f64> {
+    match phase {
+        Phase::Sending { sent, total } if *total > 0 => {
+            Some((*sent as f64 / *total as f64).clamp(0.0, 1.0))
+        }
+        Phase::Sending { .. } => Some(0.0),
+        Phase::Saving | Phase::Processing => None,
+        _ => Some(1.0),
+    }
+}
+
+/// The badge left of a file: a ring that fills while sending, spins while the server works,
+/// and turns into a tick (or a warning) at the end.
+#[component]
+fn UploadRing(phase: Phase) -> Element {
+    const R: f64 = 17.0;
+    let circ = 2.0 * std::f64::consts::PI * R;
+    let failed = matches!(phase, Phase::Failed(_) | Phase::Rejected(_));
+    let done = matches!(phase, Phase::Ready(_) | Phase::Uploaded);
+    let busy = matches!(phase, Phase::Saving | Phase::Processing);
+    let offset = progress(&phase)
+        .map(|p| circ * (1.0 - p))
+        .unwrap_or(circ * 0.72);
+    let stroke = if failed {
+        "stroke-danger"
+    } else if done {
+        "stroke-success"
+    } else {
+        "stroke-amber"
+    };
+    let (icon, tone) = if failed {
+        (IconName::Alert, "text-danger")
+    } else if done {
+        (IconName::Check, "text-success anim-done")
+    } else {
+        (IconName::Note, "text-ink-2")
+    };
+    rsx! {
+        div { class: "relative size-10 flex-none", "aria-hidden": "true",
+            svg { class: "absolute inset-0 size-10 -rotate-90", view_box: "0 0 40 40",
+                circle { cx: "20", cy: "20", r: "{R}", fill: "none", stroke_width: "3", class: "stroke-surface-3" }
+                g { class: if busy { "ring-spin" } else { "" },
+                    circle {
+                        class: "ring-progress {stroke}",
+                        cx: "20",
+                        cy: "20",
+                        r: "{R}",
+                        fill: "none",
+                        stroke_width: "3",
+                        stroke_linecap: "round",
+                        stroke_dasharray: "{circ:.2}",
+                        stroke_dashoffset: "{offset:.2}",
+                    }
+                }
+            }
+            span { key: "{tone}", class: "absolute inset-0 flex items-center justify-center {tone}",
+                Icon { name: icon, size: 18 }
+            }
+        }
     }
 }
 
@@ -184,31 +250,35 @@ fn FileRow(item: Item, selected: bool) -> Element {
     let uploads = use_context::<Uploads>();
     let key = item.key;
     let (status, tone) = status_text(&item);
-    let (width, bar) = match &item.phase {
-        Phase::Sending { sent, total } if *total > 0 => (*sent as f64 * 100.0 / *total as f64, "bg-amber"),
-        Phase::Sending { .. } => (0.0, "bg-amber"),
-        Phase::Rejected(_) | Phase::Failed(_) => (100.0, "bg-danger"),
-        Phase::Processing | Phase::Saving => (100.0, "bg-amber animate-pulse"),
-        _ => (100.0, "bg-success"),
+    let pct = progress(&item.phase).map(|p| p * 100.0);
+    let bar = match &item.phase {
+        Phase::Sending { .. } => "bg-amber bar-stripes",
+        Phase::Rejected(_) | Phase::Failed(_) => "bg-danger",
+        Phase::Processing | Phase::Saving => "bg-amber bar-indeterminate",
+        _ => "bg-success",
+    };
+    let label = match pct {
+        Some(p) => format!("{} {p:.0}%", item.name),
+        None => format!("{} lagi diproses", item.name),
     };
     let selectable = item.phase.awaiting_details();
     let size = crate::format::bytes(item.size);
     let close_label = if item.phase.finished() { "Hapus dari daftar" } else { "Batalkan upload" };
     rsx! {
         div {
-            class: "flex flex-col gap-2.5 rounded-12 border bg-surface-2 p-3.5",
+            class: "anim-rise flex flex-col gap-2.5 rounded-12 border bg-surface-2 p-3.5 transition-colors duration-200",
             class: if selected { "border-amber" } else { "border-line" },
-            class: if selectable { "cursor-pointer" } else { "" },
+            class: if selectable { "tap cursor-pointer" } else { "" },
             onclick: move |_| {
                 if selectable {
                     uploads.select(key);
                 }
             },
             div { class: "flex items-center gap-3",
-                Icon { name: IconName::Note, size: 20, class: "flex-none text-ink-2" }
+                UploadRing { phase: item.phase.clone() }
                 div { class: "min-w-0 flex-1",
                     p { class: "truncate text-14 font-semibold text-ink", "{item.name}" }
-                    p { class: "text-12",
+                    p { class: "text-12", "aria-live": "polite",
                         span { class: "text-ink-2", "{size} · " }
                         span { class: tone, "{status}" }
                     }
@@ -229,8 +299,18 @@ fn FileRow(item: Item, selected: bool) -> Element {
                     Icon { name: IconName::Close, size: 18 }
                 }
             }
-            div { class: "h-1 w-full overflow-hidden rounded-full bg-surface-3",
-                div { class: "h-full rounded-full transition-[width] duration-300 {bar}", style: "width: {width:.0}%" }
+            div {
+                class: "relative h-1.5 w-full overflow-hidden rounded-full bg-surface-3",
+                role: "progressbar",
+                "aria-label": "{label}",
+                "aria-valuemin": "0",
+                "aria-valuemax": "100",
+                "aria-valuenow": pct.map(|p| format!("{p:.0}")),
+                if pct.is_some() {
+                    div { class: "h-full rounded-full transition-[width] duration-300 ease-out {bar}", style: "width: {pct.unwrap_or(0.0):.1}%" }
+                } else {
+                    div { class: "absolute inset-y-0 rounded-full {bar}" }
+                }
             }
         }
     }
@@ -297,7 +377,7 @@ fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> 
     let lyrics_error = field_error(&errs, "lyrics_lrc");
     let rights_error = field_error(&errs, "rights_confirmed");
     let lyric_hint = match lyrics_synced(&lyrics()) {
-        Some(true) => Some(("Lirik bakal sinkron sama lagu.", "text-success")),
+        Some(true) => Some(("Liriknya bakal jalan barengan sama lagu.", "text-success")),
         Some(false) => Some(("Nggak ada timestamp, lirik tampil sebagai teks biasa.", "text-ink-2")),
         None => None,
     };

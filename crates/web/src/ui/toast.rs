@@ -94,12 +94,12 @@ pub fn ToastHost() -> Element {
             for t in toasts {
                 div {
                     key: "{t.id}",
-                    class: "anim-rise pointer-events-auto flex h-12 max-w-[min(520px,100%)] items-center gap-3 rounded-12 bg-inverse pl-4 pr-2 text-14 font-semibold text-on-inverse shadow-toast",
+                    class: "anim-toast pointer-events-auto flex h-12 max-w-[min(520px,100%)] items-center gap-3 rounded-12 bg-inverse pl-4 pr-2 text-14 font-semibold text-on-inverse shadow-toast",
                     Icon { name: if t.error { IconName::Alert } else { IconName::Check }, size: 18, class: if t.error { "text-danger" } else { "" } }
                     span { class: "min-w-0 flex-1 truncate", "{t.message}" }
                     if let Some(action) = t.action.clone() {
                         button {
-                            class: "h-9 rounded-8 px-3 font-bold text-amber-ink light:text-amber hover:bg-black/5",
+                            class: "press h-9 rounded-8 px-3 font-bold text-amber-ink light:text-amber hover:bg-black/5",
                             onclick: move |_| {
                                 (action.run)();
                                 toaster.dismiss(t.id);

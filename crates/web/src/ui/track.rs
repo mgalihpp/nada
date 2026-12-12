@@ -74,7 +74,7 @@ pub fn TrackRow(
 
     rsx! {
         div {
-            class: "group relative flex min-h-14 cursor-pointer select-none items-center gap-3 rounded-8 px-2 py-1 {bg} {dim}",
+            class: "tap group relative flex min-h-14 cursor-pointer select-none items-center gap-3 rounded-8 px-2 py-1 {bg} {dim}",
             role: "button",
             tabindex: "0",
             "aria-label": "{label}",
@@ -186,7 +186,7 @@ pub fn TrackList(
         if !picked.is_empty() {
             SelectionBar { tracks: picked, playlist }
         }
-        div { class: "flex flex-col", role: "list",
+        div { class: "stagger flex flex-col", role: "list",
             for (i, t) in tracks.iter().enumerate() {
                 div { key: "{t.id}-{i}", role: "listitem",
                     TrackRow {

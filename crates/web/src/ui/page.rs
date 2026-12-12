@@ -37,12 +37,12 @@ pub fn AuthFrame(title: String, #[props(default)] subtitle: String, children: El
     }
 }
 
-/// Nada wordmark with the amber note badge.
+/// Nada wordmark with the wave mark (two arcs, amber and lilac).
 #[component]
 pub fn Logo(#[props(default)] class: String) -> Element {
     rsx! {
         div { class: "flex items-center gap-2 {class}",
-            img { class: "size-8", src: "/icons/logo.svg", alt: "", "aria-hidden": "true" }
+            img { class: "size-8 rounded-[9px] ring-1 ring-white/10", src: "/icons/logo.svg", alt: "", "aria-hidden": "true" }
             span { class: "text-22 font-extrabold tracking-tight text-ink", "Nada" }
         }
     }

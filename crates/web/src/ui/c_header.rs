@@ -90,13 +90,13 @@ pub fn CollectionHeader(
     let nav = use_navigator();
     rsx! {
         header {
-            class: "flex flex-col gap-3.5 bg-[linear-gradient(180deg,var(--tint),var(--bg))] px-5 pt-2 pb-4 lg:flex-row lg:items-end lg:gap-6 lg:bg-[linear-gradient(180deg,var(--tint)_0%,var(--surface-1)_100%)] lg:px-7 lg:pt-6 lg:pb-6",
+            class: "dark banner anim-fade flex flex-col gap-3.5 px-5 pt-2 pb-4 lg:flex-row lg:items-end lg:gap-6 lg:px-7 lg:pt-6 lg:pb-6",
             style: "--tint:{tint}",
             div { class: "flex justify-between lg:hidden",
                 IconButton { icon: IconName::Back, label: "Kembali", class: "bg-black/30 text-white", onclick: move |_| nav.go_back() }
                 {corner}
             }
-            div { class: "relative self-center rounded-8 shadow-[0_16px_40px_rgba(0,0,0,.5)] lg:self-auto",
+            div { class: "anim-dialog relative self-center rounded-8 shadow-[0_16px_40px_rgba(0,0,0,.5)] lg:self-auto",
                 Cover { art, size: 640, class: "size-[220px] lg:size-[200px]" }
                 {cover_action}
             }
@@ -106,10 +106,11 @@ pub fn CollectionHeader(
                 if let Some(d) = description.filter(|d| !d.trim().is_empty()) {
                     p { class: "line-clamp-2 text-13 text-white/85 lg:text-14", "{d}" }
                 }
-                div { class: "hidden text-14 text-ink lg:block", {meta} }
+                div { class: "banner-text hidden text-14 text-white/85 lg:block", {meta} }
                 div { class: "flex flex-col gap-1.5 lg:hidden", {mobile_meta} }
             }
         }
+        div { class: "banner-fade lg:[--fade-to:var(--surface-1)]", style: "--tint:{tint}", "aria-hidden": "true" }
     }
 }
 

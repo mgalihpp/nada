@@ -17,7 +17,7 @@ pub fn RightPanel() -> Element {
     let Some(panel) = *ui.panel.read() else { return rsx! {} };
     let tabs = [(Panel::Now, "Diputar"), (Panel::Queue, "Antrean"), (Panel::Lyrics, "Lirik")];
     rsx! {
-        aside { class: "hidden min-h-0 flex-col rounded-16 bg-surface-1 lg:flex", "aria-label": "Panel pemutar",
+        aside { class: "anim-panel hidden min-h-0 flex-col rounded-16 bg-surface-1 lg:flex", "aria-label": "Panel pemutar",
             div { class: "flex items-center gap-2 p-4 pb-2",
                 div { class: "flex flex-1 gap-1 rounded-full bg-surface-2 p-1", role: "tablist",
                     for (p, label) in tabs {
@@ -25,7 +25,7 @@ pub fn RightPanel() -> Element {
                             key: "{label}",
                             role: "tab",
                             "aria-selected": panel == p,
-                            class: "h-8 flex-1 rounded-full text-13 font-bold",
+                            class: "press h-8 flex-1 rounded-full text-13 font-bold",
                             class: if panel == p { "bg-surface-3 text-ink" } else { "text-ink-2 hover:text-ink" },
                             onclick: move |_| {
                                 let mut s = ui.panel;
@@ -97,7 +97,7 @@ fn NowPlaying() -> Element {
                     div { class: "flex items-center justify-between",
                         p { class: "text-14 font-bold text-ink", "Berikutnya di antrean" }
                         button {
-                            class: "text-13 font-bold text-ink-2 hover:text-ink",
+                            class: "press rounded-6 text-13 font-bold text-ink-2 hover:text-ink",
                             onclick: move |_| {
                                 let mut s = ui.panel;
                                 s.set(Some(Panel::Queue));
@@ -106,7 +106,7 @@ fn NowPlaying() -> Element {
                         }
                     }
                     button {
-                        class: "mt-2 flex w-full items-center gap-3 rounded-8 p-1 text-left hover:bg-surface-3",
+                        class: "tap mt-2 flex w-full items-center gap-3 rounded-8 p-1 text-left hover:bg-surface-3",
                         onclick: move |_| player.jump_to(n.id),
                         Cover { art: Art::track(&n.track), size: 48, class: "size-12" }
                         span { class: "min-w-0",

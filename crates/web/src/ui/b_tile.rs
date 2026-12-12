@@ -30,7 +30,7 @@ pub fn MediaTile(
 ) -> Element {
     let align = if round { "items-center text-center" } else { "items-start text-left" };
     let body = rsx! {
-        Cover { art, size: 300, round, class: "aspect-square w-full shadow-card" }
+        Cover { art, size: 300, round, class: "aspect-square w-full shadow-card transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(.2,.9,.3,1)] lg:group-hover:-translate-y-1 lg:group-hover:shadow-menu" }
         span { class: "flex w-full min-w-0 flex-col gap-[3px] {align}",
             span { class: "w-full truncate text-13 font-bold text-ink lg:text-14", "{title}" }
             if !subtitle.is_empty() {
@@ -72,7 +72,7 @@ pub fn MediaTile(
             if let Some(play) = on_play {
                 button {
                     r#type: "button",
-                    class: "press absolute right-2 top-[calc(100%-110px)] hidden size-10 items-center justify-center rounded-full bg-amber text-night opacity-0 shadow-card transition duration-150 group-hover:opacity-100 focus-visible:opacity-100 lg:flex",
+                    class: "press absolute right-2 top-[calc(100%-110px)] hidden size-10 items-center justify-center rounded-full bg-amber text-night translate-y-2 opacity-0 shadow-card transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 lg:flex",
                     "aria-label": "Putar {title}",
                     onclick: move |_| play.call(()),
                     Icon { name: IconName::Play, size: 18 }
@@ -113,7 +113,7 @@ pub fn TileShelf(
     rsx! {
         section { class: "flex flex-col gap-3 lg:gap-3.5",
             SectionHead { title, more, on_more }
-            div { class: "no-scrollbar -mr-5 flex gap-3.5 overflow-x-auto pr-5 lg:mr-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:pr-0 {rows}",
+            div { class: "stagger no-scrollbar -mr-5 flex gap-3.5 overflow-x-auto pr-5 lg:mr-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:pr-0 {rows}",
                 {children}
             }
         }

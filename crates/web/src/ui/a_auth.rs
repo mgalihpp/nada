@@ -1,4 +1,5 @@
-//! Auth screens (D01, M01 to M04): the split frame with the cover collage, text fields with
+//! Auth screens (D01, M01 to M04): the split frame with the landscape picture (desktop) and the
+//! cover collage (mobile welcome), text fields with
 //! errors under them, the step bar and the password strength meter.
 
 use api_types::FieldError;
@@ -10,18 +11,6 @@ use super::page::Logo;
 
 /// One cover of the collage: seed, size and position in px, rotation in degrees.
 struct Tile(u64, u32, i32, i32, i32);
-
-const DESKTOP_TILES: [Tile; 9] = [
-    Tile(0, 180, 0, 0, -3),
-    Tile(3, 140, 200, 40, -3),
-    Tile(6, 180, 360, 0, -3),
-    Tile(9, 140, 40, 220, -3),
-    Tile(1, 180, 200, 200, 0),
-    Tile(4, 140, 400, 220, 0),
-    Tile(7, 180, 0, 420, 0),
-    Tile(11, 140, 220, 420, 3),
-    Tile(2, 180, 380, 400, 3),
-];
 
 const MOBILE_TILES: [Tile; 9] = [
     Tile(0, 150, -30, 20, -6),
@@ -36,9 +25,9 @@ const MOBILE_TILES: [Tile; 9] = [
 ];
 
 #[component]
-fn Collage(mobile: bool) -> Element {
-    let tiles = if mobile { &MOBILE_TILES } else { &DESKTOP_TILES };
-    let radius = if mobile { "rounded-12!" } else { "rounded-[14px]!" };
+fn Collage() -> Element {
+    let tiles = &MOBILE_TILES;
+    let radius = "rounded-12!";
     rsx! {
         for (i, Tile(seed, size, x, y, rot)) in tiles.iter().enumerate() {
             div {
@@ -51,6 +40,10 @@ fn Collage(mobile: bool) -> Element {
     }
 }
 
+/// Picture on the left of the desktop sign-in screens: an original illustration made for Nada
+/// (see CREDITS.md), served from `public/images`.
+pub const HERO_IMAGE: &str = "/images/login-hero.svg";
+
 /// Desktop: art panel on the left, the form column on the right (D01). Mobile: the form
 /// column alone, or under the collage when `hero` is set (M01).
 #[component]
@@ -59,18 +52,22 @@ pub fn AuthSplit(title: String, #[props(default)] hero: bool, children: Element)
     use_effect(use_reactive!(|t| crate::platform::dom::set_title(&format!("{t} | Nada"))));
     rsx! {
         div { class: "flex min-h-full bg-bg text-ink lg:h-full",
-            section { class: "relative hidden min-w-0 flex-1 flex-col justify-between overflow-hidden bg-[linear-gradient(160deg,var(--mini)_0%,var(--bg)_70%)] px-16 py-14 lg:flex",
-                Logo {}
-                div { class: "relative my-6 min-h-0 max-h-[560px] flex-1 overflow-hidden opacity-90", "aria-hidden": "true", Collage { mobile: false } }
-                div { class: "flex max-w-[520px] flex-col gap-2.5",
-                    p { class: "text-[calc(2.75rem*var(--text-scale))] leading-[1.18] font-extrabold tracking-[-0.02em]", "Semua lagu kamu, satu tempat." }
-                    p { class: "text-16 leading-6 text-ink-2", "Upload lagu sendiri, bikin playlist, dan lanjut dengar di HP persis dari detik terakhir." }
+            // Desktop art panel: a dusk landscape edge to edge, with the logo on top.
+            section { class: "dark relative hidden min-w-0 flex-1 overflow-hidden bg-[#1F1640] lg:block",
+                img {
+                    class: "anim-img absolute inset-0 size-full object-cover",
+                    src: HERO_IMAGE,
+                    alt: "",
+                    "aria-hidden": "true",
+                    decoding: "async",
                 }
+                div { class: "absolute inset-x-0 top-0 h-40 bg-[linear-gradient(180deg,rgba(11,12,16,.55),transparent)]", "aria-hidden": "true" }
+                div { class: "relative px-16 py-14", Logo {} }
             }
             section { class: "flex w-full flex-col lg:w-[560px] lg:flex-none lg:items-center lg:justify-center lg:p-12",
                 if hero {
                     div { class: "relative h-[470px] overflow-hidden bg-[linear-gradient(180deg,var(--mini),var(--bg))] lg:hidden", "aria-hidden": "true",
-                        div { class: "absolute inset-x-0 top-10 bottom-0", Collage { mobile: true } }
+                        div { class: "absolute inset-x-0 top-10 bottom-0", Collage {} }
                         div { class: "absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(180deg,transparent,var(--bg))]" }
                     }
                 }
@@ -199,7 +196,7 @@ pub fn TextField(
                 if password {
                     button {
                         r#type: "button",
-                        class: "absolute right-1 top-1 flex size-10 items-center justify-center rounded-full text-ink-2 hover:text-ink",
+                        class: "press absolute right-1 top-1 flex size-10 items-center justify-center rounded-full text-ink-2 hover:text-ink",
                         "aria-label": if shown() { "Sembunyikan kata sandi" } else { "Tampilkan kata sandi" },
                         "aria-pressed": shown(),
                         onclick: move |_| shown.toggle(),

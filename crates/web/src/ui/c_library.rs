@@ -256,7 +256,7 @@ pub fn LibRow(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>) 
                 },
                 Link {
                     to: entry.to.clone(),
-                    class: "flex min-w-0 items-center gap-3 rounded-8 px-2 py-1 focus-visible:outline-2 focus-visible:outline-amber",
+                    class: "tap flex min-w-0 items-center gap-3 rounded-8 px-2 py-1 focus-visible:outline-2 focus-visible:outline-amber",
                     Thumb { look: entry.look.clone(), size: 64, class: "size-14" }
                     span { class: "flex min-w-0 flex-1 flex-col gap-[3px]",
                         span { class: "truncate text-15 font-semibold text-ink", "{entry.title}" }
