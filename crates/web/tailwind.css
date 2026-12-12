@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @source "./src/**/*.rs";
 
+/* Ripple radius, registered so it can be animated. */
+@property --rr {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Theme and text size are classes on <html>, set by `platform::dom::apply_prefs`. */
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant light (&:where(.light, .light *));
@@ -52,10 +59,12 @@
   --radius-16: 16px;
   --radius-20: 20px;
 
-  --shadow-menu: 0 20px 50px rgba(0, 0, 0, 0.6);
-  --shadow-toast: 0 12px 30px rgba(0, 0, 0, 0.5);
-  --shadow-cover: 0 24px 60px rgba(0, 0, 0, 0.55);
-  --shadow-card: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --color-success: var(--success);
+
+  --shadow-menu: var(--sh-menu);
+  --shadow-toast: var(--sh-toast);
+  --shadow-cover: var(--sh-cover);
+  --shadow-card: var(--sh-card);
 }
 
 :root,
@@ -72,6 +81,14 @@
   --on-inverse: #0b0c10;
   --mini: #2b1b4f;
   --mini-track: #4a3a72;
+  --success: #4ade80;
+  --sh-menu: 0 20px 50px rgba(0, 0, 0, 0.6);
+  --sh-toast: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --sh-cover: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --sh-card: 0 6px 16px rgba(0, 0, 0, 0.35);
+  /* Pressed controls: the shade they sink into, and the light a ripple spreads. */
+  --press-shade: rgba(0, 0, 0, 0.28);
+  --ripple: rgba(255, 255, 255, 0.22);
   color-scheme: dark;
 }
 
@@ -79,16 +96,45 @@
   --bg: #faf8f4;
   --surface-1: #ffffff;
   --surface-2: #efebe4;
-  --surface-3: #e7e3dc;
-  --line: #e7e3dc;
+  --surface-3: #e5e0d7;
+  --line: #d9d3c8;
   --ink: #15161a;
-  --ink-2: #5c616c;
-  --ink-3: #6e7380;
+  --ink-2: #4f545e;
+  --ink-3: #686d78;
   --inverse: #15161a;
   --on-inverse: #ffffff;
   --mini: #ece7ff;
   --mini-track: #cfc6f5;
+  --success: #15803d;
+  /* Soft, warm shadows: black at dark-mode strength looks dirty on cream. */
+  --sh-menu: 0 18px 44px rgba(60, 45, 20, 0.16), 0 2px 6px rgba(60, 45, 20, 0.08);
+  --sh-toast: 0 12px 30px rgba(60, 45, 20, 0.18);
+  --sh-cover: 0 20px 48px rgba(60, 45, 20, 0.22);
+  --sh-card: 0 4px 14px rgba(60, 45, 20, 0.1), 0 1px 3px rgba(60, 45, 20, 0.08);
+  --press-shade: rgba(60, 45, 20, 0.14);
+  --ripple: rgba(21, 22, 26, 0.12);
   color-scheme: light;
+}
+
+/* Light mode keeps the brand colours for fills, but text in them needs more contrast on cream.
+   A subtree that forces dark (the full player) keeps the bright ones. */
+@layer utilities {
+  .light .text-amber:not(:where(.dark, .dark *)),
+  .light .hover\:text-amber:hover:not(:where(.dark, .dark *)) {
+    color: #9a5a00;
+  }
+  .light .text-amber-soft:not(:where(.dark, .dark *)) {
+    color: #7a4a10;
+  }
+  .light .bg-amber-dark:not(:where(.dark, .dark *)) {
+    background-color: #ffefd2;
+  }
+  .light .text-lilac:not(:where(.dark, .dark *)) {
+    color: #5a49d6;
+  }
+  .light .text-danger:not(:where(.dark, .dark *)) {
+    color: #c93030;
+  }
 }
 
 :root {
@@ -156,11 +202,136 @@
     display: none;
   }
 
-  .press {
-    transition: transform 100ms ease-out;
+  /* Tactile controls. `scale` (not `transform`) so a control's own translate or a swipe's
+     inline transform still applies. Pressing sinks the control, darkens it a touch and spreads
+     a ripple from the finger (`platform::dom::install_touch_feedback` sets --rx/--ry and the
+     `rippling` class). Release springs back slightly past its size. */
+  .press,
+  .tap {
+    position: relative;
+    isolation: isolate;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    transition:
+      scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 160ms ease-out,
+      box-shadow 160ms ease-out,
+      background-color 160ms ease-out,
+      color 160ms ease-out,
+      border-color 160ms ease-out,
+      opacity 160ms ease-out;
   }
-  .press:active {
-    transform: scale(0.96);
+  .press::after,
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      circle at var(--rx, 50%) var(--ry, 50%),
+      var(--ripple) 0,
+      var(--ripple) var(--rr),
+      transparent calc(var(--rr) + 1px)
+    );
+  }
+  .press:active:not(:disabled):not([aria-disabled="true"]),
+  .press.is-pressed:not(:disabled) {
+    scale: 0.94;
+    filter: brightness(0.92);
+    transition-duration: 90ms, 90ms, 90ms, 160ms, 160ms, 160ms, 160ms;
+    transition-timing-function: ease-out;
+  }
+  .tap:active:not(:disabled),
+  .tap.is-pressed:not(:disabled) {
+    scale: 0.985;
+    transition-duration: 90ms;
+    transition-timing-function: ease-out;
+  }
+  .tap:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+  .press.rippling::after,
+  .tap.rippling::after {
+    animation: nada-ripple 520ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+  @keyframes nada-ripple {
+    0% {
+      opacity: 1;
+      --rr: 0px;
+    }
+    70% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      --rr: 260px;
+    }
+  }
+  /* Solid amber and inverse buttons also lift on hover and press down onto the surface. */
+  .press.bg-amber,
+  .press.bg-inverse,
+  .press.bg-danger {
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18), 0 6px 16px -6px rgba(255, 177, 61, 0.45);
+  }
+  .press.bg-amber:hover:not(:disabled) {
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18), 0 10px 22px -6px rgba(255, 177, 61, 0.55);
+  }
+  .press.bg-amber:active:not(:disabled),
+  .press.bg-inverse:active:not(:disabled),
+  .press.bg-danger:active:not(:disabled) {
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0.18), inset 0 2px 6px var(--press-shade);
+  }
+
+  /* Cards and tiles rise on hover (pointer devices only) and settle when pressed. */
+  @media (hover: hover) {
+    .lift {
+      transition:
+        translate 220ms cubic-bezier(0.2, 0.9, 0.3, 1),
+        box-shadow 220ms ease-out,
+        background-color 160ms ease-out;
+    }
+    .lift:hover {
+      translate: 0 -3px;
+      box-shadow: var(--sh-card);
+    }
+  }
+
+  /* Swapping icons (play/pause, heart) pop in. Keyed by state in rsx so it replays. */
+  @keyframes nada-swap {
+    from {
+      opacity: 0;
+      scale: 0.55;
+      rotate: -25deg;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      rotate: 0deg;
+    }
+  }
+  .anim-swap {
+    animation: nada-swap 260ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  @keyframes nada-pop {
+    0% {
+      scale: 1;
+    }
+    35% {
+      scale: 1.32;
+    }
+    65% {
+      scale: 0.92;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  .anim-pop {
+    animation: nada-pop 420ms cubic-bezier(0.3, 0.7, 0.4, 1);
   }
 
   @keyframes nada-eq {
@@ -211,7 +382,7 @@
     }
   }
   .anim-rise {
-    animation: nada-rise 200ms ease-out backwards;
+    animation: nada-rise 240ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
   }
 
   @keyframes nada-fade {
@@ -255,6 +426,261 @@
   .anim-heart {
     animation: nada-heart 700ms ease-out both;
   }
+
+  /* Page change: the new page slides up a little and fades in. */
+  @keyframes nada-page {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .anim-page {
+    animation: nada-page 300ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+
+  /* Lists and grids: children come in one after another. */
+  .stagger > * {
+    animation: nada-rise 320ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  .stagger > :nth-child(2) { animation-delay: 30ms; }
+  .stagger > :nth-child(3) { animation-delay: 60ms; }
+  .stagger > :nth-child(4) { animation-delay: 90ms; }
+  .stagger > :nth-child(5) { animation-delay: 120ms; }
+  .stagger > :nth-child(6) { animation-delay: 150ms; }
+  .stagger > :nth-child(7) { animation-delay: 180ms; }
+  .stagger > :nth-child(8) { animation-delay: 210ms; }
+  .stagger > :nth-child(9) { animation-delay: 240ms; }
+  .stagger > :nth-child(10) { animation-delay: 270ms; }
+  .stagger > :nth-child(11) { animation-delay: 300ms; }
+  .stagger > :nth-child(n + 12) { animation-delay: 330ms; }
+
+  /* Menus and popovers grow from where they open; dialogs scale up from the centre. */
+  @keyframes nada-menu {
+    from {
+      opacity: 0;
+      scale: 0.94;
+      translate: 0 -6px;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+  .anim-menu {
+    transform-origin: top right;
+    animation: nada-menu 180ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  @keyframes nada-dialog {
+    from {
+      opacity: 0;
+      scale: 0.92;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+  .anim-dialog {
+    animation: nada-dialog 260ms cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+  }
+  @keyframes nada-toast {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+      scale: 0.96;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+  .anim-toast {
+    animation: nada-toast 320ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  }
+  @keyframes nada-panel {
+    from {
+      opacity: 0;
+      translate: 24px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .anim-panel {
+    animation: nada-panel 280ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  @keyframes nada-mini {
+    from {
+      opacity: 0;
+      translate: 0 100%;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .anim-mini {
+    animation: nada-mini 360ms cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+  }
+
+  /* Active tab in the mobile dock: a pill grows behind the icon. */
+  @keyframes nada-pill {
+    from {
+      opacity: 0;
+      scale: 0.4 0.8;
+    }
+    to {
+      opacity: 1;
+      scale: 1 1;
+    }
+  }
+  .anim-pill {
+    animation: nada-pill 300ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+
+  /* Covers fade in instead of popping when the image arrives. */
+  @keyframes nada-img {
+    from {
+      opacity: 0;
+      scale: 1.04;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  .anim-img {
+    animation: nada-img 420ms ease-out backwards;
+  }
+
+  /* Full player on phones: the cover becomes a record that spins while music plays. */
+  @keyframes nada-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (max-width: 1023.98px) {
+    .vinyl {
+      border-radius: 9999px;
+      animation: nada-spin 14s linear infinite;
+      animation-play-state: paused;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 28px 60px rgba(0, 0, 0, 0.6);
+    }
+    .vinyl.spinning {
+      animation-play-state: running;
+    }
+    /* Grooves and a sheen over the art; the sheen does not spin, so the record seems to turn
+       under a light. */
+    .vinyl-grooves {
+      border-radius: 9999px;
+      background:
+        radial-gradient(circle, transparent 0 17%, rgba(0, 0, 0, 0.55) 17.4% 18.6%, transparent 19%),
+        repeating-radial-gradient(circle, rgba(0, 0, 0, 0.16) 0 1px, transparent 1.5px 4px),
+        radial-gradient(circle, transparent 46%, rgba(0, 0, 0, 0.35) 70%, rgba(0, 0, 0, 0.6) 100%);
+    }
+    .vinyl-sheen {
+      border-radius: 9999px;
+      background: conic-gradient(
+        from 210deg,
+        transparent 0deg,
+        rgba(255, 255, 255, 0.14) 30deg,
+        transparent 70deg,
+        transparent 180deg,
+        rgba(255, 255, 255, 0.1) 215deg,
+        transparent 255deg
+      );
+      mix-blend-mode: screen;
+    }
+  }
+
+  /* Upload progress: moving stripes while bytes go up, a sliding bar while the server works. */
+  @keyframes nada-stripes {
+    to {
+      background-position: 24px 0;
+    }
+  }
+  .bar-stripes {
+    background-image: linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.28) 25%,
+      transparent 25% 50%,
+      rgba(255, 255, 255, 0.28) 50% 75%,
+      transparent 75%
+    );
+    background-size: 24px 24px;
+    animation: nada-stripes 700ms linear infinite;
+  }
+  @keyframes nada-indeterminate {
+    0% {
+      translate: -100% 0;
+    }
+    100% {
+      translate: 260% 0;
+    }
+  }
+  .bar-indeterminate {
+    width: 40%;
+    animation: nada-indeterminate 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .ring-progress {
+    transition: stroke-dashoffset 300ms ease-out;
+  }
+  @keyframes nada-ring-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .ring-spin {
+    transform-origin: center;
+    animation: nada-ring-spin 1.1s linear infinite;
+  }
+  @keyframes nada-done {
+    0% {
+      scale: 0.4;
+      opacity: 0;
+    }
+    60% {
+      scale: 1.15;
+      opacity: 1;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  .anim-done {
+    animation: nada-done 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+
+  /* Text over a tinted banner (album, playlist, genre, artist): a dark base mixed from the
+     cover colour, in both themes, so white text always reads, even on a pale cover. */
+  .banner {
+    color: #fff;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tint) 58%, #0b0c10) 0%,
+      color-mix(in srgb, var(--tint) 30%, #0b0c10) 100%
+    );
+  }
+  .banner h1,
+  .banner .banner-text {
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+  }
+  /* The strip under a banner, from its bottom colour into the page. */
+  .banner-fade {
+    height: 20px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 30%, #0b0c10), var(--fade-to, var(--bg)));
+  }
 }
 
 /* Reduced motion, from the OS or from Pengaturan: every transition becomes a 120 ms fade. */
@@ -277,4 +703,76 @@
   transition-duration: 120ms !important;
   transition-property: opacity !important;
   scroll-behavior: auto !important;
+}
+/* Endless motion (the spinning record, loaders) simply stops; progress still shows. */
+@media (prefers-reduced-motion: reduce) {
+  .vinyl,
+  .ring-spin,
+  .bar-stripes,
+  .bar-indeterminate {
+    animation: none !important;
+  }
+}
+.reduce-motion .vinyl,
+.reduce-motion .ring-spin,
+.reduce-motion .bar-stripes,
+.reduce-motion .bar-indeterminate {
+  animation: none !important;
+}
+
+/* Range sliders (volume, crossfade): a filled track up to `--val` and a thumb that grows under
+   the finger or the mouse, like the seek bar. */
+input[type="range"].slider {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+input[type="range"].slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--color-amber) var(--val, 0%), var(--surface-3) var(--val, 0%));
+}
+input[type="range"].slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--color-amber) var(--val, 0%), var(--surface-3) var(--val, 0%));
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: scale 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+input[type="range"].slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: scale 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+input[type="range"].slider:hover::-webkit-slider-thumb {
+  scale: 1.15;
+}
+input[type="range"].slider:active::-webkit-slider-thumb {
+  scale: 1.45;
+}
+input[type="range"].slider:hover::-moz-range-thumb {
+  scale: 1.15;
+}
+input[type="range"].slider:active::-moz-range-thumb {
+  scale: 1.45;
+}
+input[type="range"].slider:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 4px;
+  border-radius: 9999px;
 }

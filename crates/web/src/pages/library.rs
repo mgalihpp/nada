@@ -113,7 +113,7 @@ pub fn LibraryPage() -> Element {
 
     let body = match state {
         None => rsx! { LibrarySkeleton {} },
-        Some(Err(e)) => rsx! { ErrorState { title: "Koleksi gagal dimuat", error: Some(e), on_retry: move |_| items.restart() } },
+        Some(Err(e)) => rsx! { ErrorState { title: "Koleksi kamu belum bisa ditampilin", error: Some(e), on_retry: move |_| items.restart() } },
         Some(Ok(lib)) => {
             let entries: Vec<Entry> = lib
                 .items

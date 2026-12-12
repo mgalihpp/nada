@@ -167,7 +167,7 @@ fn Profile(profile: UserProfile) -> Element {
                             Link {
                                 key: "{a.id}",
                                 to: Route::Artist { id: a.id },
-                                class: if i >= 3 { "hidden min-w-0 flex-col items-center gap-2.5 rounded-12 p-1 hover:bg-surface-2 lg:flex" } else { "flex min-w-0 flex-col items-center gap-2.5 rounded-12 p-1 hover:bg-surface-2" },
+                                class: if i >= 3 { "tap hidden min-w-0 flex-col items-center gap-2.5 rounded-12 p-1 hover:bg-surface-2 lg:flex" } else { "flex min-w-0 flex-col items-center gap-2.5 rounded-12 p-1 hover:bg-surface-2" },
                                 Cover { art: Art::artist(a), size: 128, round: true, class: "aspect-square w-full max-w-[128px]" }
                                 span { class: "max-w-full truncate text-14 font-bold", "{a.name}" }
                                 span { class: "-mt-2 text-12 text-ink-2", "Artis" }
@@ -235,7 +235,7 @@ fn PlaylistTile(playlist: PlaylistSummary) -> Element {
     rsx! {
         Link {
             to: Route::Playlist { id: playlist.id },
-            class: "flex min-h-14 min-w-0 items-center gap-3 rounded-8 hover:bg-surface-2 lg:flex-col lg:items-start lg:gap-2.5 lg:p-1",
+            class: "tap flex min-h-14 min-w-0 items-center gap-3 rounded-8 hover:bg-surface-2 lg:flex-col lg:items-start lg:gap-2.5 lg:p-1",
             Cover { art: Art::playlist(&playlist), size: 128, class: "size-[52px] lg:aspect-square lg:size-auto lg:w-full" }
             span { class: "flex min-w-0 flex-1 flex-col gap-[3px] lg:w-full",
                 span { class: "truncate text-15 font-semibold lg:text-14 lg:font-bold", "{playlist.title}" }
@@ -290,7 +290,7 @@ fn UserRow(user: UserRef, onopen: EventHandler<String>) -> Element {
         li {
             button {
                 r#type: "button",
-                class: "flex w-full items-center gap-3 rounded-8 px-2 py-2 text-left hover:bg-surface-3",
+                class: "tap flex w-full items-center gap-3 rounded-8 px-2 py-2 text-left hover:bg-surface-3",
                 onclick: move |_| onopen.call(name.clone()),
                 Avatar { name: user.display_name.clone(), url: user.avatar_url.clone(), size: 44 }
                 span { class: "flex min-w-0 flex-col",

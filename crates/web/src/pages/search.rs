@@ -224,7 +224,7 @@ fn Browse(opener: Opener) -> Element {
                         h2 { class: "text-20 font-extrabold tracking-tight text-ink lg:text-22", "Pencarian terakhir" }
                         button {
                             r#type: "button",
-                            class: "text-13 font-bold text-ink-2 hover:text-ink",
+                            class: "press rounded-6 text-13 font-bold text-ink-2 hover:text-ink",
                             onclick: move |_| {
                                 spawn(async move {
                                     match crate::api::search::clear_recent().await {
@@ -243,7 +243,7 @@ fn Browse(opener: Opener) -> Element {
                     }
                 }
             },
-            Some(Err(e)) => rsx! { ErrorState { title: "Riwayat gagal dimuat", error: Some(e), on_retry: move |_| recent.restart() } },
+            Some(Err(e)) => rsx! { ErrorState { title: "Riwayat pencarian belum bisa ditampilin", error: Some(e), on_retry: move |_| recent.restart() } },
             None => rsx! { TileShelfSkeleton {} },
             _ => rsx! {},
         }
@@ -360,7 +360,7 @@ fn Results(q: String, opener: Opener) -> Element {
             // Still the previous query or filter: keep showing a skeleton until this one lands.
             Some((rq, rf, _)) if rq != q || rf != f => rs_loading(),
             None => rs_loading(),
-            Some((_, _, Err(e))) => rsx! { ErrorState { title: "Pencarian gagal", error: Some(e), on_retry: move |_| results.restart() } },
+            Some((_, _, Err(e))) => rsx! { ErrorState { title: "Pencarianmu belum bisa jalan", error: Some(e), on_retry: move |_| results.restart() } },
             Some((_, _, Ok(r))) if no_results(&r) => rsx! {
                 EmptyState { icon: IconName::Search, title: "Nggak ketemu \u{201c}{q}\u{201d}", body: "Coba kata lain, cek ejaannya, atau cari nama artisnya." }
             },

@@ -49,7 +49,7 @@ pub fn EmptyState(icon: IconName, title: String, #[props(default)] body: String,
 /// "Coba lagi" state. Says playback keeps going, since the player never depends on a page.
 #[component]
 pub fn ErrorState(
-    #[props(default = "Gagal dimuat".to_string())] title: String,
+    #[props(default = "Halaman ini belum bisa dibuka".to_string())] title: String,
     #[props(default)] error: Option<ApiError>,
     on_retry: EventHandler<()>,
 ) -> Element {

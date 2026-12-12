@@ -110,13 +110,15 @@ pub fn title_from_filename(name: &str) -> String {
 /// Client-side check matching the server rules, worded like the design.
 pub fn check_file(name: &str, size: u64) -> Result<(), String> {
     if validate::audio_filename(name).is_some() {
-        return Err("Format tidak didukung".into());
+        return Err(
+            "Format file ini belum bisa dipakai. Pakai MP3, M4A, FLAC, WAV, atau OGG".into(),
+        );
     }
     if size == 0 {
-        return Err("File kosong".into());
+        return Err("File-nya kosong".into());
     }
     if size > UPLOAD_MAX_BYTES_DEFAULT {
-        return Err("Lebih dari 100 MB".into());
+        return Err("File-nya lebih dari 100 MB".into());
     }
     Ok(())
 }
@@ -232,7 +234,7 @@ impl Uploads {
             self.update(key, |i| i.upload = Some(session.id));
             let (tx, mut rx) = futures_channel::mpsc::unbounded();
             let Some(handle) = crate::platform::upload::put_file(session.id, &file, tx) else {
-                return self.update(key, |i| i.phase = Phase::Failed("Upload nggak bisa dimulai".into()));
+                return self.update(key, |i| i.phase = Phase::Failed("Upload belum bisa mulai. Coba pilih filenya lagi".into()));
             };
             HANDLES.with(|h| h.borrow_mut().insert(key, Rc::new(handle)));
             while let Some(ev) = rx.next().await {
@@ -351,7 +353,9 @@ impl Uploads {
                     return;
                 }
                 Ok(s) if s.status == TrackStatus::Failed => {
-                    let why = s.fail_reason.unwrap_or_else(|| "Gagal diproses".into());
+                    let why = s.fail_reason.unwrap_or_else(|| {
+                        "Lagu ini belum bisa disiapin. Coba lagi, atau pakai file lain".into()
+                    });
                     return self.update(key, |i| i.phase = Phase::Failed(why));
                 }
                 Ok(_) => {}
@@ -377,9 +381,9 @@ mod tests {
     fn files_are_checked_like_the_server() {
         assert!(check_file("a.mp3", 10).is_ok());
         assert!(check_file("A.FLAC", 10).is_ok());
-        assert_eq!(check_file("rekaman-hp.amr", 10), Err("Format tidak didukung".into()));
-        assert_eq!(check_file("a.wav", 0), Err("File kosong".into()));
-        assert_eq!(check_file("a.ogg", UPLOAD_MAX_BYTES_DEFAULT + 1), Err("Lebih dari 100 MB".into()));
+        assert_eq!(check_file("rekaman-hp.amr", 10), Err("Format file ini belum bisa dipakai. Pakai MP3, M4A, FLAC, WAV, atau OGG".into()));
+        assert_eq!(check_file("a.wav", 0), Err("File-nya kosong".into()));
+        assert_eq!(check_file("a.ogg", UPLOAD_MAX_BYTES_DEFAULT + 1), Err("File-nya lebih dari 100 MB".into()));
     }
 
     #[test]

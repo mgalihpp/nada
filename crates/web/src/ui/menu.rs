@@ -98,7 +98,10 @@ fn SongActionMenu(tracks: Vec<TrackSummary>, at: Option<(f64, f64)>, playlist: O
             if ok == t.len() {
                 toaster.info("Siap diputar offline");
             } else {
-                toaster.error(format!("{} lagu gagal diunduh", t.len() - ok));
+                toaster.error(format!(
+                    "{} lagu belum kesimpan buat didengar offline",
+                    t.len() - ok
+                ));
             }
         });
     };
@@ -297,7 +300,7 @@ fn PlaylistPicker(tracks: Vec<TrackSummary>, tall: bool) -> Element {
                     for p in pls.iter().filter(|p| needle.is_empty() || p.title.to_lowercase().contains(&needle)).cloned() {
                         button {
                             key: "{p.id}",
-                            class: "flex w-full items-center gap-3 rounded-8 px-2 py-1.5 text-left hover:bg-surface-3",
+                            class: "tap flex w-full items-center gap-3 rounded-8 px-2 py-1.5 text-left hover:bg-surface-3",
                             onclick: {
                                 let tracks = tracks.clone();
                                 let p = p.clone();

@@ -59,7 +59,7 @@ pub fn GenrePage(slug: String) -> Element {
         None => rsx! { GenreSkeleton {} },
         Some(Err(e)) => rsx! {
             div { class: "px-5 pt-6 lg:px-7",
-                ErrorState { title: "Kategori gagal dimuat", error: Some(e), on_retry: move |_| first.restart() }
+                ErrorState { title: "Kategori ini belum bisa dibuka", error: Some(e), on_retry: move |_| first.restart() }
             }
         },
         Some(Ok(page)) => {
@@ -119,7 +119,7 @@ fn GenreBody(page: CategoryPage, tracks: Vec<TrackSummary>, has_more: bool, load
     rsx! {
         div { class: "pb-6",
             header {
-                class: "flex flex-col gap-2.5 bg-[linear-gradient(180deg,var(--tint),var(--bg))] px-5 pt-4 pb-5 text-white lg:bg-[linear-gradient(180deg,var(--tint)_0%,var(--surface-1)_100%)] lg:px-7 lg:pt-10 lg:pb-7",
+                class: "dark banner anim-fade flex flex-col gap-2.5 px-5 pt-4 pb-5 lg:px-7 lg:pt-10 lg:pb-7",
                 style: "--tint:{cat.color}",
                 IconButton {
                     icon: IconName::Back,
@@ -129,8 +129,9 @@ fn GenreBody(page: CategoryPage, tracks: Vec<TrackSummary>, has_more: bool, load
                 }
                 span { class: "hidden text-12 font-bold tracking-[.08em] lg:block", "KATEGORI" }
                 h1 { class: "text-[44px] leading-none font-extrabold tracking-[-0.03em] lg:text-[72px] lg:leading-[76px]", "{cat.name}" }
-                p { class: "max-w-[640px] text-14 text-white/85", "{blurb}" }
+                p { class: "banner-text max-w-[640px] text-14 text-white/85", "{blurb}" }
             }
+            div { class: "banner-fade lg:[--fade-to:var(--surface-1)]", style: "--tint:{cat.color}", "aria-hidden": "true" }
             div { class: "flex flex-col gap-[22px] px-5 lg:gap-7 lg:px-7",
                 if !tracks.is_empty() {
                     div { class: "flex items-center gap-3 pt-1",

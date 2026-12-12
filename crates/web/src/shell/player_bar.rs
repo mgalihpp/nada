@@ -42,7 +42,7 @@ pub fn Transport(#[props(default = (36, 36, 40))] sizes: (u32, u32, u32), #[prop
                 "aria-label": if playing { "Jeda" } else { "Putar" },
                 disabled: !has_track,
                 onclick: move |_| player.toggle(),
-                Icon { name: if playing { IconName::Pause } else { IconName::Play }, size: play * 9 / 20 }
+                span { key: "{playing}", class: "anim-swap inline-flex", Icon { name: if playing { IconName::Pause } else { IconName::Play }, size: play * 9 / 20 } }
                 if busy {
                     span { class: "absolute inset-0 animate-spin rounded-full border-2 border-amber border-t-transparent", "aria-hidden": "true" }
                 }
@@ -122,7 +122,8 @@ pub fn PlayerBar() -> Element {
                 }
                 input {
                     r#type: "range",
-                    class: "h-1 w-24 cursor-pointer accent-amber",
+                    class: "slider w-24",
+                    style: "--val:{vol_pct}%",
                     min: "0",
                     max: "100",
                     step: "1",

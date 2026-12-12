@@ -207,6 +207,104 @@ pub fn vibrate(ms: u32) {
     let _ = ms;
 }
 
+/// Touch feel for every `.press` and `.tap` control, bound once for the app's lifetime: the
+/// pressed state (`is-pressed`, so it also shows where `:active` does not, as on iOS), a ripple
+/// from the touch point (`--rx`/`--ry` and the `rippling` class, see `tailwind.css`) and a
+/// light haptic tick when a finger taps a `.press` button. Disabled controls get none.
+pub fn install_touch_feedback() -> Listener {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use std::cell::RefCell;
+        use std::rc::Rc;
+        use wasm_bindgen::JsCast;
+
+        const CONTROL: &str = ".press, .tap";
+
+        fn control_of(ev: &web_sys::Event) -> Option<web_sys::HtmlElement> {
+            let target = ev.target()?.dyn_into::<web_sys::Element>().ok()?;
+            let el = target.closest(CONTROL).ok()??;
+            let off = el.has_attribute("disabled")
+                || el.get_attribute("aria-disabled").as_deref() == Some("true");
+            if off {
+                None
+            } else {
+                el.dyn_into::<web_sys::HtmlElement>().ok()
+            }
+        }
+
+        let pressed: Rc<RefCell<Option<web_sys::HtmlElement>>> = Rc::new(RefCell::new(None));
+        let touch: Rc<RefCell<bool>> = Rc::new(RefCell::new(false));
+        let doc: web_sys::EventTarget = window().document().expect("document").into();
+
+        let (p, t) = (pressed.clone(), touch.clone());
+        let down = listen(doc.clone(), "pointerdown", move |ev| {
+            let Some(pe) = ev.dyn_ref::<web_sys::PointerEvent>() else {
+                return;
+            };
+            *t.borrow_mut() = pe.pointer_type() == "touch";
+            if pe.button() > 0 {
+                return;
+            }
+            let Some(el) = control_of(&ev) else { return };
+            let rect = el.get_bounding_client_rect();
+            let style = el.style();
+            let _ = style.set_property(
+                "--rx",
+                &format!("{:.0}px", pe.client_x() as f64 - rect.left()),
+            );
+            let _ = style.set_property(
+                "--ry",
+                &format!("{:.0}px", pe.client_y() as f64 - rect.top()),
+            );
+            let list = el.class_list();
+            let _ = list.remove_1("rippling");
+            // Reading layout restarts the animation when the same control is tapped again.
+            let _ = el.offset_width();
+            let _ = list.add_2("rippling", "is-pressed");
+            let done = el.clone();
+            gloo_timers::callback::Timeout::new(560, move || {
+                let _ = done.class_list().remove_1("rippling");
+            })
+            .forget();
+            if let Some(prev) = p.borrow_mut().replace(el) {
+                let _ = prev.class_list().remove_1("is-pressed");
+            }
+        });
+
+        let mut inner = vec![down];
+        for event in ["pointerup", "pointercancel", "dragstart"] {
+            let p = pressed.clone();
+            inner.push(listen(doc.clone(), event, move |_| {
+                if let Some(el) = p.borrow_mut().take() {
+                    let _ = el.class_list().remove_1("is-pressed");
+                }
+            }));
+        }
+        // A finger that starts a scroll ends in `pointercancel`, which clears the press.
+        let t = touch.clone();
+        inner.push(listen(doc.clone(), "click", move |ev| {
+            if !*t.borrow() {
+                return;
+            }
+            let Some(el) = control_of(&ev) else { return };
+            let calm = window()
+                .document()
+                .and_then(|d| d.document_element())
+                .is_some_and(|r| r.class_list().contains("reduce-motion"));
+            if el.class_list().contains("press") && !calm {
+                vibrate(8);
+            }
+        }));
+        // iOS only applies `:active` when the page listens for touches.
+        inner.push(listen(doc, "touchstart", |_| {}));
+        Listener { _inner: inner }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        Listener {}
+    }
+}
+
 /// Copies text to the clipboard. Returns false when the browser refuses.
 pub async fn copy_text(text: &str) -> bool {
     #[cfg(target_arch = "wasm32")]

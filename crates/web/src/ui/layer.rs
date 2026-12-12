@@ -58,6 +58,8 @@ pub struct Ui {
     pub search_focus: Signal<u64>,
     /// Track ids selected in the list on screen (multi-select, M17).
     pub selection: Signal<Vec<api_types::TrackId>>,
+    /// Mood chip picked on Beranda (category slug), shared by the page and the mobile header.
+    pub mood: Signal<Option<&'static str>>,
 }
 
 pub fn use_ui() -> Ui {
@@ -73,6 +75,7 @@ impl Ui {
             online: crate::use_root_signal(crate::platform::dom::is_online),
             search_focus: crate::use_root_signal(|| 0),
             selection: crate::use_root_signal(Vec::new),
+            mood: crate::use_root_signal(|| None),
         };
         use_context_provider(|| ui)
     }

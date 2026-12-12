@@ -84,6 +84,10 @@ fn Frame() -> Element {
     use_global_listeners(player, ui);
     use_scroll_restore();
     let panel_open = ui.panel.read().is_some();
+    // Each page fades/slides in when the path changes; a query change (search typing) keeps
+    // the page mounted so the input never loses focus.
+    let route = use_route::<Route>();
+    let page_key = page_key(&route.to_string()).to_string();
     let cols = if panel_open { "lg:grid-cols-[264px_1fr_320px]" } else { "lg:grid-cols-[264px_1fr]" };
     rsx! {
         div { class: "flex h-full flex-col bg-bg text-ink lg:p-2 lg:pb-0",
@@ -96,7 +100,9 @@ fn Frame() -> Element {
                         id: MAIN_SCROLL_ID,
                         class: "scroll-thin min-h-0 flex-1 overflow-y-auto pb-[180px] lg:pb-8",
                         tabindex: "-1",
-                        Outlet::<Route> {}
+                        div { key: "{page_key}", class: "anim-page",
+                            Outlet::<Route> {}
+                        }
                     }
                 }
                 if panel_open {
@@ -109,6 +115,12 @@ fn Frame() -> Element {
             OverlayHost {}
         }
     }
+}
+
+/// The part of a URL that decides whether a navigation is a new page: the path without query
+/// or fragment.
+fn page_key(url: &str) -> &str {
+    url.split(['?', '#']).next().unwrap_or(url)
 }
 
 /// Keyboard shortcuts and online/offline, bound to the window for the shell's lifetime.
@@ -205,5 +217,17 @@ fn use_scroll_restore() {
             crate::platform::sleep(0).await;
             dom::set_scroll_top(MAIN_SCROLL_ID, y);
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::page_key;
+
+    #[test]
+    fn page_key_ignores_query_and_fragment() {
+        assert_eq!(page_key("/search?q=lo"), "/search");
+        assert_eq!(page_key("/album/3#top"), "/album/3");
+        assert_eq!(page_key("/"), "/");
     }
 }

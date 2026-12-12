@@ -45,7 +45,7 @@ pub fn PlaylistPage(id: PlaylistId) -> Element {
         None => rsx! { CollectionSkeleton {} },
         Some(Err(e)) => rsx! {
             div { class: "px-5 pt-6 lg:px-7",
-                ErrorState { title: "Playlist gagal dimuat", error: Some(e), on_retry: move |_| playlist.restart() }
+                ErrorState { title: "Playlist ini belum bisa dibuka", error: Some(e), on_retry: move |_| playlist.restart() }
             }
         },
         Some(Ok(p)) => rsx! { PlaylistBody { key: "{p.playlist.id}", playlist: p } },
@@ -104,7 +104,7 @@ fn PlaylistBody(playlist: Playlist) -> Element {
             if crate::platform::dom::copy_text(&url).await {
                 toaster.info("Link playlist disalin");
             } else {
-                toaster.error("Link gagal disalin");
+                toaster.error("Link-nya belum kesalin. Coba sekali lagi");
             }
         });
     };

@@ -76,7 +76,7 @@ pub fn LikedPage() -> Element {
         },
         Some(Err(e)) => rsx! {
             div { class: "px-5 pt-6 lg:px-7",
-                ErrorState { title: "Lagu disukai gagal dimuat", error: Some(e), on_retry: move |_| first.restart() }
+                ErrorState { title: "Lagu disukai belum bisa ditampilin", error: Some(e), on_retry: move |_| first.restart() }
             }
         },
         Some(Ok(_)) => {
@@ -143,7 +143,7 @@ fn LikedBody(tracks: Vec<TrackSummary>, has_more: bool, loading: bool, on_more: 
 #[component]
 fn LikedHeader(count: String, total: String, on_back: EventHandler<()>) -> Element {
     rsx! {
-        header { class: "flex flex-col gap-3.5 bg-[linear-gradient(180deg,#4A3A8F,var(--bg))] px-5 pt-2 pb-4 lg:flex-row lg:items-end lg:gap-6 lg:bg-[linear-gradient(180deg,#4A3A8F_0%,var(--surface-1)_100%)] lg:px-7 lg:pt-6 lg:pb-6",
+        header { class: "dark banner anim-fade flex flex-col gap-3.5 px-5 pt-2 pb-4 lg:flex-row lg:items-end lg:gap-6 lg:px-7 lg:pt-6 lg:pb-6", style: "--tint:#6A55D8",
             div { class: "lg:hidden",
                 IconButton { icon: IconName::Back, label: "Kembali", class: "bg-black/30 text-white", onclick: move |_| on_back.call(()) }
             }
@@ -153,8 +153,9 @@ fn LikedHeader(count: String, total: String, on_back: EventHandler<()>) -> Eleme
             div { class: "flex min-w-0 flex-col gap-1.5 text-white lg:gap-2.5",
                 span { class: "hidden text-12 font-bold tracking-[.08em] lg:block", "PLAYLIST" }
                 h1 { class: "text-24 font-extrabold lg:text-[60px] lg:leading-[64px] lg:tracking-[-0.03em]", "Lagu disukai" }
-                span { class: "text-13 text-ink-2 lg:text-14", "{count} · {total}" }
+                span { class: "banner-text text-13 text-white/80 lg:text-14", "{count} · {total}" }
             }
         }
+        div { class: "banner-fade lg:[--fade-to:var(--surface-1)]", style: "--tint:#6A55D8", "aria-hidden": "true" }
     }
 }

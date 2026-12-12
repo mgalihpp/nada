@@ -25,6 +25,7 @@ pub fn App() -> Element {
     Ui::provide();
     Player::provide(prefs, session, toaster);
     use_hook(dom::register_service_worker);
+    use_hook(|| std::rc::Rc::new(dom::install_touch_feedback()));
 
     // Server settings replace the local copy once per sign-in.
     let mut synced_for = use_signal(|| None::<api_types::UserId>);
@@ -44,7 +45,9 @@ pub fn App() -> Element {
             "@font-face{{font-family:'Plus Jakarta Sans';src:url('{FONT}') format('woff2');font-weight:200 800;font-style:normal;font-display:swap}}"
         }
         document::Link { rel: "manifest", href: "/manifest.webmanifest" }
-        document::Link { rel: "icon", r#type: "image/png", href: "/icons/favicon-32.png" }
+        document::Link { rel: "icon", r#type: "image/svg+xml", href: "/icons/favicon.svg" }
+        document::Link { rel: "icon", r#type: "image/png", sizes: "32x32", href: "/icons/favicon-32.png" }
+        document::Link { rel: "icon", r#type: "image/png", sizes: "16x16", href: "/icons/favicon-16.png" }
         document::Link { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" }
         document::Meta { name: "theme-color", content: "#0B0C10" }
         document::Meta { name: "description", content: "Nada, tempat dengerin dan berbagi musik bareng teman." }
