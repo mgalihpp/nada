@@ -9,6 +9,7 @@ pub mod media_session;
 pub mod offline;
 pub mod storage;
 pub mod upload;
+pub mod a_clock;
 
 /// Milliseconds since the epoch.
 pub fn now_ms() -> f64 {

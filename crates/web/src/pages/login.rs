@@ -1,19 +1,20 @@
-//! Masuk. Email or username plus password; on success goes back to where the user was headed.
+//! Masuk (D01, M02). Email or username plus password; on success goes back to where the user
+//! was headed.
 
 use api_types::LoginRequest;
 use dioxus::prelude::*;
 
 use crate::routes::Route;
 use crate::session::{use_session, Auth};
+use crate::ui::a_auth::{AuthHeading, AuthSplit, AuthTabs, BackButton, TextField};
 use crate::ui::button::Button;
-use crate::ui::page::AuthFrame;
 
 #[component]
 pub fn LoginPage(next: String) -> Element {
     let session = use_session();
     let nav = use_navigator();
-    let mut login = use_signal(String::new);
-    let mut password = use_signal(String::new);
+    let login = use_signal(String::new);
+    let password = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut error = use_signal(|| None::<String>);
     let target = move |next: &str| next.parse::<Route>().ok().filter(|r| !r.is_public()).unwrap_or(Route::Home {});
@@ -54,51 +55,32 @@ pub fn LoginPage(next: String) -> Element {
             }
         });
     };
-    let invalid = error.read().is_some();
-    let field = "mt-1 h-11 w-full rounded-10 border bg-surface-2 px-3 text-15 text-ink placeholder:text-ink-3";
-    let border = if invalid { "border-danger" } else { "border-line" };
     rsx! {
-        AuthFrame { title: "Masuk", subtitle: "Lanjut dengerin lagu-lagu kamu.",
-            form { class: "mt-8 flex flex-col gap-4", onsubmit: submit, novalidate: true,
-                div {
-                    label { class: "text-14 font-semibold text-ink-2", r#for: "login", "Email atau username" }
-                    input {
-                        id: "login",
-                        class: "{field} {border}",
-                        autocomplete: "username",
-                        autofocus: true,
-                        "aria-invalid": invalid,
-                        "aria-describedby": "login-error",
-                        value: "{login}",
-                        oninput: move |e| login.set(e.value()),
-                    }
+        AuthSplit { title: "Masuk",
+            BackButton { class: "lg:hidden", onclick: move |_| { nav.push(Route::Welcome {}); } }
+            form { class: "flex flex-col gap-[22px] lg:gap-5", onsubmit: submit, novalidate: true,
+                AuthTabs { register: false }
+                div { class: "lg:hidden",
+                    AuthHeading { title: "Masuk ke Nada", subtitle: "Pakai email atau username kamu." }
                 }
-                div {
-                    label { class: "text-14 font-semibold text-ink-2", r#for: "password", "Kata sandi" }
-                    input {
-                        id: "password",
-                        r#type: "password",
-                        class: "{field} {border}",
-                        autocomplete: "current-password",
-                        "aria-invalid": invalid,
-                        "aria-describedby": "login-error",
-                        value: "{password}",
-                        oninput: move |e| password.set(e.value()),
-                    }
+                div { class: "hidden lg:block",
+                    AuthHeading { title: "Selamat datang lagi", subtitle: "Masuk buat lanjutin antrean dan playlist kamu." }
                 }
-                p { id: "login-error", class: "min-h-5 text-13 text-danger", role: "alert",
-                    if let Some(err) = error.read().clone() {
-                        "{err}"
-                    }
+                TextField { id: "login", label: "Email atau username", value: login, autocomplete: "username", autofocus: true }
+                TextField { id: "password", label: "Kata sandi", value: password, kind: "password", autocomplete: "current-password", error: error() }
+                Link {
+                    to: Route::Reset { token: String::new() },
+                    class: "-mt-2 self-end text-14 font-bold text-amber hover:underline lg:mt-0 lg:text-13",
+                    "Lupa kata sandi?"
                 }
-                Button { submit: true, full: true, loading: busy(), "Masuk" }
+                Button { submit: true, full: true, loading: busy(), class: "h-[52px]! text-16! font-extrabold!", "Masuk" }
+                p { class: "hidden text-center text-12 leading-[18px] text-ink-3 lg:block",
+                    "Tekan Tab buat pindah kolom, Enter buat masuk. Pesan error dibacakan screen reader."
+                }
             }
-            div { class: "mt-6 flex flex-col gap-2 text-14 text-ink-2",
-                Link { to: Route::Reset { token: String::new() }, class: "font-bold text-ink hover:underline", "Lupa kata sandi?" }
-                p {
-                    "Belum punya akun? "
-                    Link { to: Route::Register { invite: String::new() }, class: "font-bold text-amber hover:underline", "Daftar pakai undangan" }
-                }
+            p { class: "mt-auto mb-[34px] text-center text-14 text-ink-2 lg:hidden",
+                "Belum punya akun? "
+                Link { to: Route::Register { invite: String::new() }, class: "font-bold text-amber hover:underline", "Daftar" }
             }
         }
     }

@@ -22,3 +22,5 @@ pub use page::{AuthFrame, Logo, PageHeading};
 pub use state::{EmptyState, ErrorState, OfflineBanner, Skeleton, SkeletonRows};
 pub use toast::{use_toaster, Toaster};
 pub use track::{EqBars, TrackList, TrackRow};
+pub mod a_auth;
+pub mod a_controls;
