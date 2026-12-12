@@ -136,6 +136,19 @@ cargo build -p server --release
 Isi `WEB_DIST` di `.env` dengan folder `public` yang dicetak `dx bundle`. Backend lalu menyajikan
 aplikasi web dan API dari satu port. Set `PUBLIC_BASE_URL` ke alamat publik backend.
 
+## Deploy ke VPS
+
+```sh
+scripts/deploy.sh          # backend dan frontend
+scripts/deploy.sh server   # backend saja
+scripts/deploy.sh web      # frontend saja
+scripts/deploy.sh rollback # kembali ke versi sebelumnya
+```
+
+Backend di-build di Docker (`rust:1-bullseye`, glibc sama dengan VPS Debian 11), jadi Docker
+Desktop harus jalan. Script mengunggah ke `/opt/nada`, me-restart service systemd `nada`, lalu
+mengecek alamat publik. Versi sebelumnya disimpan sebagai `server.prev` dan `public.prev`.
+
 ## Yang belum ada
 
 - Streaming HLS. Audio disajikan sebagai file utuh lewat URL bertanda tangan dengan dukungan
