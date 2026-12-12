@@ -33,7 +33,7 @@ pub fn Transport(#[props(default = (36, 36, 40))] sizes: (u32, u32, u32), #[prop
         RepeatMode::One => "Ulangi: satu lagu",
     };
     rsx! {
-        div { class: "flex items-center justify-center", class: if large { "gap-6" } else { "gap-[18px]" },
+        div { class: "flex items-center justify-center", class: if large { "w-full justify-between lg:justify-center lg:gap-6" } else { "gap-[18px]" },
             IconButton { icon: IconName::Shuffle, label: "Acak", size: side, icon_size: icon(side), active: shuffle, pressed: Some(shuffle), onclick: move |_| player.toggle_shuffle() }
             IconButton { icon: IconName::Prev, label: "Sebelumnya", size: skip, icon_size: icon(skip), class: "text-ink", disabled: !has_track, onclick: move |_| player.previous() }
             button {

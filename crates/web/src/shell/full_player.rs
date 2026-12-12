@@ -47,6 +47,8 @@ pub fn FullPlayer() -> Element {
     let dur = *player.duration_ms.read() as u64;
     let set_view = move |v: FullView| ui.open_full(v);
     let tabs = [(FullView::Cover, "Sampul"), (FullView::Lyrics, "Lirik"), (FullView::Queue, "Antrean")];
+    // The backdrop takes the cover's dominant colour, darkened toward the page so text stays legible.
+    let tint = t.cover.as_ref().and_then(|c| c.color.clone()).unwrap_or_else(|| "#3B2A6E".into());
     let t_like = t.clone();
     let t_menu = t.clone();
     let t_share = t.clone();
@@ -59,7 +61,7 @@ pub fn FullPlayer() -> Element {
         div {
             class: "dark anim-sheet fixed inset-0 z-[60] flex flex-col overflow-hidden text-ink transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(.2,.9,.3,1)]",
             class: if closing() { "opacity-0" } else { "" },
-            style: "background: radial-gradient(120% 80% at 30% 0%, #3B2A6E 0%, #1A1430 45%, #0B0C10 100%);{root_move}",
+            style: "background: radial-gradient(120% 80% at 30% 0%, color-mix(in srgb, {tint} 75%, #0B0C10) 0%, color-mix(in srgb, {tint} 30%, #0B0C10) 45%, #0B0C10 100%);{root_move}",
             role: "dialog",
             "aria-modal": "true",
             "aria-label": "Pemutar layar penuh",
@@ -152,7 +154,7 @@ pub fn FullPlayer() -> Element {
                         }
                     }
                     div { class: "mt-4",
-                        Transport { sizes: (48, 56, 72), large: true }
+                        Transport { sizes: (44, 52, 68), large: true }
                     }
                     div { class: "mt-6 flex items-center justify-between",
                         IconButton { icon: IconName::Share, label: "Bagikan", class: "text-ink-2", onclick: move |_| ui.song_menu(vec![t_share.clone()], None, None) }

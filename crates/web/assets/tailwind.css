@@ -16,6 +16,7 @@
     --tracking-tight: -0.025em;
     --leading-tight: 1.25;
     --leading-snug: 1.375;
+    --leading-normal: 1.5;
     --leading-relaxed: 1.625;
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
@@ -846,6 +847,9 @@
   .w-\[44\%\] {
     width: 44%;
   }
+  .w-\[88px\] {
+    width: 88px;
+  }
   .w-\[120px\] {
     width: 120px;
   }
@@ -923,6 +927,9 @@
   }
   .flex-none {
     flex: none;
+  }
+  .shrink {
+    flex-shrink: 1;
   }
   .table-fixed {
     table-layout: fixed;
@@ -1097,9 +1104,6 @@
   .gap-\[22px\] {
     gap: 22px;
   }
-  .gap-x-2 {
-    column-gap: calc(var(--spacing) * 2);
-  }
   .gap-x-2\.5 {
     column-gap: calc(var(--spacing) * 2.5);
   }
@@ -1108,9 +1112,6 @@
   }
   .gap-x-6 {
     column-gap: calc(var(--spacing) * 6);
-  }
-  .gap-y-0\.5 {
-    row-gap: calc(var(--spacing) * 0.5);
   }
   .gap-y-1 {
     row-gap: calc(var(--spacing) * 1);
@@ -1478,6 +1479,9 @@
   .p-\[3px\] {
     padding: 3px;
   }
+  .px-0\! {
+    padding-inline: calc(var(--spacing) * 0) !important;
+  }
   .px-1 {
     padding-inline: calc(var(--spacing) * 1);
   }
@@ -1823,6 +1827,9 @@
     --tw-tracking: var(--tracking-tight);
     letter-spacing: var(--tracking-tight);
   }
+  .\[overflow-wrap\:anywhere\] {
+    overflow-wrap: anywhere;
+  }
   .break-all {
     word-break: break-all;
   }
@@ -1879,9 +1886,6 @@
   }
   .text-night {
     color: #0b0c10;
-  }
-  .text-ok {
-    color: #4ade80;
   }
   .text-on-inverse {
     color: var(--on-inverse);
@@ -2343,6 +2347,26 @@
       opacity: 40%;
     }
   }
+  .max-\[359px\]\:hidden {
+    @media (width < 359px) {
+      display: none;
+    }
+  }
+  .max-\[359px\]\:h-\[30px\] {
+    @media (width < 359px) {
+      height: 30px;
+    }
+  }
+  .max-\[359px\]\:px-2\.5 {
+    @media (width < 359px) {
+      padding-inline: calc(var(--spacing) * 2.5);
+    }
+  }
+  .max-\[359px\]\:text-12 {
+    @media (width < 359px) {
+      font-size: calc(0.75rem * var(--text-scale));
+    }
+  }
   .max-lg\:order-last {
     @media (width < 64rem) {
       order: 9999;
@@ -2356,6 +2380,31 @@
   .max-lg\:text-14 {
     @media (width < 64rem) {
       font-size: calc(0.875rem * var(--text-scale));
+    }
+  }
+  .min-\[360px\]\:inline {
+    @media (width >= 360px) {
+      display: inline;
+    }
+  }
+  .min-\[360px\]\:w-\[120px\] {
+    @media (width >= 360px) {
+      width: 120px;
+    }
+  }
+  .min-\[360px\]\:gap-3 {
+    @media (width >= 360px) {
+      gap: calc(var(--spacing) * 3);
+    }
+  }
+  .min-\[360px\]\:gap-3\.5 {
+    @media (width >= 360px) {
+      gap: calc(var(--spacing) * 3.5);
+    }
+  }
+  .min-\[360px\]\:text-24 {
+    @media (width >= 360px) {
+      font-size: calc(1.5rem * var(--text-scale));
     }
   }
   .sm\:col-span-1 {
@@ -2396,6 +2445,18 @@
   .sm\:items-start {
     @media (width >= 40rem) {
       align-items: flex-start;
+    }
+  }
+  .lg\:not-sr-only {
+    @media (width >= 64rem) {
+      position: static;
+      width: auto;
+      height: auto;
+      padding: 0;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
     }
   }
   .lg\:static {
@@ -2720,6 +2781,11 @@
       max-width: none;
     }
   }
+  .lg\:min-w-0 {
+    @media (width >= 64rem) {
+      min-width: calc(var(--spacing) * 0);
+    }
+  }
   .lg\:flex-none {
     @media (width >= 64rem) {
       flex: none;
@@ -3023,6 +3089,16 @@
       padding-inline: calc(var(--spacing) * 0);
     }
   }
+  .lg\:px-4 {
+    @media (width >= 64rem) {
+      padding-inline: calc(var(--spacing) * 4);
+    }
+  }
+  .lg\:px-4\! {
+    @media (width >= 64rem) {
+      padding-inline: calc(var(--spacing) * 4) !important;
+    }
+  }
   .lg\:px-5 {
     @media (width >= 64rem) {
       padding-inline: calc(var(--spacing) * 5);
@@ -3242,6 +3318,12 @@
     @media (width >= 64rem) {
       --tw-leading: 88px;
       line-height: 88px;
+    }
+  }
+  .lg\:leading-normal {
+    @media (width >= 64rem) {
+      --tw-leading: var(--leading-normal);
+      line-height: var(--leading-normal);
     }
   }
   .lg\:leading-tight {
