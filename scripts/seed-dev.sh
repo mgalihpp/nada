@@ -17,10 +17,11 @@ API="$BASE/api/v1"
 DB_URL="${DATABASE_URL:-postgres://nada@localhost:5433/nada}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ACCOUNTS="$ROOT/data/dev-accounts.txt"
-WORK="$ROOT/target-tmp/seed"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
 PASSWORD="nada-seed-2026"
 
-mkdir -p "$ROOT/data" "$WORK"
+mkdir -p "$ROOT/data"
 touch "$ACCOUNTS"
 cd "$WORK"
 
