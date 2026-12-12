@@ -15,7 +15,8 @@ fn var(name: &str) -> Option<String> {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    dotenvy::dotenv().ok();
+    // .env wins over the DATABASE_URL that .cargo/config.toml injects for tests; deployments ship no .env.
+    dotenvy::dotenv_override().ok();
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,sqlx=warn".into()))
         .init();

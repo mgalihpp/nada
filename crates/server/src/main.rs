@@ -15,7 +15,8 @@ use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    dotenvy::dotenv().ok();
+    // .env wins over the DATABASE_URL that .cargo/config.toml injects for tests; deployments ship no .env.
+    dotenvy::dotenv_override().ok();
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,sqlx=warn,tower_http=info".into()))
         .init();
@@ -33,7 +34,7 @@ async fn main() -> anyhow::Result<()> {
 }
 
 async fn serve(config: Config, db: nada_db::PgPool) -> anyhow::Result<()> {
-    if !nada_media::tools_available(&config.ffmpeg, &config.ffprobe).await {
+    if config.worker_enabled && !nada_media::tools_available(&config.ffmpeg, &config.ffprobe).await {
         bail!(
             "ffmpeg dan ffprobe tidak ditemukan ({} / {}). Pasang ffmpeg atau isi FFMPEG_PATH dan FFPROBE_PATH.",
             config.ffmpeg,
