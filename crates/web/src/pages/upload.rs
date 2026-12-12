@@ -58,11 +58,15 @@ pub fn UploadPage() -> Element {
     };
 
     rsx! {
-        div { class: "flex flex-col lg:min-h-full",
+        // Phones: fill the space between the top bar (64px) and the player and tab bar (180px).
+        div { class: "flex min-h-[calc(100svh_-_244px)] flex-col lg:min-h-full",
             PageHeading { title: "Upload lagu" }
             div { class: "grid flex-1 grid-cols-1 gap-6 px-4 pb-8 lg:grid-cols-2 lg:px-8",
                 // List: always on desktop, hidden on mobile while the details are open.
-                div { class: if mobile_details() { "hidden flex-col gap-3 lg:flex" } else { "flex flex-col gap-3" },
+                // On mobile, with nothing picked yet, the button sits in the middle of the screen.
+                div {
+                    class: if mobile_details() { "hidden flex-col gap-3 lg:flex" } else { "flex flex-col gap-3" },
+                    class: if items.is_empty() { "justify-center lg:justify-start" } else { "" },
                     {file_input}
                     DropZone {}
                     if items.is_empty() {

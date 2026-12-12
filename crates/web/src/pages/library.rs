@@ -208,7 +208,7 @@ pub fn LibraryPage() -> Element {
                         }
                     }
                 }
-                div { class: "-my-2 flex items-center justify-between gap-1 text-ink lg:my-0 lg:text-ink-2",
+                div { class: "mt-1 -mb-2 flex items-center justify-between gap-1 text-ink lg:my-0 lg:text-ink-2",
                     button {
                         r#type: "button",
                         class: "{sort_btn}",
@@ -231,7 +231,7 @@ pub fn LibraryPage() -> Element {
                             size: 36,
                             icon_size: 18,
                             pressed: Some(is_grid_now || shown_view.is_none()),
-                            class: if is_grid_now || shown_view.is_none() { "hidden bg-surface-3 text-ink lg:inline-flex" } else { "hidden lg:inline-flex" },
+                            class: if is_grid_now || shown_view.is_none() { "bg-surface-3 text-ink" } else { "" },
                             onclick: move |_| set_view(View::Grid),
                         }
                         IconButton {
@@ -240,16 +240,8 @@ pub fn LibraryPage() -> Element {
                             size: 36,
                             icon_size: 18,
                             pressed: Some(is_list_now),
-                            class: if is_list_now { "hidden bg-surface-3 text-ink lg:inline-flex" } else { "hidden lg:inline-flex" },
+                            class: if is_list_now { "bg-surface-3 text-ink" } else { "" },
                             onclick: move |_| set_view(View::List),
-                        }
-                        IconButton {
-                            icon: if is_grid_now { IconName::List } else { IconName::Grid },
-                            label: if is_grid_now { "Ganti ke daftar" } else { "Ganti ke grid" },
-                            size: 40,
-                            icon_size: 20,
-                            class: "text-ink lg:hidden",
-                            onclick: move |_| set_view(if is_grid_now { View::List } else { View::Grid }),
                         }
                     }
                 }

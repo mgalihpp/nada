@@ -144,7 +144,7 @@ fn PlaylistBody(playlist: Playlist) -> Element {
 
     let vis = visibility_label(p.visibility);
     let tint = p.cover.as_ref().and_then(|c| c.color.clone()).unwrap_or_else(|| DEFAULT_TINT.to_string());
-    let songs = crate::format::songs(p.track_count);
+    let songs = crate::format::count(p.track_count);
     let total = crate::format::total(playlist.duration_ms);
     let owner_ref = p.owner.clone();
     let save_label = if saved() { "Hapus dari koleksi" } else { "Simpan ke koleksi" };
@@ -171,11 +171,18 @@ fn PlaylistBody(playlist: Playlist) -> Element {
                 tint,
                 meta: rsx! {
                     Link { to: Route::Profile { username: owner_ref.username.clone() }, class: "font-bold text-ink hover:underline", "{owner_ref.display_name}" }
-                    span { class: "text-ink-2", " · {songs} · {total}" }
+                    crate::ui::Stats { class: "text-ink-2",
+                        crate::ui::Stat { icon: IconName::Note, value: songs.clone(), label: "lagu" }
+                        crate::ui::Stat { icon: IconName::Clock, value: total.clone(), label: "durasi", bare: true }
+                    }
                 },
                 mobile_meta: rsx! {
                     Link { to: Route::Profile { username: owner_ref.username.clone() }, class: "text-14 font-bold text-ink", "{owner_ref.display_name}" }
-                    span { class: "text-13 text-ink-2", "{vis} · {songs} · {total}" }
+                    crate::ui::Stats { class: "text-13 text-ink-2",
+                        span { "{vis}" }
+                        crate::ui::Stat { icon: IconName::Note, value: songs.clone(), label: "lagu" }
+                        crate::ui::Stat { icon: IconName::Clock, value: total.clone(), label: "durasi", bare: true }
+                    }
                 },
                 cover_action: rsx! {
                     if owner {

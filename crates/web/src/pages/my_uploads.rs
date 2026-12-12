@@ -70,13 +70,14 @@ pub fn MyUploadsPage() -> Element {
         Some(Ok(page)) => {
             let ready: Vec<_> = page.items.iter().filter_map(|u| u.track.clone().filter(|_| u.status == TrackStatus::Ready)).collect();
             let processing = page.items.iter().filter(|u| matches!(u.status, TrackStatus::Uploading | TrackStatus::Processing)).count();
-            let summary = if processing > 0 {
-                format!("{} · {processing} lagi diproses", crate::format::songs(page.items.len() as i64))
-            } else {
-                crate::format::songs(page.items.len() as i64)
-            };
+            let total = crate::format::count(page.items.len() as i64);
             rsx! {
-                p { class: "-mt-4 text-14 text-ink-2", "{summary}" }
+                crate::ui::Stats { class: "-mt-4 text-14 text-ink-2",
+                    crate::ui::Stat { icon: IconName::Note, value: total, label: "lagu" }
+                    if processing > 0 {
+                        crate::ui::Stat { icon: IconName::Clock, value: processing.to_string(), label: "lagi diproses" }
+                    }
+                }
                 ul { class: "-mx-2 flex flex-col gap-1",
                     for u in page.items.iter() {
                         UploadRow { key: "{u.id}", upload: u.clone(), ready: ready.clone(), on_edit: move |id| editing.set(Some(id)) }

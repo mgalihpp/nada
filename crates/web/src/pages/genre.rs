@@ -106,11 +106,9 @@ fn GenreBody(page: CategoryPage, tracks: Vec<TrackSummary>, has_more: bool, load
     let name = cat.name.clone();
     use_effect(use_reactive!(|name| crate::platform::dom::set_title(&format!("{name} | Nada"))));
     let context = PlayContext { source: PlaySource::Category, label: cat.name.clone(), href: Some(format!("/genre/{}", cat.slug)) };
-    let count = crate::format::songs(cat.track_count);
-    let blurb = match cat.description.as_deref() {
-        Some(d) => format!("{}. {count}.", d.trim_end_matches('.')),
-        None => format!("{count}."),
-    };
+    let count = crate::format::count(cat.track_count);
+    let blurb = cat.description.clone().map(|d| d.trim().to_string()).filter(|d| !d.is_empty());
+    let playlists = page.playlists.len();
     let empty = tracks.is_empty() && page.playlists.is_empty();
     let play_tracks = tracks.clone();
     let shuffle_tracks = tracks.clone();
@@ -129,7 +127,15 @@ fn GenreBody(page: CategoryPage, tracks: Vec<TrackSummary>, has_more: bool, load
                 }
                 span { class: "hidden text-12 font-bold tracking-[.08em] lg:block", "KATEGORI" }
                 h1 { class: "text-[44px] leading-none font-extrabold tracking-[-0.03em] lg:text-[72px] lg:leading-[76px]", "{cat.name}" }
-                p { class: "banner-text max-w-[640px] text-14 text-white/85", "{blurb}" }
+                if let Some(blurb) = blurb {
+                    p { class: "banner-text max-w-[640px] text-14 leading-relaxed text-white/85 lg:text-15", "{blurb}" }
+                }
+                crate::ui::Stats { class: "mt-1 text-13 font-semibold text-white/80 lg:text-14",
+                    crate::ui::Stat { icon: IconName::Note, value: count, label: "lagu" }
+                    if playlists > 0 {
+                        crate::ui::Stat { icon: IconName::Library, value: playlists.to_string(), label: "playlist" }
+                    }
+                }
             }
             div { class: "banner-fade lg:[--fade-to:var(--surface-1)]", style: "--tint:{cat.color}", "aria-hidden": "true" }
             div { class: "flex flex-col gap-[22px] px-5 lg:gap-7 lg:px-7",
