@@ -1,0 +1,24 @@
+# Batch 1: 20 lagu berlisensi Creative Commons dari Internet Archive.
+# Kolom (dipisah tab): title, artist, album, category, ia_item, audio_file, cover_file, artist_photo, license
+# cover_file: nama file gambar di item archive.org yang sama, atau "-" untuk sampul yang tertanam di MP3.
+# artist_photo: URL foto artis berlisensi bebas, atau "-" untuk memakai sampul lagu.
+Senja Menggila	White Shoes & The Couples Company	Senja Menggila	indie-lokal	yesno031	01-SenjaMenggila.mp3	album_art_yesno031.jpg	https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/White_Shoes_and_The_Couples_Company_performing_live_at_We_Are_Pop_vol._7.jpg/960px-White_Shoes_and_The_Couples_Company_performing_live_at_We_Are_Pop_vol._7.jpg	CC BY-NC-SA 3.0
+Zamrud Khatulistiwa	White Shoes & The Couples Company	Senja Menggila	indie-lokal	yesno031	02-ZamrudKhatulistiwa.mp3	album_art_yesno031.jpg	https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/White_Shoes_and_The_Couples_Company_performing_live_at_We_Are_Pop_vol._7.jpg/960px-White_Shoes_and_The_Couples_Company_performing_live_at_We_Are_Pop_vol._7.jpg	CC BY-NC-SA 3.0
+Empat Satu	Frau	Happy Coda	santai	yesno073	03EmpatSatu.mp3	album_art_yesno073.jpg	-	CC BY-NC 3.0
+Mesin Penenun Hujan	Frau	Starlit Carousel	galau	yesno-042	02-MesinPenenunHujan.mp3	album_art_yesno042.jpg	-	CC BY-NC-SA 3.0
+Dansa Akhir Pekan	The Upstairs	Ku Nobatkan Jadi Fantasi	senang	yesno16	02_-_Dansa_Akhir_Pekan_2008.mp3	albumart_yesno016_big.jpg	https://upload.wikimedia.org/wikipedia/commons/5/54/Jimi_Multhazam.jpg	CC BY-NC-SA 3.0
+Ku Nobatkan Jadi Fantasi	The Upstairs	Ku Nobatkan Jadi Fantasi	indie-lokal	yesno16	01_-_Ku_Nobatkan_Jadi_Fantasi.mp3	albumart_yesno016_big.jpg	https://upload.wikimedia.org/wikipedia/commons/5/54/Jimi_Multhazam.jpg	CC BY-NC-SA 3.0
+Kabut	Bangkutaman	IX: Singles/B-Sides/Lives 1999-2009	galau	yesno038	03-Kabut.mp3	album_art_yesno038.jpg	-	CC BY-NC-SA 3.0
+Ode Buat Kota	Bangkutaman	IX: Singles/B-Sides/Lives 1999-2009	indie-lokal	yesno038	12-OdeBuatKota.mp3	album_art_yesno038.jpg	-	CC BY-NC-SA 3.0
+Bandung Bergoyang Lagi	Barakatak	Bergoyang Again	olahraga	yesno094	01 Bandung Bergoyang Lagi.mp3	album_art_yesno094.jpg	-	CC BY-NC 4.0
+Teenage Love and Broken Heart	Goodnight Electric	Free Singles Club	senang	freesinglesclub	01TeenageLoveAndBrokenHeart.mp3	-	-	CC BY-NC-SA 3.0
+Song of Sabdatama	Jogja Hip Hop Foundation	Free Singles Club	indie-lokal	freesinglesclub	JogjaHipHopFoundation-SongOfSabdatama.mp3	-	-	CC BY-NC-SA 3.0
+Humba Sumba	Bottlesmoker	Parakosmos	fokus	yesno084	06 HUMBA SUMBA.mp3	album_art_yesno084.jpg	https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Bottlesmoker_performed_at_Malang_01.jpg/960px-Bottlesmoker_performed_at_Malang_01.jpg	CC BY-NC 3.0
+Cerebro	Sigmun	Cerebro	fokus	yesno068	01Cerebro.mp3	album_art_yesno068.jpg	-	CC BY-NC 3.0
+Go On	Cause	B-Sides & Other Stuff	indie-lokal	hujan026	01_-_Cause_-_Go_On.mp3	Hujan026_Artwork.jpg	-	CC BY-NC-SA 3.0
+Love Letter	Afternoon Talk	Afternoon Talk	akustik	hujan023	01_-_Afternoon_Talk_-_Love_Letter.mp3	Hujan023_Artwork.jpg	-	CC BY-NC-SA 3.0
+Kupandang Langit (feat. Frau & Lintang Radittya)	Dialita	Dunia Milik Kita	akustik	yesno083	08KupandangLangit.mp3	album_art_yesno083.jpg	-	CC BY-NC 3.0
+Taman Bunga Plantungan (feat. Kroncongan Agawe Santoso)	Dialita	Dunia Milik Kita	santai	yesno083	05TamanBungaPlantungan.mp3	album_art_yesno083.jpg	-	CC BY-NC 3.0
+Luk Lak Wamena Nen	Asep Nayak	Etai Wisisi Waga O Wamena Hanorasuok	santai	yesno103	01 Luk Lak Wamena Nen.mp3	album_art_yesno103.png	-	CC BY 4.0
+Yakoezi	Humdrm	Pillow Music	santai	onmp115	01Humdrm_Yakoezi.mp3	Humdrm_Pillowmusic_Front.jpg	-	CC BY 3.0
+Nocturne Op. 9 No. 1	Frédéric Chopin	The Complete Chopin Collection (Musopen)	tidur	musopen-chopin	NocturneOp.9No.1InBFlatMinor.mp3	-	https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Frederic_Chopin_photo.jpeg/960px-Frederic_Chopin_photo.jpeg	CC0 1.0
