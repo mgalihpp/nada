@@ -10,7 +10,7 @@ use super::button::{Button, Variant};
 use super::cover::{Art, Cover};
 use super::icon::IconName;
 use super::layer::{use_ui, Confirm, Overlay};
-use super::overlay::{ContextMenu, Dialog, MenuItem, Sheet};
+use super::overlay::{ContextMenu, Dialog, DialogActions, MenuItem, Sheet};
 use super::toast::{use_toaster, Toaster};
 use crate::player::use_player;
 use crate::routes::Route;
@@ -26,8 +26,12 @@ pub fn OverlayHost() -> Element {
         None => rsx! {},
         Some(Overlay::SongMenu { tracks, at, playlist }) => rsx! { SongActionMenu { tracks, at, playlist } },
         Some(Overlay::AddToPlaylist { tracks }) => rsx! {
-            Sheet { label: "Tambah ke playlist", on_close: close,
-                h2 { class: "px-4 pb-2 text-18 font-extrabold text-ink", "Tambah ke playlist" }
+            Sheet {
+                label: "Tambah ke playlist",
+                on_close: close,
+                header: rsx! {
+                    h2 { class: "px-4 pb-2 text-18 font-extrabold text-ink", "Tambah ke playlist" }
+                },
                 PlaylistPicker { tracks, tall: true }
             }
         },
@@ -242,8 +246,7 @@ fn SongActionMenu(tracks: Vec<TrackSummary>, at: Option<(f64, f64)>, playlist: O
             }
         }
         None => rsx! {
-            Sheet { label: "Opsi lagu", on_close: move |_| ui.close(),
-                {header}
+            Sheet { label: "Opsi lagu", on_close: move |_| ui.close(), header: header.clone(),
                 div { role: "menu", class: "px-2", {items} }
             }
         },
@@ -428,7 +431,7 @@ fn PlaylistCreateDialog(tracks: Vec<TrackSummary>) -> Element {
                         "{err}"
                     }
                 }
-                div { class: "mt-4 flex justify-end gap-2",
+                DialogActions {
                     Button { variant: Variant::Outline, onclick: move |_| ui.close(), "Batal" }
                     Button { submit: true, loading: busy(), "Bikin" }
                 }

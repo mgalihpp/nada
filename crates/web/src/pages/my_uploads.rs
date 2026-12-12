@@ -18,7 +18,7 @@ use crate::ui::button::{Button, IconButton, Tag, Variant};
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::use_ui;
-use crate::ui::overlay::Dialog;
+use crate::ui::overlay::{Dialog, DialogActions};
 use crate::ui::state::{EmptyState, ErrorState, Skeleton, SkeletonRows};
 use crate::ui::toast::use_toaster;
 use crate::ui::track::EqBars;
@@ -415,7 +415,7 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
                     TextField { id: "track-edit-no", label: "No. lagu", value: track_no, kind: "number", error: field_error(&errs, "track_no") }
                 }
                 div { class: "flex flex-col gap-2",
-                    label { class: "text-13 font-semibold text-ink", r#for: "track-edit-lyrics", "Lirik (opsional, bisa diikuti waktu per baris)" }
+                    label { class: "text-13 font-semibold text-ink", r#for: "track-edit-lyrics", "Lirik (opsional)" }
                     textarea {
                         id: "track-edit-lyrics",
                         class: "h-28 w-full resize-y rounded-10 border bg-surface-1 p-3 font-mono text-13 text-ink placeholder:text-ink-3",
@@ -461,7 +461,7 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
                         }
                     }
                 }
-                div { class: "mt-2 flex justify-end gap-2",
+                DialogActions {
                     Button { variant: Variant::Ghost, onclick: move |_| on_close.call(()), "Batal" }
                     Button { submit: true, loading: busy(), "Simpan" }
                 }

@@ -42,6 +42,86 @@ pub fn capture_pointer(e: &PointerEvent) {
     let _ = e;
 }
 
+/// The scrollable ancestor of a drag handle, scrolled while the pointer rests near its edge.
+#[derive(Clone)]
+pub struct ScrollBox {
+    #[cfg(target_arch = "wasm32")]
+    el: web_sys::Element,
+}
+
+/// Finds the nearest scrollable ancestor of the element the event fired on.
+pub fn scroll_box(e: &PointerEvent) -> Option<ScrollBox> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use dioxus::web::WebEventExt;
+        use wasm_bindgen::JsCast;
+        let ev: web_sys::PointerEvent = e.data().as_web_event();
+        let win = web_sys::window()?;
+        let mut cur = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok())?.parent_element();
+        while let Some(el) = cur {
+            let overflow = win.get_computed_style(&el).ok().flatten().and_then(|s| s.get_property_value("overflow-y").ok()).unwrap_or_default();
+            if matches!(overflow.as_str(), "auto" | "scroll") && el.scroll_height() > el.client_height() {
+                return Some(ScrollBox { el });
+            }
+            cur = el.parent_element();
+        }
+        None
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = e;
+        None
+    }
+}
+
+impl ScrollBox {
+    /// One frame of edge scrolling for a pointer at `y`. Returns how far the content moved.
+    pub fn step(&self, y: f64) -> f64 {
+        #[cfg(target_arch = "wasm32")]
+        {
+            const ZONE: f64 = 64.0;
+            const MAX: f64 = 16.0;
+            let rect = self.el.get_bounding_client_rect();
+            let view = super::dom::viewport().1;
+            let (top, bottom) = (rect.top().max(0.0), rect.bottom().min(view));
+            let speed = if y < top + ZONE {
+                -((top + ZONE - y) / ZONE).min(1.5) * MAX
+            } else if y > bottom - ZONE {
+                ((y - (bottom - ZONE)) / ZONE).min(1.5) * MAX
+            } else {
+                0.0
+            };
+            if speed == 0.0 {
+                return 0.0;
+            }
+            let step = if speed > 0.0 { speed.ceil() } else { speed.floor() } as i32;
+            let before = self.el.scroll_top();
+            self.el.set_scroll_top(before + step);
+            f64::from(self.el.scroll_top() - before)
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let _ = y;
+            0.0
+        }
+    }
+}
+
+/// While `drag` is active, scrolls `area` when the pointer rests near its top or bottom edge
+/// and tells the drag how far the list moved.
+pub fn autoscroll_while_dragging(area: ScrollBox, mut drag: Signal<Option<crate::gesture::Drag>>) {
+    dioxus::core::spawn_forever(async move {
+        loop {
+            super::sleep(16).await;
+            let Some(d) = drag.peek().as_ref().copied() else { break };
+            let delta = area.step(d.y);
+            if delta != 0.0 {
+                drag.set(Some(d.scroll(delta)));
+            }
+        }
+    });
+}
+
 #[derive(Clone, Copy)]
 pub struct SwipeTracker {
     samples: Signal<Vec<Sample>>,

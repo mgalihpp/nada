@@ -31,6 +31,33 @@ pub fn EqBars(#[props(default)] paused: bool) -> Element {
     }
 }
 
+/// Sound-wave bars that follow the player: moving while it plays, still while it is paused.
+#[component]
+pub fn PlayingBars() -> Element {
+    let player = use_player();
+    rsx! { EqBars { paused: !player.is_playing() } }
+}
+
+/// `Some(is_playing)` when `to` is the page of the collection the player is playing from.
+pub fn collection_playing(to: &crate::routes::Route) -> Option<bool> {
+    let player = use_player();
+    let href = player.context()?.href?;
+    (href == to.to_string()).then(|| player.is_playing())
+}
+
+/// Wave badge laid over a cover's corner while its collection is the one playing.
+#[component]
+pub fn PlayingBadge(to: crate::routes::Route) -> Element {
+    if collection_playing(&to).is_none() {
+        return rsx! {};
+    }
+    rsx! {
+        span { class: "pointer-events-none absolute bottom-2 left-2 flex size-8 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm", "aria-hidden": "true",
+            PlayingBars {}
+        }
+    }
+}
+
 #[component]
 pub fn TrackRow(
     track: TrackSummary,

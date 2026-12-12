@@ -83,7 +83,7 @@ pub const TABLE: &[(&str, &str)] = &[
     ("M", "Bisukan"),
     ("L", "Simpan ke Lagu disukai"),
     ("S", "Acak"),
-    ("R", "Ulangi: mati, semua, satu"),
+    ("R", "Ganti mode ulang"),
     ("Q", "Buka panel antrean"),
     ("Y", "Buka lirik"),
     ("F", "Layar penuh"),

@@ -108,6 +108,63 @@ pub fn reorder_target(from: usize, dy: f64, row_h: f64, len: usize) -> usize {
     (from as i64 + shift).clamp(0, len as i64 - 1) as usize
 }
 
+/// A row being dragged by its handle: where it started, where the pointer started, how far it moved.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Drag {
+    pub from: usize,
+    /// Pointer y when the drag began.
+    pub y0: f64,
+    /// Pointer y now.
+    pub y: f64,
+    /// How far the list scrolled under the pointer since the drag began.
+    pub scrolled: f64,
+    /// Distance the row moved: pointer travel plus scroll.
+    pub dy: f64,
+}
+
+impl Drag {
+    pub fn start(from: usize, y: f64) -> Self {
+        Drag { from, y0: y, y, scrolled: 0.0, dy: 0.0 }
+    }
+
+    pub fn pointer(self, y: f64) -> Self {
+        Drag { y, dy: y - self.y0 + self.scrolled, ..self }
+    }
+
+    pub fn scroll(self, delta: f64) -> Self {
+        Drag { scrolled: self.scrolled + delta, dy: self.dy + delta, ..self }
+    }
+}
+
+/// Vertical offset in px for row `index` while `drag` is active: the dragged row follows the
+/// pointer (kept inside the list), the rows it passes slide one row out of its way.
+pub fn row_offset(index: usize, drag: Option<Drag>, row_h: f64, len: usize) -> f64 {
+    let Some(d) = drag else { return 0.0 };
+    if index == d.from {
+        let (lo, hi) = (-(d.from as f64) * row_h, (len.saturating_sub(1 + d.from)) as f64 * row_h);
+        return d.dy.clamp(lo, hi);
+    }
+    let to = reorder_target(d.from, d.dy, row_h, len);
+    if d.from < to && index > d.from && index <= to {
+        -row_h
+    } else if d.from > to && index >= to && index < d.from {
+        row_h
+    } else {
+        0.0
+    }
+}
+
+/// Inline style for a row of a list being reordered.
+pub fn row_style(index: usize, drag: Option<Drag>, row_h: f64, len: usize) -> String {
+    let Some(d) = drag else { return String::new() };
+    let y = row_offset(index, Some(d), row_h, len);
+    if index == d.from {
+        format!("transform:translateY({y}px);transition:none;position:relative;z-index:5")
+    } else {
+        format!("transform:translateY({y}px);transition:transform .16s ease")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -164,6 +221,27 @@ mod tests {
         assert!(!is_long_press(s(0., 0., 0.), s(0., 0., 300.)));
         assert!(is_double_tap(s(10., 10., 0.), s(15., 12., 250.)));
         assert!(!is_double_tap(s(10., 10., 0.), s(15., 12., 400.)));
+    }
+
+    #[test]
+    fn rows_slide_out_of_the_way() {
+        let d = Some(Drag { dy: 130., ..Drag::start(1, 0.) });
+        assert_eq!(row_offset(0, d, 60., 5), 0.0);
+        assert_eq!(row_offset(2, d, 60., 5), -60.0);
+        assert_eq!(row_offset(3, d, 60., 5), -60.0);
+        assert_eq!(row_offset(4, d, 60., 5), 0.0);
+        assert_eq!(row_offset(1, d, 60., 5), 130.0);
+        let up = Some(Drag { dy: -70., ..Drag::start(3, 0.) });
+        assert_eq!(row_offset(2, up, 60., 5), 60.0);
+        assert_eq!(row_offset(1, up, 60., 5), 0.0);
+        assert_eq!(row_offset(3, Some(Drag { dy: 900., ..Drag::start(3, 0.) }), 60., 5), 60.0);
+    }
+
+    #[test]
+    fn scrolling_keeps_the_row_under_the_pointer() {
+        let d = Drag::start(2, 100.).pointer(180.).scroll(40.);
+        assert_eq!(d.dy, 120.0);
+        assert_eq!(d.pointer(180.).dy, 120.0);
     }
 
     #[test]

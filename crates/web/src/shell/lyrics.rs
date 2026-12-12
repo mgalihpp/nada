@@ -104,7 +104,6 @@ fn LyricsEmpty(size: LyricsSize, text: &'static str) -> Element {
                     Icon { name: IconName::Lyrics, size: 28 }
                 }
                 p { class: "text-18 font-bold text-ink", "{text}" }
-                p { class: "text-14 text-ink-2", "Santai aja, musiknya tetap jalan." }
             }
         },
     }

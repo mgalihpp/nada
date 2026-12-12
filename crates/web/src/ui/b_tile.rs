@@ -29,8 +29,17 @@ pub fn MediaTile(
     on_play: Option<EventHandler<()>>,
 ) -> Element {
     let align = if round { "items-center text-center" } else { "items-start text-left" };
+    let badge_to = match &action {
+        TileAction::Go(to) => Some(to.clone()),
+        TileAction::Play(_) => None,
+    };
     let body = rsx! {
-        Cover { art, size: 300, round, class: "aspect-square w-full shadow-card transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(.2,.9,.3,1)] lg:group-hover:-translate-y-1 lg:group-hover:shadow-menu" }
+        div { class: "relative w-full",
+            Cover { art, size: 300, round, class: "aspect-square w-full shadow-card transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(.2,.9,.3,1)] lg:group-hover:-translate-y-1 lg:group-hover:shadow-menu" }
+            if let Some(to) = badge_to {
+                super::track::PlayingBadge { to }
+            }
+        }
         span { class: "flex w-full min-w-0 flex-col gap-[3px] {align}",
             span { class: "w-full truncate text-13 font-bold text-ink lg:text-14", "{title}" }
             if !subtitle.is_empty() {

@@ -12,7 +12,7 @@ use crate::ui::a_controls::Avatar;
 use crate::ui::button::{Button, IconButton, Variant};
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::IconName;
-use crate::ui::overlay::Dialog;
+use crate::ui::overlay::{Dialog, DialogActions};
 use crate::ui::state::{EmptyState, ErrorState, Skeleton, SkeletonRows};
 use crate::ui::toast::use_toaster;
 use crate::ui::track::TrackList;
@@ -441,7 +441,7 @@ fn EditProfile(me: Me, bio: String, on_close: EventHandler<()>) -> Element {
                         span { class: "text-12 text-danger", role: "alert", "{err}" }
                     }
                 }
-                div { class: "mt-2 flex justify-end gap-2",
+                DialogActions {
                     Button { variant: Variant::Ghost, onclick: move |_| on_close.call(()), "Batal" }
                     Button { submit: true, loading: busy(), "Simpan" }
                 }

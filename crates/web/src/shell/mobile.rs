@@ -23,8 +23,9 @@ pub fn MobileDock() -> Element {
         (Route::Upload {}, IconName::Upload, "Unggah", matches!(route, Route::Upload {})),
     ];
     let busy = use_context::<crate::uploads::Uploads>().active();
+    use_hook(|| crate::platform::dom::track_dock_height("mobile-dock"));
     rsx! {
-        div { class: "fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg via-bg to-bg/0 pt-6 lg:hidden",
+        div { id: "mobile-dock", class: "fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg via-bg to-bg/0 pt-6 lg:hidden",
             MiniPlayer {}
             nav { class: "flex border-t border-surface-3 bg-bg px-2 pb-[max(18px,env(safe-area-inset-bottom))] pt-1.5", "aria-label": "Navigasi utama",
                 for (to, icon, label, active) in tabs {
@@ -72,7 +73,7 @@ fn MiniPlayer() -> Element {
         .cover
         .as_ref()
         .and_then(|c| c.color.clone())
-        .map(|c| format!("background: color-mix(in srgb, {c} 38%, var(--mini));"))
+        .map(|c| format!("background: color-mix(in srgb, {c} var(--mini-tint), var(--mini));"))
         .unwrap_or_default();
     let t2 = t.clone();
     rsx! {

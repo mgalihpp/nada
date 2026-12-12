@@ -20,9 +20,10 @@ pub fn Card(
     let align = if round { "text-center" } else { "" };
     rsx! {
         div { class: "tap group relative w-[136px] flex-none rounded-12 p-2 transition-colors duration-150 hover:bg-surface-2 lg:w-[168px]",
-            Link { to, class: "block focus-visible:outline-none",
+            Link { to: to.clone(), class: "block focus-visible:outline-none",
                 div { class: "relative",
                     Cover { art, size: 300, round, class: "aspect-square w-full shadow-card transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(.2,.9,.3,1)] lg:group-hover:-translate-y-1 lg:group-hover:shadow-menu" }
+                    super::track::PlayingBadge { to: to.clone() }
                 }
                 p { class: "mt-2 truncate text-15 font-bold text-ink {align}", "{title}" }
                 if !subtitle.is_empty() {

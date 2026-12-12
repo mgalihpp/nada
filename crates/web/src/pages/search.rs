@@ -152,9 +152,9 @@ fn MobileSearchBox(q: String) -> Element {
     let field = if active {
         "h-11 bg-surface-3 pr-10 pl-11 text-ink placeholder:text-ink-2"
     } else {
-        "h-12 bg-inverse pl-12 font-semibold text-on-inverse placeholder:text-[#5C616C]"
+        "h-12 bg-inverse pl-12 font-semibold text-on-inverse placeholder:text-[#5C616C] light:bg-surface-2 light:text-ink light:placeholder:text-ink-3"
     };
-    let glyph = if active { "left-3 text-ink-2" } else { "left-3.5 text-on-inverse" };
+    let glyph = if active { "left-3 text-ink-2" } else { "left-3.5 text-on-inverse light:text-ink" };
     rsx! {
         div { class: "-mt-2 flex items-center gap-2.5 lg:hidden",
             form { class: "relative flex-1", role: "search", onsubmit: move |e| e.prevent_default(),

@@ -16,7 +16,7 @@ use crate::ui::b_pull::PullToRefresh;
 use crate::ui::b_tile::{MediaTile, SectionHead, TileAction, TileShelf, TileShelfSkeleton};
 use crate::ui::button::{Button, Chip};
 use crate::ui::cover::{Art, Cover};
-use crate::ui::icon::{Icon, IconName};
+use crate::ui::icon::IconName;
 use crate::ui::state::{EmptyState, ErrorState, Skeleton};
 
 /// The design's chips: label and category slug (`None` is "Semua"). 70-an and 80-an are not
@@ -215,7 +215,7 @@ fn QuickPick(track: TrackSummary, on_play: EventHandler<()>) -> Element {
                 Cover { art: Art::track(&track), size: 64, class: "size-[52px] rounded-none! lg:size-14" }
                 span { class: "line-clamp-2 min-w-0 flex-1 text-13 leading-4 font-bold lg:leading-[17px]", "{track.title}" }
                 if current {
-                    Icon { name: IconName::Volume, size: 16, class: "text-amber" }
+                    crate::ui::PlayingBars {}
                 }
             }
         }

@@ -282,8 +282,12 @@ fn SortMenu(at: Option<(f64, f64)>, current: LibrarySort, on_pick: EventHandler<
     match at {
         Some((x, y)) => rsx! { ContextMenu { x, y, label: "Urutkan koleksi", on_close, {items} } },
         None => rsx! {
-            Sheet { label: "Urutkan koleksi", on_close,
-                h2 { class: "px-4 pb-2 text-18 font-extrabold text-ink", "Urutkan" }
+            Sheet {
+                label: "Urutkan koleksi",
+                on_close,
+                header: rsx! {
+                    h2 { class: "px-4 pb-2 text-18 font-extrabold text-ink", "Urutkan" }
+                },
                 div { class: "px-2", {items} }
             }
         },
@@ -325,8 +329,12 @@ fn ItemMenu(entry: Entry, at: Option<(f64, f64)>, on_close: EventHandler<()>) ->
     match at {
         Some((x, y)) => rsx! { ContextMenu { x, y, label: "Opsi {title}", on_close, {items} } },
         None => rsx! {
-            Sheet { label: "Opsi {title}", on_close,
-                p { class: "truncate px-4 pb-2 text-18 font-extrabold text-ink", "{title}" }
+            Sheet {
+                label: "Opsi {title}",
+                on_close,
+                header: rsx! {
+                    p { class: "truncate px-4 pb-2 text-18 font-extrabold text-ink", "{title}" }
+                },
                 div { class: "px-2", {items} }
             }
         },

@@ -287,11 +287,18 @@ impl Uploads {
 
     pub fn set_cover(self, key: u64, file: PickedFile) {
         let Some(id) = self.items.peek().iter().find(|i| i.key == key).and_then(|i| i.upload) else { return };
+        let previous = self.items.peek().iter().find(|i| i.key == key).and_then(|i| i.cover_url.clone());
+        if let Some(local) = crate::platform::upload::preview_url(&file) {
+            self.update(key, |i| i.cover_url = Some(local));
+        }
         spawn_forever(async move {
-            let Some(bytes) = crate::platform::upload::read_bytes(&file).await else { return };
-            if let Ok(status) = crate::api::uploads::put_cover(id, bytes, &file.mime).await {
-                let url = status.track.and_then(|t| t.cover).map(|c| c.medium);
-                self.update(key, |i| i.cover_url = url);
+            let sent = match crate::platform::upload::read_bytes(&file).await {
+                Some(bytes) => crate::api::uploads::put_cover(id, bytes, &file.mime).await.is_ok(),
+                None => false,
+            };
+            if !sent {
+                self.update(key, |i| i.cover_url = previous);
+                self.toaster.error("Sampul nggak bisa diunggah. Coba pilih gambar lain.");
             }
         });
     }
