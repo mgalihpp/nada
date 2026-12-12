@@ -134,3 +134,27 @@ async fn history_lists_starts_newest_first_with_cursor(pool: PgPool) {
 
     assert_eq!(app.get("/me/history?cursor=rusak", &token).await.status, StatusCode::BAD_REQUEST);
 }
+
+#[sqlx::test(migrator = "nada_db::MIGRATOR")]
+async fn history_shows_each_track_once_at_its_latest_play(pool: PgPool) {
+    let app = TestApp::new(pool).await;
+    let (token, me) = app.register("ayu").await;
+    let a = track(&app, &me, "Satu", "public").await;
+    let b = track(&app, &me, "Dua", "public").await;
+    send(&app, &token, vec![event(a, "start"), event(b, "start"), event(a, "start")]).await;
+    // Spread the three plays in time: a, then b, then a again.
+    let ids: Vec<(Uuid,)> = sqlx::query_as("SELECT id FROM play_events WHERE event = 'start' ORDER BY created_at, id").fetch_all(&app.state.db).await.unwrap();
+    for (n, (id,)) in ids.iter().enumerate() {
+        sqlx::query("UPDATE play_events SET created_at = now() - make_interval(mins => $2) WHERE id = $1")
+            .bind(id)
+            .bind(10 - n as i32)
+            .execute(&app.state.db)
+            .await
+            .unwrap();
+    }
+    let page: Page<HistoryEntry> = app.get("/me/history?limit=1", &token).await.parse();
+    assert_eq!(page.items.iter().map(|e| e.track.id.0).collect::<Vec<_>>(), vec![a]);
+    let cursor = page.next_cursor.expect("more history");
+    let rest: Page<HistoryEntry> = app.get(&format!("/me/history?limit=5&cursor={cursor}"), &token).await.parse();
+    assert_eq!((rest.items.iter().map(|e| e.track.id.0).collect::<Vec<_>>(), rest.next_cursor), (vec![b], None));
+}

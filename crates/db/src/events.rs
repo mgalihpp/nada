@@ -69,7 +69,8 @@ pub struct HistoryRow {
     pub track: TrackRow,
 }
 
-/// `start` events newest first, `limit + 1` rows, for tracks still viewable.
+/// Each track once, at its latest `start`, newest first, `limit + 1` rows, for tracks still
+/// viewable. The cursor runs over those latest plays, so a track never shows on two pages.
 pub async fn history(
     db: &PgPool,
     user: UserId,
@@ -79,10 +80,12 @@ pub async fn history(
     let (at, id) = before.unzip();
     sqlx::query_as::<_, HistoryRow>(crate::fragments(format!(
         "SELECT e.id AS event_id, e.created_at AS played_at, e.source, tr.*
-         FROM play_events e
+         FROM (SELECT DISTINCT ON (track_id) id, created_at, source, track_id
+               FROM play_events
+               WHERE user_id = $1 AND event = 'start'
+               ORDER BY track_id, created_at DESC, id DESC) e
          JOIN LATERAL ({TRACK_SELECT} WHERE t.id = e.track_id AND {TRACK_VIEWABLE}) tr ON true
-         WHERE e.user_id = $1 AND e.event = 'start'
-           AND ($2::timestamptz IS NULL OR (e.created_at, e.id) < ($2, $3))
+         WHERE ($2::timestamptz IS NULL OR (e.created_at, e.id) < ($2, $3))
          ORDER BY e.created_at DESC, e.id DESC
          LIMIT $4"
     )))
