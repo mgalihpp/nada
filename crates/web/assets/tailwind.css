@@ -1154,6 +1154,9 @@
   .rounded-16 {
     border-radius: 16px;
   }
+  .rounded-\[1px\] {
+    border-radius: 1px;
+  }
   .rounded-\[9px\] {
     border-radius: 9px;
   }
