@@ -173,12 +173,12 @@ fn ArtistBody(artist: Artist) -> Element {
                 }
                 IconButton { icon: IconName::Back, label: "Kembali", class: "absolute left-5 top-2 bg-black/30 text-white lg:hidden", onclick: move |_| nav.go_back() }
                 div { class: "pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/55 to-transparent", "aria-hidden": "true" }
-                div { class: "absolute bottom-4 left-5 flex flex-col gap-1 text-white [text-shadow:0_2px_16px_rgba(0,0,0,.4)] lg:bottom-7 lg:left-7 lg:gap-2",
+                div { class: "absolute right-5 bottom-4 left-5 flex flex-col gap-1 text-white lg:right-auto [text-shadow:0_2px_16px_rgba(0,0,0,.4)] lg:bottom-7 lg:left-7 lg:gap-2",
                     span { class: "hidden items-center gap-1.5 text-13 font-semibold lg:flex",
                         Icon { name: IconName::Check, size: 18, class: "text-lilac" }
                         "Artis di Nada"
                     }
-                    h1 { class: "text-[48px] leading-[50px] font-extrabold tracking-[-0.03em] lg:text-[88px] lg:leading-[88px] lg:tracking-[-0.04em]", "{artist.name}" }
+                    h1 { class: "line-clamp-2 text-[48px] leading-[50px] font-extrabold [overflow-wrap:anywhere] tracking-[-0.03em] lg:text-[88px] lg:leading-[88px] lg:tracking-[-0.04em]", "{artist.name}" }
                     crate::ui::Stats { class: "text-13 font-semibold lg:text-14",
                         crate::ui::Stat { icon: IconName::User, value: followers_count, label: "pengikut" }
                         crate::ui::Stat { icon: IconName::Note, value: plays_count, label: "diputar minggu ini" }
@@ -190,17 +190,27 @@ fn ArtistBody(artist: Artist) -> Element {
                 div { class: "flex items-center gap-2.5 lg:gap-4",
                     div { class: "hidden lg:block", PlayButton { tracks: play_all.clone(), context: context.clone(), label: "Putar {artist.name}" } }
                     div { class: "hidden lg:block", ShuffleButton { tracks: play_all.clone(), context: context.clone() } }
+                    // On phones the photo actions shrink to icons so the whole row stays on one line.
                     {follow_btn}
                     label {
-                        class: "press inline-flex h-9 cursor-pointer items-center rounded-full border border-line px-4 text-14 font-bold text-ink hover:bg-surface-3 focus-within:ring-2 focus-within:ring-amber",
+                        class: "press inline-flex size-9 flex-none cursor-pointer items-center justify-center gap-2 rounded-full border border-line text-14 font-bold text-ink hover:bg-surface-3 focus-within:ring-2 focus-within:ring-amber lg:w-auto lg:px-4",
+                        title: "Unggah foto",
                         input { id: IMAGE_INPUT, r#type: "file", class: "sr-only", accept: "image/jpeg,image/png,image/webp", disabled: photo_busy(), onchange: pick }
-                        if photo_busy() { "Menyimpan..." } else { "Unggah foto" }
+                        if photo_busy() {
+                            span { class: "size-4 animate-spin rounded-full border-2 border-current border-t-transparent lg:hidden", "aria-hidden": "true" }
+                        } else {
+                            Icon { name: IconName::Image, size: 18, class: "lg:hidden" }
+                        }
+                        span { class: "sr-only lg:not-sr-only", if photo_busy() { "Menyimpan..." } else { "Unggah foto" } }
                     }
                     if has_image {
-                        Button { variant: Variant::Ghost, small: true, disabled: photo_busy(), onclick: remove_image, "Hapus foto" }
+                        Button { variant: Variant::Ghost, small: true, disabled: photo_busy(), onclick: remove_image, class: "w-9 flex-none px-0! lg:w-auto lg:px-4!",
+                            Icon { name: IconName::Trash, size: 18, class: "lg:hidden" }
+                            span { class: "sr-only lg:not-sr-only", "Hapus foto" }
+                        }
                     }
                     span { class: "flex-1" }
-                    div { class: "flex items-center gap-1 lg:hidden",
+                    div { class: "flex flex-none items-center gap-1 lg:hidden",
                         ShuffleButton { tracks: play_all.clone(), context: context.clone() }
                         PlayButton { tracks: play_all.clone(), context: context.clone(), label: "Putar {artist.name}" }
                     }

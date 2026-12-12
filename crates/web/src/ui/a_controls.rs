@@ -47,7 +47,7 @@ pub fn Segmented(label: String, options: Vec<(String, String)>, value: String, o
                     role: "radio",
                     "aria-checked": i == idx,
                     tabindex: if i == idx { "0" } else { "-1" },
-                    class: if i == idx { "press h-[34px] rounded-full bg-inverse px-3.5 text-13 font-bold text-on-inverse" } else { "press h-[34px] rounded-full px-3.5 text-13 font-bold text-ink hover:bg-surface-3" },
+                    class: if i == idx { "press h-[34px] max-[359px]:h-[30px] rounded-full bg-inverse px-3.5 text-13 max-[359px]:px-2.5 max-[359px]:text-12 font-bold text-on-inverse" } else { "press h-[34px] max-[359px]:h-[30px] rounded-full px-3.5 text-13 max-[359px]:px-2.5 max-[359px]:text-12 font-bold text-ink hover:bg-surface-3" },
                     onclick: move |_| onchange.call(v.clone()),
                     "{text}"
                 }

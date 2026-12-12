@@ -93,12 +93,13 @@ pub fn MyUploadsPage() -> Element {
     rsx! {
         div { class: "flex flex-col gap-6 px-5 pt-1 pb-6 lg:gap-7 lg:px-7",
             div { class: "flex min-h-11 items-center justify-between gap-3",
-                h1 { class: "text-24 font-extrabold text-ink lg:text-28", "Upload kamu" }
+                h1 { class: "whitespace-nowrap text-22 font-extrabold text-ink min-[360px]:text-24 lg:text-28", "Upload kamu" }
                 Link {
                     to: Route::Upload {},
-                    class: "press inline-flex h-10 items-center gap-2 rounded-full bg-amber px-4 text-14 font-bold text-night hover:brightness-105 lg:px-5",
+                    class: "press inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-full bg-amber px-4 text-14 font-bold text-night hover:brightness-105 lg:px-5",
                     Icon { name: IconName::Upload, size: 18 }
-                    "Upload lagu"
+                    "Upload"
+                    span { class: "hidden min-[360px]:inline", " lagu" }
                 }
             }
             {body}
@@ -112,20 +113,19 @@ pub fn MyUploadsPage() -> Element {
 #[component]
 fn StatusBadge(status: TrackStatus) -> Element {
     match status {
-        TrackStatus::Ready => rsx! {
-            span { class: "inline-flex items-center gap-1 text-12 font-bold text-ok", Icon { name: IconName::Check, size: 14 } "Siap" }
-        },
+        // A ready track is the normal case: only states that need attention get a badge.
+        TrackStatus::Ready => rsx! {},
         TrackStatus::Failed => rsx! {
-            span { class: "inline-flex items-center gap-1 text-12 font-bold text-danger", Icon { name: IconName::Alert, size: 14 } "Belum berhasil" }
+            span { class: "inline-flex flex-none items-center gap-1 text-12 font-bold text-danger", Icon { name: IconName::Alert, size: 14 } "Belum berhasil" }
         },
         TrackStatus::Processing => rsx! {
-            span { class: "inline-flex items-center gap-1.5 text-12 font-bold text-amber",
+            span { class: "inline-flex flex-none items-center gap-1.5 text-12 font-bold text-amber",
                 span { class: "size-3 animate-spin rounded-full border-2 border-current border-t-transparent", "aria-hidden": "true" }
                 "Diproses"
             }
         },
         TrackStatus::Uploading => rsx! {
-            span { class: "inline-flex items-center gap-1.5 text-12 font-bold text-ink-2",
+            span { class: "inline-flex flex-none items-center gap-1.5 text-12 font-bold text-ink-2",
                 span { class: "size-3 animate-spin rounded-full border-2 border-current border-t-transparent", "aria-hidden": "true" }
                 "Belum selesai diunggah"
             }
@@ -205,7 +205,7 @@ fn UploadRow(upload: UploadStatus, ready: Vec<api_types::TrackSummary>, on_edit:
                 }
                 span { class: "flex min-w-0 flex-1 flex-col gap-1",
                     span { class: "truncate text-15 font-semibold {title_tone}", "{title}" }
-                    span { class: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-13 text-ink-2",
+                    span { class: "flex min-w-0 items-center gap-2 text-13 text-ink-2",
                         StatusBadge { status: u.status }
                         if !artist.is_empty() {
                             span { class: "truncate", "{artist}" }

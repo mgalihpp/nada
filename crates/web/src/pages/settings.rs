@@ -63,11 +63,11 @@ pub fn SettingsPage() -> Element {
                     }
                     Section { title: "PEMUTARAN",
                         Row { icon: IconName::Repeat, label: "Crossfade", desc: "Lagu berganti pelan-pelan, tanpa jeda",
-                            div { class: "flex flex-none items-center gap-3 text-13 text-ink-2",
+                            div { class: "flex flex-none items-center gap-2 text-13 text-ink-2 min-[360px]:gap-3",
                                 span { class: "max-lg:hidden", "0 dtk" }
                                 input {
                                     r#type: "range",
-                                    class: "slider w-[120px] lg:w-[180px]",
+                                    class: "slider w-[88px] min-[360px]:w-[120px] lg:w-[180px]",
                                     style: "--val:{fade() as f64 * 100.0 / 12.0:.1}%",
                                     min: "0",
                                     max: "12",
@@ -150,13 +150,15 @@ fn Section(title: String, children: Element) -> Element {
 #[component]
 fn Row(icon: IconName, label: String, desc: String, children: Element) -> Element {
     rsx! {
-        div { class: "flex min-h-[52px] items-center gap-3.5 border-t border-surface-3 px-3.5 first:border-t-0 lg:min-h-14 lg:justify-between lg:gap-6 lg:border-t-0 lg:border-b lg:px-0 lg:first:border-t-0",
-            span { class: "flex flex-none text-ink-2 lg:hidden", Icon { name: icon, size: 20 } }
-            span { class: "flex min-w-0 flex-1 flex-col gap-[3px]",
-                span { class: "text-15 font-medium lg:font-semibold", "{label}" }
+        // Label and control always share one line: a long label wraps inside its own column,
+        // and on the narrowest phones the leading icon gives its room to the control.
+        div { class: "flex min-h-[52px] items-center gap-3 border-t border-surface-3 px-3.5 py-2 first:border-t-0 min-[360px]:gap-3.5 lg:min-h-14 lg:justify-between lg:gap-6 lg:border-t-0 lg:border-b lg:px-0 lg:py-0 lg:first:border-t-0",
+            span { class: "flex flex-none text-ink-2 max-[359px]:hidden lg:hidden", Icon { name: icon, size: 20 } }
+            span { class: "flex flex-1 flex-col gap-[3px] lg:min-w-0",
+                span { class: "text-15 leading-tight font-medium lg:leading-normal lg:font-semibold", "{label}" }
                 span { class: "hidden truncate text-13 text-ink-2 lg:block", "{desc}" }
             }
-            {children}
+            div { class: "ml-auto flex min-w-0 justify-end", {children} }
         }
     }
 }
