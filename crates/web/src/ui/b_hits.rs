@@ -169,7 +169,7 @@ pub fn HitRow(
                     span { class: "truncate text-15 font-semibold {title_tone}", "{title}" }
                     span { class: "flex items-center gap-1 truncate text-13 text-ink-2",
                         if current {
-                            Icon { name: IconName::Volume, size: 14, class: "text-amber" }
+                            super::PlayingBars {}
                         }
                         "{subtitle}"
                     }

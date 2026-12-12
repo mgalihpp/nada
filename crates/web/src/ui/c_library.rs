@@ -218,7 +218,10 @@ pub fn LibTile(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>)
             Link {
                 to: entry.to.clone(),
                 class: "press flex min-w-0 flex-col gap-2.5 rounded-12 text-ink focus-visible:outline-2 focus-visible:outline-amber {align}",
-                Thumb { look: entry.look.clone(), size: 300, class: "aspect-square w-full shadow-card" }
+                div { class: "relative w-full",
+                    Thumb { look: entry.look.clone(), size: 300, class: "aspect-square w-full shadow-card" }
+                    super::track::PlayingBadge { to: entry.to.clone() }
+                }
                 span { class: "flex w-full min-w-0 flex-col gap-[3px] {align}",
                     span { class: "w-full truncate text-13 font-bold lg:text-14", "{entry.title}" }
                     span { class: "w-full truncate text-12 text-ink-2", "{entry.subtitle}" }
@@ -232,6 +235,7 @@ pub fn LibTile(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>)
 #[component]
 pub fn LibRow(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>) -> Element {
     let long = use_long_press();
+    let playing = super::track::collection_playing(&entry.to);
     let (e_menu, e_long, e_more) = (entry.clone(), entry.clone(), entry.clone());
     rsx! {
         div { class: "group flex min-h-16 items-center gap-1 rounded-8 hover:bg-surface-2",
@@ -259,8 +263,11 @@ pub fn LibRow(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>) 
                     class: "tap flex min-w-0 items-center gap-3 rounded-8 px-2 py-1 focus-visible:outline-2 focus-visible:outline-amber",
                     Thumb { look: entry.look.clone(), size: 64, class: "size-14" }
                     span { class: "flex min-w-0 flex-1 flex-col gap-[3px]",
-                        span { class: "truncate text-15 font-semibold text-ink", "{entry.title}" }
+                        span { class: if playing.is_some() { "truncate text-15 font-semibold text-amber" } else { "truncate text-15 font-semibold text-ink" }, "{entry.title}" }
                         span { class: "truncate text-13 text-ink-2", "{entry.subtitle}" }
+                    }
+                    if playing.is_some() {
+                        super::track::PlayingBars {}
                     }
                 }
             }

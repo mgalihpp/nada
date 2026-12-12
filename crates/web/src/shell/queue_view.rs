@@ -91,7 +91,13 @@ fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section, drag: S
     let dx = swipe.drag.read().dx;
     let dragging = drag().is_some_and(|d| d.from == index);
     let row_style = if drag().is_some() { row_style(index, drag(), ROW_H, len) } else { swipe.transform() };
-    let lifted = if dragging { "rounded-8 bg-surface-3 shadow-menu" } else { "bg-surface-1 lg:bg-transparent lg:hover:bg-surface-2" };
+    let lifted = if dragging {
+        "bg-surface-3 shadow-menu"
+    } else if dx < 0.0 {
+        "bg-surface-1"
+    } else {
+        "hover:bg-surface-2"
+    };
     rsx! {
         li { class: if dragging { "relative z-10 rounded-8" } else { "relative overflow-hidden rounded-8" },
             if dx < 0.0 {
@@ -101,7 +107,7 @@ fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section, drag: S
                 }
             }
             div {
-                class: "group relative flex h-[60px] cursor-pointer touch-pan-y items-center gap-3 px-2 transition-colors {lifted}",
+                class: "tap group relative flex h-[60px] cursor-pointer touch-pan-y select-none items-center gap-3 rounded-8 px-2 {lifted}",
                 style: "{row_style}",
                 onpointerdown: move |e| swipe.down(&e),
                 onpointermove: move |e| swipe.moved(&e),

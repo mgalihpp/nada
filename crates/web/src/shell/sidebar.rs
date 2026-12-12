@@ -143,7 +143,7 @@ fn LibraryRow(item: LibraryItem, playing_href: Option<String>) -> Element {
                 span { class: "block truncate text-13 text-ink-2", "{sub}" }
             }
             if playing {
-                Icon { name: IconName::Volume, size: 18, class: "text-amber" }
+                crate::ui::PlayingBars {}
             }
         }
     }

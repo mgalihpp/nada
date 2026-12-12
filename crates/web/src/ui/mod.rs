@@ -32,4 +32,4 @@ pub use overlay::{ContextMenu, Dialog, DialogActions, MenuItem, Sheet};
 pub use page::{AuthFrame, Logo, PageHeading};
 pub use state::{EmptyState, ErrorState, OfflineBanner, Skeleton, SkeletonRows};
 pub use toast::{use_toaster, Toaster};
-pub use track::{EqBars, TrackList, TrackRow};
+pub use track::{EqBars, PlayingBadge, PlayingBars, TrackList, TrackRow};
