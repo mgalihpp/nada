@@ -17,6 +17,7 @@ use crate::ui::button::IconButton;
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::{use_ui, FullView};
+use crate::ui::track::{ArtistLink, TitleLink};
 
 #[component]
 pub fn FullPlayer() -> Element {
@@ -120,8 +121,12 @@ pub fn FullPlayer() -> Element {
                     div { class: "min-w-0 lg:w-[min(460px,40vw)] lg:flex-none",
                     div { class: "mt-6 flex items-center gap-3 lg:mt-0",
                         div { class: "min-w-0 flex-1",
-                            h2 { class: "truncate text-22 font-extrabold lg:line-clamp-2 lg:whitespace-normal lg:break-words lg:text-28 lg:leading-tight", title: "{t.title}", "{t.title}" }
-                            p { class: "truncate text-16 text-ink-2 lg:text-18", "{t.artist.name}" }
+                            h2 { class: "flex text-22 font-extrabold lg:text-28 lg:leading-tight",
+                                TitleLink { title: t.title.clone(), album: t.album.clone(), on_open: move |_| close.call(()) }
+                            }
+                            p { class: "flex text-16 text-ink-2 lg:text-18",
+                                ArtistLink { artist: t.artist.clone(), on_open: move |_| close.call(()) }
+                            }
                         }
                         IconButton {
                             icon: if liked { IconName::HeartFilled } else { IconName::Heart },

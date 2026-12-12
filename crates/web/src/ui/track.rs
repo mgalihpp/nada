@@ -31,6 +31,46 @@ pub fn EqBars(#[props(default)] paused: bool) -> Element {
     }
 }
 
+/// Artist name that opens the artist page; `on_open` runs first (e.g. to close the full player).
+#[component]
+pub fn ArtistLink(artist: api_types::ArtistRef, #[props(default)] class: String, on_open: Option<EventHandler<()>>) -> Element {
+    rsx! {
+        Link {
+            to: crate::routes::Route::Artist { id: artist.id },
+            class: "min-w-0 truncate hover:text-ink hover:underline focus-visible:underline {class}",
+            onclick: move |e: MouseEvent| {
+                e.stop_propagation();
+                if let Some(h) = on_open {
+                    h.call(());
+                }
+            },
+            "{artist.name}"
+        }
+    }
+}
+
+/// Song title that opens its album page when it has one; plain text otherwise.
+#[component]
+pub fn TitleLink(title: String, album: Option<api_types::AlbumRef>, #[props(default)] class: String, on_open: Option<EventHandler<()>>) -> Element {
+    match album {
+        Some(a) => rsx! {
+            Link {
+                to: crate::routes::Route::Album { id: a.id },
+                class: "min-w-0 truncate hover:underline focus-visible:underline {class}",
+                title: "{title}",
+                onclick: move |e: MouseEvent| {
+                    e.stop_propagation();
+                    if let Some(h) = on_open {
+                        h.call(());
+                    }
+                },
+                "{title}"
+            }
+        },
+        None => rsx! { span { class: "min-w-0 truncate {class}", title: "{title}", "{title}" } },
+    }
+}
+
 /// Sound-wave bars that follow the player: moving while it plays, still while it is paused.
 #[component]
 pub fn PlayingBars() -> Element {
@@ -170,7 +210,7 @@ pub fn TrackRow(
                     } else if stored {
                         span { class: "text-amber", "Diunduh · " }
                     }
-                    "{track.artist.name}"
+                    ArtistLink { artist: track.artist.clone() }
                 }
             }
             IconButton {

@@ -11,6 +11,7 @@ use crate::ui::button::IconButton;
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::{use_ui, FullView, Panel};
+use crate::ui::track::{ArtistLink, TitleLink};
 
 /// Shuffle, previous, play/pause, next, repeat. Sizes in px: side buttons, skip, play.
 #[component]
@@ -81,8 +82,12 @@ pub fn PlayerBar() -> Element {
                         Cover { art: Art::track(&t), size: 56, class: "size-14 shadow-card" }
                     }
                     div { class: "min-w-0",
-                        p { class: "truncate text-14 font-bold text-ink", "{t.title}" }
-                        p { class: "truncate text-12 text-ink-2", "{t.artist.name}" }
+                        p { class: "flex text-14 font-bold text-ink",
+                            TitleLink { title: t.title.clone(), album: t.album.clone() }
+                        }
+                        p { class: "flex text-12 text-ink-2",
+                            ArtistLink { artist: t.artist.clone() }
+                        }
                     }
                     {
                         let liked = store.liked(&t);

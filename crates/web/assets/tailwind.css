@@ -2274,6 +2274,11 @@
       background-color: var(--surface-3);
     }
   }
+  .focus-visible\:underline {
+    &:focus-visible {
+      text-decoration-line: underline;
+    }
+  }
   .focus-visible\:opacity-100 {
     &:focus-visible {
       opacity: 100%;
@@ -2464,14 +2469,6 @@
   .lg\:ml-auto {
     @media (width >= 64rem) {
       margin-left: auto;
-    }
-  }
-  .lg\:line-clamp-2 {
-    @media (width >= 64rem) {
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
     }
   }
   .lg\:block {
@@ -3228,16 +3225,6 @@
     @media (width >= 64rem) {
       --tw-tracking: -0.04em;
       letter-spacing: -0.04em;
-    }
-  }
-  .lg\:break-words {
-    @media (width >= 64rem) {
-      overflow-wrap: break-word;
-    }
-  }
-  .lg\:whitespace-normal {
-    @media (width >= 64rem) {
-      white-space: normal;
     }
   }
   .lg\:text-ink-2 {

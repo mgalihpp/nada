@@ -10,6 +10,7 @@ use crate::ui::button::IconButton;
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::IconName;
 use crate::ui::layer::{use_ui, Panel};
+use crate::ui::track::{ArtistLink, TitleLink};
 
 #[component]
 pub fn RightPanel() -> Element {
@@ -81,8 +82,12 @@ fn NowPlaying() -> Element {
             Cover { art: Art::track(&t), size: 300, class: "aspect-square w-full shadow-cover" }
             div { class: "flex items-start gap-2",
                 div { class: "min-w-0 flex-1",
-                    h2 { class: "truncate text-22 font-extrabold text-ink", "{t.title}" }
-                    p { class: "truncate text-15 text-ink-2", "{t.artist.name}" }
+                    h2 { class: "flex text-22 font-extrabold text-ink",
+                        TitleLink { title: t.title.clone(), album: t.album.clone() }
+                    }
+                    p { class: "flex text-15 text-ink-2",
+                        ArtistLink { artist: t.artist.clone() }
+                    }
                 }
                 IconButton {
                     icon: if liked { IconName::HeartFilled } else { IconName::Heart },

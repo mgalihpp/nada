@@ -189,13 +189,12 @@ fn ArtistBody(artist: Artist) -> Element {
                     div { class: "hidden lg:block", ShuffleButton { tracks: play_all.clone(), context: context.clone() } }
                     {follow_btn}
                     label {
-                        class: "press inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-line text-ink hover:bg-surface-3 focus-within:ring-2 focus-within:ring-amber",
-                        title: "Ganti foto artis",
-                        input { id: IMAGE_INPUT, r#type: "file", class: "sr-only", accept: "image/jpeg,image/png,image/webp", disabled: photo_busy(), "aria-label": "Ganti foto artis", onchange: pick }
-                        Icon { name: IconName::Image, size: 18 }
+                        class: "press inline-flex h-9 cursor-pointer items-center rounded-full border border-line px-4 text-14 font-bold text-ink hover:bg-surface-3 focus-within:ring-2 focus-within:ring-amber",
+                        input { id: IMAGE_INPUT, r#type: "file", class: "sr-only", accept: "image/jpeg,image/png,image/webp", disabled: photo_busy(), onchange: pick }
+                        if photo_busy() { "Menyimpan..." } else { "Unggah foto" }
                     }
                     if has_image {
-                        IconButton { icon: IconName::Trash, label: "Hapus foto artis", disabled: photo_busy(), onclick: remove_image }
+                        Button { variant: Variant::Ghost, small: true, disabled: photo_busy(), onclick: remove_image, "Hapus foto" }
                     }
                     span { class: "flex-1" }
                     div { class: "flex items-center gap-1 lg:hidden",

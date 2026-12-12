@@ -9,7 +9,7 @@ use crate::player::use_player;
 use crate::platform::gesture::{autoscroll_while_dragging, capture_pointer, scroll_box, use_swipe, Allow};
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::{Icon, IconName};
-use crate::ui::track::EqBars;
+use crate::ui::track::{ArtistLink, EqBars};
 
 const ROW_H: f64 = 60.0;
 
@@ -42,7 +42,7 @@ pub fn QueueView() -> Element {
                         Cover { art: Art::track(&c.track), size: 48, class: "size-12" }
                         div { class: "min-w-0 flex-1",
                             p { class: "truncate text-15 font-semibold text-amber", "{c.track.title}" }
-                            p { class: "truncate text-13 text-ink-2", "{c.track.artist.name}" }
+                            p { class: "flex text-13 text-ink-2", ArtistLink { artist: c.track.artist.clone() } }
                         }
                         EqBars { paused: !playing }
                     }
@@ -125,7 +125,7 @@ fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section, drag: S
                 Cover { art: Art::track(&item.track), size: 44, class: "size-11" }
                 div { class: "min-w-0 flex-1",
                     p { class: "truncate text-15 font-semibold text-ink", "{item.track.title}" }
-                    p { class: "truncate text-13 text-ink-2", "{item.track.artist.name}" }
+                    p { class: "flex text-13 text-ink-2", ArtistLink { artist: item.track.artist.clone() } }
                 }
                 button {
                     class: "hidden size-9 flex-none items-center justify-center rounded-full text-ink-3 opacity-0 transition-opacity hover:bg-surface-3 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 lg:flex",
