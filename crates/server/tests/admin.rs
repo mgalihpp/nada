@@ -38,7 +38,7 @@ async fn seed_track(app: &TestApp, owner: &Me) -> Uuid {
 }
 
 fn category(slug: &str) -> Value {
-    json!({"slug": slug, "name": " Dangdut  Koplo ", "color": "#a1b2c3", "is_mood": false, "sort_order": 3})
+    json!({"slug": slug, "name": " Dangdut  Koplo ", "color": "#a1b2c3", "is_mood": false, "sort_order": 3, "description": "Buat joget"})
 }
 
 fn first_field(res: &common::Resp) -> Value {
@@ -171,6 +171,7 @@ async fn categories_create_update_delete(pool: PgPool) {
     let created: Category = res.parse();
     assert_eq!((created.slug.as_str(), created.name.as_str(), created.color.as_str()), ("dangdut-koplo", "Dangdut Koplo", "#A1B2C3"));
     assert_eq!(created.track_count, 0);
+    assert_eq!((created.sort_order, created.description.as_deref()), (3, Some("Buat joget")));
 
     let dup = app.req(Method::POST, "/admin/categories", Some(&token), Some(category("dangdut-koplo"))).await;
     assert_eq!(dup.status, StatusCode::UNPROCESSABLE_ENTITY);
@@ -191,6 +192,9 @@ async fn categories_create_update_delete(pool: PgPool) {
     assert_eq!((renamed.id, renamed.slug.as_str(), renamed.name.as_str()), (created.id, "koplo", "Koplo"));
     let same: Category = app.req(Method::PATCH, "/admin/categories/koplo", Some(&token), Some(category("koplo"))).await.parse();
     assert_eq!(same.name, "Dangdut Koplo");
+    let listed: Vec<Category> = app.get("/categories", &token).await.parse();
+    let koplo = listed.iter().find(|c| c.slug == "koplo").expect("listed");
+    assert_eq!((koplo.sort_order, koplo.description.as_deref()), (3, Some("Buat joget")), "an edit keeps order and description");
     let missing = app.req(Method::PATCH, "/admin/categories/dangdut-koplo", Some(&token), Some(category("dangdut-koplo"))).await;
     assert_eq!(missing.status, StatusCode::NOT_FOUND);
 

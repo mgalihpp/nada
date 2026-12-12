@@ -328,6 +328,10 @@ pub struct Category {
     pub color: String,
     pub image_url: Option<String>,
     pub is_mood: bool,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub sort_order: i32,
     pub track_count: i64,
 }
 
@@ -731,6 +735,8 @@ pub struct CategoryInput {
     pub is_mood: bool,
     #[serde(default)]
     pub sort_order: i32,
+    #[serde(default)]
+    pub description: Option<String>,
 }
 
 // ---------------------------------------------------------------- system

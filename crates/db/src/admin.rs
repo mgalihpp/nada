@@ -100,6 +100,8 @@ pub struct CategoryRow {
     pub color: String,
     pub image_key: Option<String>,
     pub is_mood: bool,
+    pub description: Option<String>,
+    pub sort_order: i32,
     pub track_count: i64,
 }
 
@@ -112,12 +114,14 @@ impl CategoryRow {
             color: self.color.clone(),
             image_url: signer.avatar(self.image_key.as_deref()),
             is_mood: self.is_mood,
+            description: self.description.clone(),
+            sort_order: self.sort_order,
             track_count: self.track_count,
         }
     }
 }
 
-const CATEGORY_RETURNING: &str = "RETURNING id, slug, name, color, image_key, is_mood,
+const CATEGORY_RETURNING: &str = "RETURNING id, slug, name, color, image_key, is_mood, description, sort_order,
     (SELECT count(*) FROM tracks t WHERE t.category_id = categories.id AND t.status = 'ready'
        AND t.visibility = 'public' AND NOT t.hidden)::bigint AS track_count";
 
@@ -135,7 +139,7 @@ pub async fn slug_taken(db: &PgPool, slug: &str, except: Option<&str>) -> AppRes
 
 pub async fn insert_category(db: &PgPool, c: &CategoryInput) -> AppResult<CategoryRow> {
     sqlx::query_as::<_, CategoryRow>(crate::fragments(format!(
-        "INSERT INTO categories (id, slug, name, color, is_mood, sort_order) VALUES ($1, $2, $3, $4, $5, $6)
+        "INSERT INTO categories (id, slug, name, color, is_mood, sort_order, description) VALUES ($1, $2, $3, $4, $5, $6, $7)
          {CATEGORY_RETURNING}"
     )))
     .bind(Uuid::now_v7())
@@ -144,6 +148,7 @@ pub async fn insert_category(db: &PgPool, c: &CategoryInput) -> AppResult<Catego
     .bind(&c.color)
     .bind(c.is_mood)
     .bind(c.sort_order)
+    .bind(&c.description)
     .fetch_one(db)
     .await
     .map_err(db_err)
@@ -151,7 +156,8 @@ pub async fn insert_category(db: &PgPool, c: &CategoryInput) -> AppResult<Catego
 
 pub async fn update_category(db: &PgPool, slug: &str, c: &CategoryInput) -> AppResult<Option<CategoryRow>> {
     sqlx::query_as::<_, CategoryRow>(crate::fragments(format!(
-        "UPDATE categories SET slug = $2, name = $3, color = $4, is_mood = $5, sort_order = $6 WHERE slug = $1
+        "UPDATE categories SET slug = $2, name = $3, color = $4, is_mood = $5, sort_order = $6, description = $7,
+           updated_at = now() WHERE slug = $1
          {CATEGORY_RETURNING}"
     )))
     .bind(slug)
@@ -160,6 +166,7 @@ pub async fn update_category(db: &PgPool, slug: &str, c: &CategoryInput) -> AppR
     .bind(&c.color)
     .bind(c.is_mood)
     .bind(c.sort_order)
+    .bind(&c.description)
     .fetch_optional(db)
     .await
     .map_err(db_err)

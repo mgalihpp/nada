@@ -30,7 +30,7 @@ pub async fn display_name(db: &PgPool, viewer: UserId) -> AppResult<String> {
 
 pub async fn categories(db: &PgPool) -> AppResult<Vec<CategoryRow>> {
     sqlx::query_as::<_, CategoryRow>(crate::fragments(format!(
-        "SELECT c.id, c.slug, c.name, c.color, c.image_key, c.is_mood,
+        "SELECT c.id, c.slug, c.name, c.color, c.image_key, c.is_mood, c.description, c.sort_order,
                 (SELECT count(*) FROM tracks t WHERE t.category_id = c.id AND {PUBLIC_TRACK})::bigint AS track_count
          FROM categories c ORDER BY c.sort_order, c.name"
     )))

@@ -344,7 +344,8 @@ fn CategoryForm(existing: Option<Category>, order: i32, on_close: EventHandler<b
     let name = use_signal(|| e.as_ref().map(|c| c.name.clone()).unwrap_or_default());
     let mut color = use_signal(|| e.as_ref().map_or("#A99BFF".to_string(), |c| c.color.clone()));
     let mut is_mood = use_signal(|| e.as_ref().is_some_and(|c| c.is_mood));
-    let mut sort = use_signal(|| order);
+    let mut sort = use_signal(|| e.as_ref().map_or(order, |c| c.sort_order));
+    let description = use_signal(|| e.as_ref().and_then(|c| c.description.clone()).unwrap_or_default());
     let mut busy = use_signal(|| false);
     let mut errors = use_signal(Vec::<FieldError>::new);
     let old_slug = existing.as_ref().map(|c| c.slug.clone());
@@ -356,6 +357,7 @@ fn CategoryForm(existing: Option<Category>, order: i32, on_close: EventHandler<b
             color: color.read().trim().to_string(),
             is_mood: is_mood(),
             sort_order: sort(),
+            description: Some(description.read().trim().to_string()).filter(|d| !d.is_empty()),
         };
         let mut errs = Vec::new();
         if input.slug.is_empty() || !input.slug.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
@@ -396,6 +398,7 @@ fn CategoryForm(existing: Option<Category>, order: i32, on_close: EventHandler<b
             form { class: "mt-5 flex flex-col gap-4", onsubmit: submit, novalidate: true,
                 TextField { id: "cat-name", label: "Nama", value: name, autofocus: true, error: field_error(&errs, "name") }
                 TextField { id: "cat-slug", label: "Slug", value: slug, placeholder: "lofi-santai", error: field_error(&errs, "slug") }
+                TextField { id: "cat-desc", label: "Deskripsi (opsional)", value: description, placeholder: "Lagu buat nemenin patah hati", error: field_error(&errs, "description") }
                 div { class: "flex items-end gap-3",
                     div { class: "flex flex-1 flex-col gap-2",
                         label { class: "text-13 font-semibold", r#for: "cat-color", "Warna" }

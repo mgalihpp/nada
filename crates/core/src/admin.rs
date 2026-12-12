@@ -10,6 +10,7 @@ pub const INVITE_DAYS_DEFAULT: u32 = 7;
 pub const INVITE_DAYS_MAX: u32 = 90;
 pub const SLUG_MAX: usize = 40;
 pub const CATEGORY_NAME_MAX: usize = 40;
+pub const CATEGORY_DESCRIPTION_MAX: usize = 200;
 
 pub fn invite_days(requested: Option<u32>) -> AppResult<u32> {
     let days = requested.unwrap_or(INVITE_DAYS_DEFAULT);
@@ -28,11 +29,13 @@ pub fn category_input(input: &CategoryInput) -> AppResult<CategoryInput> {
         color: input.color.trim().to_uppercase(),
         is_mood: input.is_mood,
         sort_order: input.sort_order,
+        description: input.description.as_deref().map(normalize::clean).filter(|d| !d.is_empty()),
     };
     AppError::check(v::collect([
         slug(&clean.slug),
         v::required_text("name", &clean.name, CATEGORY_NAME_MAX),
         color(&clean.color),
+        v::optional_text("description", clean.description.as_deref().unwrap_or(""), CATEGORY_DESCRIPTION_MAX),
     ]))?;
     Ok(clean)
 }
@@ -79,9 +82,13 @@ mod tests {
             color: color.into(),
             is_mood: false,
             sort_order: 0,
+            description: Some("  Buat   joget ".into()),
         };
         let ok = category_input(&input("dangdut-koplo", "#a1b2c3")).unwrap();
         assert_eq!((ok.name.as_str(), ok.color.as_str()), ("Dangdut Koplo", "#A1B2C3"));
+        assert_eq!(ok.description.as_deref(), Some("Buat joget"));
+        let long = CategoryInput { description: Some("x".repeat(CATEGORY_DESCRIPTION_MAX + 1)), ..input("ok", "#000000") };
+        assert!(category_input(&long).is_err());
         for bad in ["Dangdut", "-dangdut", "dang dut", "dangdut-", "", "baru-diunggah", "paling-diputar"] {
             assert!(category_input(&input(bad, "#000000")).is_err(), "{bad}");
         }
