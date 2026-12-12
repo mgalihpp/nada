@@ -30,7 +30,9 @@ Read `docs/agents/frontend.md` first. This brief adds the rules for filling page
 
 - For every cargo, dx and npm command, export `TMP=D:/Document/Code/nada-rust/target-tmp` and `TEMP=D:/Document/Code/nada-rust/target-tmp`, and use `-j 4`.
 - Use your own target dir: `CARGO_TARGET_DIR=D:/Document/Code/nada-rust/target-web-<letter>`. Two builders run at once; separate target dirs keep them from fighting.
-- The backend is already running on `http://localhost:3000` (registration open, worker on). Do not start, stop or rebuild it. Dev DB is `postgres://nada@localhost:5433/nada`.
+- The backend is already running on `http://localhost:3000` (registration open). Do not start, stop or rebuild it. Dev DB is `postgres://nada@localhost:5433/nada`, filled by `scripts/seed-dev.sh` (accounts in `data/dev-accounts.txt`, e.g. `nada_seed`; admin `admina`).
+- ffmpeg is currently missing on this machine, so the worker is off: new uploads stop at status `processing` and never become `ready`. Existing seeded tracks play fine. Build and check the upload UI up to that point and say so in the report.
+- Cookies ignore the port, so two dx servers on `localhost` share one session. Use `http://localhost:<your port>` and do not log out other builders; if sessions clash, use a different account.
 - Run `dx serve` on your own port (task A 8081, task B 8080, task C 8082, task D 8083). Signed media URLs point at port 8080, so they load when the task B server (or any dx on 8080) is running; if images fail on your port, that is why.
 - Test accounts: register through the UI or `POST /api/v1/auth/register` on your dx port. Write each account you create as `email username password` into `data/dev-accounts.txt` (gitignored). Read that file first and reuse accounts that already exist.
 
