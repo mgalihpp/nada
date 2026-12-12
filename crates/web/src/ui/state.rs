@@ -11,7 +11,7 @@ use crate::api::ApiError;
 #[component]
 pub fn InfoBadge(children: Element) -> Element {
     rsx! {
-        div { class: "inline-flex items-start gap-2 self-start rounded-10 bg-surface-2 px-3 py-2 text-13 text-ink-2", role: "status",
+        div { class: "flex w-full items-start gap-2 rounded-10 bg-surface-2 px-3 py-2 text-13 text-ink-2", role: "status",
             span { class: "mt-px flex-none text-amber", Icon { name: IconName::Info, size: 16 } }
             span { {children} }
         }
