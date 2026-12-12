@@ -1,10 +1,12 @@
 //! Catalog pages built from uploads: albums, artists (and following them), categories.
 
 use api_types::*;
-use axum::extract::{Path, Query, State};
+use axum::body::Bytes;
+use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::routing::{get, put};
 use axum::{Json, Router};
 use nada_core::catalog::{category_kind, CategoryKind, VirtualCategory, MOST_PLAYED, NEW_UPLOADS};
+use nada_core::media::{cover_prefix, cover_size_key};
 use nada_core::{cursor, AppError};
 use nada_db::catalog::{self as repo, ArtistDetailRow, Rank, TrackScope};
 use nada_db::rows::summaries;
@@ -12,7 +14,9 @@ use nada_db::rows::summaries;
 use crate::auth::AuthUser;
 use crate::error::ApiResult;
 use crate::state::AppState;
+use uuid::Uuid;
 
+const IMAGE_MAX_BYTES: u64 = api_types::validate::IMAGE_MAX_BYTES;
 const TOP_TRACKS: i64 = 10;
 const ALBUMS_MAX: i64 = 50;
 const MORE_BY_ARTIST: i64 = 10;
@@ -23,6 +27,10 @@ pub fn router() -> Router<AppState> {
         .route("/albums/{id}", get(album))
         .route("/artists/{id}", get(artist))
         .route("/artists/{id}/tracks", get(artist_tracks))
+        .route(
+            "/artists/{id}/image",
+            put(put_artist_image).delete(delete_artist_image).layer(DefaultBodyLimit::max(IMAGE_MAX_BYTES as usize)),
+        )
         .route("/me/follows/artists/{id}", put(follow).delete(unfollow))
         .route("/categories", get(categories))
         .route("/categories/{slug}/tracks", get(category_tracks))
@@ -94,6 +102,41 @@ async fn artist_tracks(
     visible_artist(&state, &user, id).await?;
     let scope = TrackScope { artist: Some(id), category: None };
     Ok(Json(ranked_page(&state, &user, scope, Rank::Popular, &q).await?))
+}
+
+/// Any signed-in user who can see the artist may set its picture.
+async fn put_artist_image(State(state): State<AppState>, user: AuthUser, Path(id): Path<ArtistId>, body: Bytes) -> ApiResult<Json<Ok>> {
+    visible_artist(&state, &user, id).await?;
+    if body.is_empty() {
+        return Err(AppError::field("image", "Pilih gambar dulu").into());
+    }
+    let processed = tokio::task::spawn_blocking(move || nada_media::cover::process(&body))
+        .await
+        .map_err(AppError::internal)?
+        .map_err(|e| AppError::field("image", e.to_string()))?;
+    let prefix = cover_prefix("artists", id.0, Uuid::now_v7());
+    for (size, bytes) in &processed.sizes {
+        state.store().save(&cover_size_key(&prefix, *size), bytes).await.map_err(AppError::internal)?;
+    }
+    let old = repo::set_artist_image(&state.db, id, Some(&prefix)).await?;
+    remove_prefix(&state, old).await;
+    Ok(Json(Ok::YES))
+}
+
+async fn delete_artist_image(State(state): State<AppState>, user: AuthUser, Path(id): Path<ArtistId>) -> ApiResult<Json<Ok>> {
+    visible_artist(&state, &user, id).await?;
+    let old = repo::set_artist_image(&state.db, id, None).await?;
+    remove_prefix(&state, old).await;
+    Ok(Json(Ok::YES))
+}
+
+/// The database already points elsewhere, so a failed delete only leaves orphan files.
+async fn remove_prefix(state: &AppState, prefix: Option<String>) {
+    if let Some(prefix) = prefix
+        && let Err(err) = state.store().delete_prefix(&prefix).await
+    {
+        tracing::warn!(%prefix, %err, "old artist image not removed");
+    }
 }
 
 async fn follow(State(state): State<AppState>, user: AuthUser, Path(id): Path<ArtistId>) -> ApiResult<Json<Ok>> {

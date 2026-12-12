@@ -162,6 +162,21 @@ pub async fn artist(db: &PgPool, viewer: UserId, id: ArtistId) -> AppResult<Opti
     .map_err(db_err)
 }
 
+/// Points the artist at a new image (or none); returns the previous prefix so the caller can delete its files.
+pub async fn set_artist_image(db: &PgPool, id: ArtistId, key: Option<&str>) -> AppResult<Option<String>> {
+    let row: Option<(Option<String>,)> = sqlx::query_as(
+        "UPDATE artists a SET image_key = $2, updated_at = now()
+         FROM (SELECT image_key FROM artists WHERE id = $1 FOR UPDATE) old
+         WHERE a.id = $1 RETURNING old.image_key",
+    )
+    .bind(id.0)
+    .bind(key)
+    .fetch_optional(db)
+    .await
+    .map_err(db_err)?;
+    Ok(row.and_then(|(k,)| k))
+}
+
 pub async fn follow_artist(db: &PgPool, me: UserId, artist: ArtistId) -> AppResult<()> {
     sqlx::query("INSERT INTO follows (user_id, artist_id) VALUES ($1, $2) ON CONFLICT DO NOTHING")
         .bind(me.0)

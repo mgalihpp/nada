@@ -1,6 +1,7 @@
 //! Artis (D09, M12): image header with the artist's tint, follow with the follower count and
 //! weekly plays, the five most played songs (more on request), latest release, bio and albums.
 
+use api_types::validate as v;
 use api_types::{Artist, ArtistId, PageQuery, PlayContext, PlaySource, TrackSummary};
 use dioxus::prelude::*;
 
@@ -16,6 +17,7 @@ use crate::ui::state::{EmptyState, ErrorState, Skeleton, SkeletonRows};
 use crate::ui::toast::use_toaster;
 use crate::ui::track::TrackList;
 
+const IMAGE_INPUT: &str = "artist-image-input";
 const TOP: usize = 5;
 const PAGE: u32 = 20;
 
@@ -109,6 +111,43 @@ fn ArtistBody(artist: Artist) -> Element {
         });
     };
 
+    let mut photo_busy = use_signal(|| false);
+    let has_image = artist.image_url.is_some();
+    let pick = move |_| {
+        let Some(file) = crate::platform::upload::files_of_input(IMAGE_INPUT).into_iter().next() else { return };
+        if file.size > v::IMAGE_MAX_BYTES {
+            toaster.error("Gambarnya kebesaran. Maksimal 10 MB.");
+            return;
+        }
+        photo_busy.set(true);
+        spawn(async move {
+            match crate::platform::upload::read_bytes(&file).await {
+                Some(bytes) => match crate::api::catalog::put_artist_image(id, bytes, &file.mime).await {
+                    Ok(_) => {
+                        toaster.info("Foto artis diganti");
+                        store.invalidate();
+                    }
+                    Err(e) => toaster.error(e.message()),
+                },
+                None => toaster.error("Gambar nggak bisa dibaca."),
+            }
+            photo_busy.set(false);
+        });
+    };
+    let remove_image = move |_| {
+        photo_busy.set(true);
+        spawn(async move {
+            match crate::api::catalog::delete_artist_image(id).await {
+                Ok(_) => {
+                    toaster.info("Foto artis dihapus");
+                    store.invalidate();
+                }
+                Err(e) => toaster.error(e.message()),
+            }
+            photo_busy.set(false);
+        });
+    };
+
     let tint = artist.cover_color.clone().unwrap_or_else(|| "#6A4DFF".to_string());
     let followers_text = format!("{} pengikut", crate::format::count(followers()));
     let plays_text = format!("{} diputar minggu ini", crate::format::count(artist.plays_7d));
@@ -149,6 +188,15 @@ fn ArtistBody(artist: Artist) -> Element {
                     div { class: "hidden lg:block", PlayButton { tracks: play_all.clone(), context: context.clone(), label: "Putar {artist.name}" } }
                     div { class: "hidden lg:block", ShuffleButton { tracks: play_all.clone(), context: context.clone() } }
                     {follow_btn}
+                    label {
+                        class: "press inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-line text-ink hover:bg-surface-3 focus-within:ring-2 focus-within:ring-amber",
+                        title: "Ganti foto artis",
+                        input { id: IMAGE_INPUT, r#type: "file", class: "sr-only", accept: "image/jpeg,image/png,image/webp", disabled: photo_busy(), "aria-label": "Ganti foto artis", onchange: pick }
+                        Icon { name: IconName::Image, size: 18 }
+                    }
+                    if has_image {
+                        IconButton { icon: IconName::Trash, label: "Hapus foto artis", disabled: photo_busy(), onclick: remove_image }
+                    }
                     span { class: "flex-1" }
                     div { class: "flex items-center gap-1 lg:hidden",
                         ShuffleButton { tracks: play_all.clone(), context: context.clone() }

@@ -21,6 +21,15 @@ pub async fn artist_tracks(id: ArtistId, q: &PageQuery) -> ApiResult<Page<TrackS
     get(&page_query(&format!("/artists/{id}/tracks"), q)).await
 }
 
+/// Raw image bytes (JPEG, PNG or WebP); the server makes the sizes.
+pub async fn put_artist_image(id: ArtistId, bytes: Vec<u8>, mime: &str) -> ApiResult<Ok> {
+    super::put_bytes(&format!("/artists/{id}/image"), bytes, mime).await
+}
+
+pub async fn delete_artist_image(id: ArtistId) -> ApiResult<Ok> {
+    send(Method::Delete, &format!("/artists/{id}/image"), Body::None).await
+}
+
 pub async fn follow_artist(id: ArtistId) -> ApiResult<Ok> {
     send(Method::Put, &format!("/me/follows/artists/{id}"), Body::None).await
 }
