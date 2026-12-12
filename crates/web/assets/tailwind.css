@@ -726,11 +726,11 @@
   .max-h-\[300px\] {
     max-height: 300px;
   }
-  .max-h-\[calc\(85vh_-_var\(--kb\,0px\)\)\] {
-    max-height: calc(85vh - var(--kb,0px));
+  .max-h-\[calc\(85\%_-_var\(--kb\,0px\)\)\] {
+    max-height: calc(85% - var(--kb,0px));
   }
-  .max-h-\[calc\(90vh_-_var\(--kb\,0px\)\)\] {
-    max-height: calc(90vh - var(--kb,0px));
+  .max-h-\[min\(100\%\,90dvh\)\] {
+    max-height: min(100%, 90dvh);
   }
   .min-h-0 {
     min-height: calc(var(--spacing) * 0);
