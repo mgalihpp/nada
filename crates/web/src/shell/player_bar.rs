@@ -107,6 +107,36 @@ pub fn VolumeControl(#[props(default)] large: bool) -> Element {
     }
 }
 
+/// Full player: one icon in the existing action row. Tapping it floats the large slider above
+/// the icon, so the layout never grows; tapping anywhere else closes it.
+#[component]
+pub fn VolumeButton() -> Element {
+    let player = use_player();
+    let mut open = use_signal(|| false);
+    if !crate::platform::audio::volume_settable() {
+        return rsx! {};
+    }
+    let silent = *player.muted.read() || *player.volume.read() == 0.0;
+    rsx! {
+        div { class: "relative",
+            IconButton {
+                icon: if silent { IconName::VolumeOff } else { IconName::Volume },
+                label: "Volume",
+                class: "text-ink-2",
+                active: open(),
+                pressed: Some(open()),
+                onclick: move |_| open.toggle(),
+            }
+            if open() {
+                div { class: "fixed inset-0 z-10", "aria-hidden": "true", onclick: move |_| open.set(false) }
+                div { class: "anim-fade absolute right-0 bottom-full z-20 mb-2 w-[min(18rem,calc(100vw-3rem))] rounded-full bg-black/60 py-1 pr-4 pl-1 shadow-card backdrop-blur-md",
+                    VolumeControl { large: true }
+                }
+            }
+        }
+    }
+}
+
 #[component]
 pub fn PlayerBar() -> Element {
     let player = use_player();
