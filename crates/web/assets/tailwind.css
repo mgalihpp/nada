@@ -1373,6 +1373,9 @@
   .object-cover {
     object-fit: cover;
   }
+  .object-\[35\%_center\] {
+    object-position: 35% center;
+  }
   .p-1 {
     padding: calc(var(--spacing) * 1);
   }

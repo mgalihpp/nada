@@ -40,9 +40,9 @@ fn Collage() -> Element {
     }
 }
 
-/// Picture on the left of the desktop sign-in screens: an original illustration made for Nada
-/// (see CREDITS.md), served from `public/images`.
-pub const HERO_IMAGE: &str = "/images/login-hero.svg";
+/// Picture on the left of the desktop sign-in screens: a dusk photo of a mountain lake from
+/// Unsplash (see CREDITS.md), served from `public/images`.
+pub const HERO_IMAGE: &str = "/images/login-hero.webp";
 
 /// Desktop: art panel on the left, the form column on the right (D01). Mobile: the form
 /// column alone, or under the collage when `hero` is set (M01).
@@ -55,7 +55,7 @@ pub fn AuthSplit(title: String, #[props(default)] hero: bool, children: Element)
             // Desktop art panel: a dusk landscape edge to edge, with the logo on top.
             section { class: "dark relative hidden min-w-0 flex-1 overflow-hidden bg-[#1F1640] lg:block",
                 img {
-                    class: "anim-img absolute inset-0 size-full object-cover",
+                    class: "anim-img absolute inset-0 size-full object-cover object-[35%_center]",
                     src: HERO_IMAGE,
                     alt: "",
                     "aria-hidden": "true",
