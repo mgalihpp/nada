@@ -47,7 +47,7 @@ pub fn RightPanel() -> Element {
                     },
                 }
             }
-            div { class: "scroll-thin min-h-0 flex-1 overflow-y-auto", role: "tabpanel",
+            div { class: "scroll-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto", role: "tabpanel",
                 match panel {
                     Panel::Now => rsx! { NowPlaying {} },
                     Panel::Queue => rsx! { QueueView {} },
