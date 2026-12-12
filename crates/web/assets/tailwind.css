@@ -3554,8 +3554,10 @@
   --inverse: #f4f2ee;
   --on-inverse: #0b0c10;
   --mini: #2b1b4f;
-  --mini-track: #4a3a72;
-  --mini-tint: 38%;
+  --mini-track: rgba(255, 255, 255, 0.2);
+  --mini-base: #0b0c10;
+  --mini-tint: 75%;
+  --mini-tint-end: 30%;
   --success: #4ade80;
   --sh-menu: 0 20px 50px rgba(0, 0, 0, 0.6);
   --sh-toast: 0 12px 30px rgba(0, 0, 0, 0.5);
@@ -3577,8 +3579,10 @@
   --inverse: #15161a;
   --on-inverse: #ffffff;
   --mini: #ece7ff;
-  --mini-track: #cfc6f5;
-  --mini-tint: 14%;
+  --mini-track: rgba(0, 0, 0, 0.12);
+  --mini-base: #ece7ff;
+  --mini-tint: 24%;
+  --mini-tint-end: 10%;
   --success: #15803d;
   --sh-menu: 0 18px 44px rgba(60, 45, 20, 0.16), 0 2px 6px rgba(60, 45, 20, 0.08);
   --sh-toast: 0 12px 30px rgba(60, 45, 20, 0.18);
