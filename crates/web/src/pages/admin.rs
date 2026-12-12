@@ -13,7 +13,7 @@ use crate::ui::a_controls::{Avatar, Segmented, Switch};
 use crate::ui::button::{Button, Chip, IconButton, Tag, Variant};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::use_ui;
-use crate::ui::overlay::Dialog;
+use crate::ui::overlay::{Dialog, DialogActions};
 use crate::ui::page::PageHeading;
 use crate::ui::state::{EmptyState, ErrorState, SkeletonRows};
 use crate::ui::toast::use_toaster;
@@ -431,7 +431,7 @@ fn CategoryForm(existing: Option<Category>, order: i32, on_close: EventHandler<b
                     }
                     Switch { label: "Kategori mood", on: is_mood(), onchange: move |v| is_mood.set(v) }
                 }
-                div { class: "mt-2 flex justify-end gap-2",
+                DialogActions {
                     Button { variant: Variant::Ghost, onclick: move |_| on_close.call(false), "Batal" }
                     Button { submit: true, loading: busy(), "Simpan" }
                 }

@@ -18,7 +18,7 @@ use crate::ui::button::{Button, IconButton, Tag, Variant};
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::use_ui;
-use crate::ui::overlay::Dialog;
+use crate::ui::overlay::{Dialog, DialogActions};
 use crate::ui::state::{EmptyState, ErrorState, Skeleton, SkeletonRows};
 use crate::ui::toast::use_toaster;
 use crate::ui::track::EqBars;
@@ -461,7 +461,7 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
                         }
                     }
                 }
-                div { class: "mt-2 flex justify-end gap-2",
+                DialogActions {
                     Button { variant: Variant::Ghost, onclick: move |_| on_close.call(()), "Batal" }
                     Button { submit: true, loading: busy(), "Simpan" }
                 }

@@ -28,7 +28,7 @@ pub use card::{Card, Shelf};
 pub use cover::{Art, Cover};
 pub use icon::{Icon, IconName};
 pub use layer::{use_ui, FullView, Overlay, Panel, Ui};
-pub use overlay::{ContextMenu, Dialog, MenuItem, Sheet};
+pub use overlay::{ContextMenu, Dialog, DialogActions, MenuItem, Sheet};
 pub use page::{AuthFrame, Logo, PageHeading};
 pub use state::{EmptyState, ErrorState, OfflineBanner, Skeleton, SkeletonRows};
 pub use toast::{use_toaster, Toaster};

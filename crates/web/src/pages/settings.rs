@@ -12,7 +12,7 @@ use crate::ui::a_controls::{Segmented, Switch};
 use crate::ui::button::{Button, Variant};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::{use_ui, Overlay};
-use crate::ui::overlay::Dialog;
+use crate::ui::overlay::{Dialog, DialogActions};
 use crate::ui::toast::use_toaster;
 
 #[component]
@@ -213,7 +213,7 @@ fn ChangePasswordDialog(on_close: EventHandler<()>) -> Element {
                 if let Some(m) = general() {
                     p { class: "text-13 text-danger", role: "alert", "{m}" }
                 }
-                div { class: "mt-2 flex justify-end gap-2",
+                DialogActions {
                     Button { variant: Variant::Ghost, onclick: move |_| on_close.call(()), "Batal" }
                     Button { submit: true, loading: busy(), "Simpan" }
                 }

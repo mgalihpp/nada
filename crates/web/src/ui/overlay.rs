@@ -21,14 +21,14 @@ pub fn Dialog(title: String, on_close: EventHandler<()>, #[props(default)] wide:
             class: "anim-fade fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4",
             onclick: move |_| on_close.call(()),
             div {
-                class: "anim-dialog w-full {width} max-h-[90vh] overflow-y-auto rounded-16 bg-surface-2 p-6 shadow-menu outline-none",
+                class: "anim-dialog flex max-h-[90vh] w-full flex-col overflow-hidden rounded-16 bg-surface-2 shadow-menu outline-none {width}",
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": "{title}",
                 tabindex: "-1",
                 onmounted: focus_on_mount,
                 onclick: move |e| e.stop_propagation(),
-                div { class: "flex items-start justify-between gap-4",
+                div { class: "flex flex-none items-start justify-between gap-4 px-6 pt-6 pb-2",
                     h2 { class: "text-20 font-extrabold text-ink", "{title}" }
                     button {
                         class: "press -mr-2 -mt-2 flex size-11 items-center justify-center rounded-full text-ink-2 hover:text-ink",
@@ -37,9 +37,17 @@ pub fn Dialog(title: String, on_close: EventHandler<()>, #[props(default)] wide:
                         Icon { name: IconName::Close, size: 22 }
                     }
                 }
-                {children}
+                div { class: "scroll-thin min-h-0 flex-1 overflow-y-auto px-6 pb-6", {children} }
             }
         }
+    }
+}
+
+/// Button row at the bottom of a [`Dialog`]. Stays visible while the form above scrolls.
+#[component]
+pub fn DialogActions(children: Element) -> Element {
+    rsx! {
+        div { class: "sticky bottom-0 z-10 -mx-6 -mb-6 mt-4 flex justify-end gap-2 border-t border-line/60 bg-surface-2 px-6 py-4", {children} }
     }
 }
 
@@ -52,7 +60,7 @@ const SHEET_EXIT_MS: u32 = 220;
 /// closes past [`SHEET_CLOSE_PX`] or on a flick, and springs back otherwise. Closing (drag,
 /// backdrop or Esc via the parent) slides it out before it unmounts.
 #[component]
-pub fn Sheet(label: String, on_close: EventHandler<()>, children: Element) -> Element {
+pub fn Sheet(label: String, on_close: EventHandler<()>, #[props(default)] header: Option<Element>, children: Element) -> Element {
     let swipe = use_swipe(Allow { down: true, ..Allow::default() });
     let mut closing = use_signal(|| false);
     let mut close = move || {
@@ -73,7 +81,7 @@ pub fn Sheet(label: String, on_close: EventHandler<()>, children: Element) -> El
             class: if closing() { "opacity-0" } else { "" },
             onclick: move |_| close(),
             div {
-                class: "anim-sheet absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-20 bg-surface-2 pb-[max(16px,env(safe-area-inset-bottom))] shadow-menu outline-none transition-transform duration-[220ms] ease-[cubic-bezier(.2,.9,.3,1)] lg:left-1/2 lg:right-auto lg:w-[480px] lg:-translate-x-1/2",
+                class: "anim-sheet absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col overflow-hidden rounded-t-20 bg-surface-2 pb-[max(16px,env(safe-area-inset-bottom))] shadow-menu outline-none transition-transform duration-[220ms] ease-[cubic-bezier(.2,.9,.3,1)] lg:left-1/2 lg:right-auto lg:w-[480px] lg:-translate-x-1/2",
                 style,
                 role: "dialog",
                 "aria-modal": "true",
@@ -82,7 +90,7 @@ pub fn Sheet(label: String, on_close: EventHandler<()>, children: Element) -> El
                 onmounted: focus_on_mount,
                 onclick: move |e| e.stop_propagation(),
                 div {
-                    class: "group flex h-8 cursor-grab touch-none select-none items-center justify-center active:cursor-grabbing",
+                    class: "group flex h-8 flex-none cursor-grab touch-none select-none items-center justify-center active:cursor-grabbing",
                     title: "Tarik ke bawah buat nutup",
                     onpointerdown: move |e| {
                         // Hold the pointer from the start, so a mouse that leaves the small
@@ -103,7 +111,10 @@ pub fn Sheet(label: String, on_close: EventHandler<()>, children: Element) -> El
                         class: if dragging { "w-14 bg-ink-3" } else { "" },
                     }
                 }
-                {children}
+                if let Some(header) = header {
+                    div { class: "flex-none", {header} }
+                }
+                div { class: "scroll-thin min-h-0 flex-1 overflow-y-auto", {children} }
             }
         }
     }

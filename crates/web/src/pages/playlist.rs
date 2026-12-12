@@ -19,7 +19,7 @@ use crate::ui::c_playlist::{after_of, moved, PlaylistRows, PlaylistTable};
 use crate::ui::cover::Art;
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::use_ui;
-use crate::ui::overlay::Dialog;
+use crate::ui::overlay::{Dialog, DialogActions};
 use crate::ui::state::{EmptyState, ErrorState};
 use crate::ui::toast::use_toaster;
 
@@ -370,7 +370,7 @@ fn EditPlaylist(playlist: Playlist, on_close: EventHandler<()>) -> Element {
                     }
                     span { class: "text-12 text-ink-2", "Playlist publik muncul di halaman kategorinya." }
                 }
-                div { class: "mt-2 flex justify-end gap-2",
+                DialogActions {
                     Button { variant: Variant::Ghost, onclick: move |_| on_close.call(()), "Batal" }
                     Button { submit: true, loading: busy(), "Simpan" }
                 }
