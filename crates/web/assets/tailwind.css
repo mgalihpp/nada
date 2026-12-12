@@ -1156,6 +1156,9 @@
   .overflow-y-auto {
     overflow-y: auto;
   }
+  .overscroll-y-contain {
+    overscroll-behavior-y: contain;
+  }
   .rounded {
     border-radius: 0.25rem;
   }
@@ -1332,9 +1335,6 @@
   .bg-line {
     background-color: var(--line);
   }
-  .bg-mini {
-    background-color: var(--mini);
-  }
   .bg-mini-track {
     background-color: var(--mini-track);
   }
@@ -1406,8 +1406,11 @@
   .bg-\[linear-gradient\(180deg\,var\(--mini\)\,var\(--bg\)\)\] {
     background-image: linear-gradient(180deg,var(--mini),var(--bg));
   }
-  .bg-\[radial-gradient\(120\%_120\%_at_70\%_20\%\,var\(--tint\)_0\%\,\#2B1B4F_50\%\,\#0B0C10_100\%\)\] {
-    background-image: radial-gradient(120% 120% at 70% 20%,var(--tint) 0%,#2B1B4F 50%,#0B0C10 100%);
+  .bg-\[radial-gradient\(120\%_120\%_at_70\%_20\%\,var\(--tint\)_0\%\,color-mix\(in_srgb\,var\(--tint\)_35\%\,\#0B0C10\)_50\%\,\#0B0C10_100\%\)\] {
+    background-image: radial-gradient(120% 120% at 70% 20%,var(--tint) 0%,var(--tint) 50%,#0B0C10 100%);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-image: radial-gradient(120% 120% at 70% 20%,var(--tint) 0%,color-mix(in srgb,var(--tint) 35%,#0B0C10) 50%,#0B0C10 100%);
+    }
   }
   .from-bg {
     --tw-gradient-from: var(--bg);
@@ -3074,9 +3077,12 @@
       background-image: linear-gradient(180deg,#3B2A6E 0%,var(--surface-1) 100%);
     }
   }
-  .lg\:bg-\[radial-gradient\(120\%_140\%_at_80\%_10\%\,var\(--tint\)_0\%\,\#2B1B4F_45\%\,\#0B0C10_100\%\)\] {
+  .lg\:bg-\[radial-gradient\(120\%_140\%_at_80\%_10\%\,var\(--tint\)_0\%\,color-mix\(in_srgb\,var\(--tint\)_35\%\,\#0B0C10\)_45\%\,\#0B0C10_100\%\)\] {
     @media (width >= 64rem) {
-      background-image: radial-gradient(120% 140% at 80% 10%,var(--tint) 0%,#2B1B4F 45%,#0B0C10 100%);
+      background-image: radial-gradient(120% 140% at 80% 10%,var(--tint) 0%,var(--tint) 45%,#0B0C10 100%);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-image: radial-gradient(120% 140% at 80% 10%,var(--tint) 0%,color-mix(in srgb,var(--tint) 35%,#0B0C10) 45%,#0B0C10 100%);
+      }
     }
   }
   .lg\:p-1 {
@@ -3640,6 +3646,9 @@
   }
   #main {
     height: 100%;
+  }
+  html:has([aria-modal="true"]), body:has([aria-modal="true"]) {
+    overscroll-behavior: none;
   }
   :focus-visible:not([tabindex="-1"]) {
     outline: 2px solid #ffb13d;

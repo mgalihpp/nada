@@ -299,3 +299,135 @@ impl DoubleTap {
         hit
     }
 }
+
+/// Touch drag-to-close for a bottom sheet. Wired with native, non-passive listeners because
+/// Dioxus listeners cannot cancel the browser's own gesture, so a downward drag would scroll the
+/// page or start pull-to-refresh. A drag takes the sheet only when it heads down and nothing
+/// between the finger and the sheet is scrolled; anything else stays a normal scroll.
+/// Dropping the value removes the listeners.
+pub struct SheetPull {
+    #[cfg(target_arch = "wasm32")]
+    el: Option<web_sys::Element>,
+    #[cfg(target_arch = "wasm32")]
+    listeners: Vec<(&'static str, TouchListener)>,
+}
+
+#[cfg(target_arch = "wasm32")]
+type TouchListener = wasm_bindgen::closure::Closure<dyn FnMut(web_sys::TouchEvent)>;
+
+impl Drop for SheetPull {
+    fn drop(&mut self) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            use wasm_bindgen::JsCast;
+            let Some(el) = &self.el else { return };
+            for (name, f) in &self.listeners {
+                let _ = el.remove_event_listener_with_callback(name, f.as_ref().unchecked_ref());
+            }
+        }
+    }
+}
+
+/// `on_move(dy)` follows the finger; `on_end(dy, flick)` fires on release of a drag it took.
+pub fn sheet_pull(panel: &MountedEvent, on_move: impl Fn(f64) + 'static, on_end: impl Fn(f64, bool) + 'static) -> SheetPull {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use std::cell::Cell;
+        use std::rc::Rc;
+
+        use dioxus::web::WebEventExt;
+        use wasm_bindgen::closure::Closure;
+        use wasm_bindgen::JsCast;
+
+        #[derive(Clone, Copy, PartialEq)]
+        enum Mode {
+            Undecided,
+            Pulling,
+            Ignore,
+        }
+        // Start y, start time, last dy, mode.
+        let state = Rc::new(Cell::new((0.0_f64, 0.0_f64, 0.0_f64, Mode::Ignore)));
+        let on_end = Rc::new(on_end);
+        let on_end_cancel = {
+            let f = on_end.clone();
+            move || f(0.0, false)
+        };
+        let el: web_sys::Element = panel.data().as_web_event();
+        let y_of = |e: &web_sys::TouchEvent| e.touches().get(0).or_else(|| e.changed_touches().get(0)).map(|t| t.client_y() as f64);
+
+        let (s, root) = (state.clone(), el.clone());
+        let start = Closure::<dyn FnMut(web_sys::TouchEvent)>::new(move |e: web_sys::TouchEvent| {
+            let Some(y) = y_of(&e) else { return };
+            // A scrolled box under the finger owns downward drags until it is back at the top.
+            let mut node = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok());
+            let mut scrolled = false;
+            while let Some(n) = node {
+                if n.scroll_top() > 0 {
+                    scrolled = true;
+                    break;
+                }
+                if n == root {
+                    break;
+                }
+                node = n.parent_element();
+            }
+            let mode = if scrolled || e.touches().length() > 1 { Mode::Ignore } else { Mode::Undecided };
+            s.set((y, super::now_ms(), 0.0, mode));
+        });
+
+        let s = state.clone();
+        let mv = Closure::<dyn FnMut(web_sys::TouchEvent)>::new(move |e: web_sys::TouchEvent| {
+            let (y0, t0, _, mut mode) = s.get();
+            let Some(y) = y_of(&e) else { return };
+            let dy = y - y0;
+            if mode == Mode::Undecided {
+                mode = if dy > 8.0 {
+                    Mode::Pulling
+                } else if dy < -8.0 {
+                    Mode::Ignore
+                } else {
+                    Mode::Undecided
+                };
+            }
+            if mode == Mode::Pulling {
+                e.prevent_default();
+                on_move(dy.max(0.0));
+            }
+            s.set((y0, t0, dy, mode));
+        });
+
+        let s = state.clone();
+        let end = Closure::<dyn FnMut(web_sys::TouchEvent)>::new(move |_: web_sys::TouchEvent| {
+            let (_, t0, dy, mode) = s.get();
+            if mode == Mode::Pulling {
+                let speed = dy / (super::now_ms() - t0).max(1.0);
+                on_end(dy.max(0.0), dy > 24.0 && speed > 0.6);
+            }
+            s.set((0.0, 0.0, 0.0, Mode::Ignore));
+        });
+
+        // The browser took the touch (system gesture): spring back, never close.
+        let s = state.clone();
+        let on_cancel = on_end_cancel;
+        let cancel = Closure::<dyn FnMut(web_sys::TouchEvent)>::new(move |_: web_sys::TouchEvent| {
+            if s.get().3 == Mode::Pulling {
+                on_cancel();
+            }
+            s.set((0.0, 0.0, 0.0, Mode::Ignore));
+        });
+
+        let opts = web_sys::AddEventListenerOptions::new();
+        opts.set_passive(false);
+        let mut listeners = Vec::new();
+        for (name, f) in [("touchstart", start), ("touchmove", mv), ("touchend", end), ("touchcancel", cancel)] {
+            let _ = el.add_event_listener_with_callback_and_add_event_listener_options(name, f.as_ref().unchecked_ref(), &opts);
+            listeners.push((name, f));
+        }
+        SheetPull { el: Some(el), listeners }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (panel, on_move, on_end);
+        SheetPull {}
+    }
+}

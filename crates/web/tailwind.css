@@ -172,6 +172,12 @@
     height: 100%;
   }
 
+  /* While a modal or sheet is open, a drag never reaches the page: no pull-to-refresh. */
+  html:has([aria-modal="true"]),
+  body:has([aria-modal="true"]) {
+    overscroll-behavior: none;
+  }
+
   /* Containers focused by script (dialogs, sheets, the page outlet) take no ring. */
   :focus-visible:not([tabindex="-1"]) {
     outline: 2px solid #ffb13d;

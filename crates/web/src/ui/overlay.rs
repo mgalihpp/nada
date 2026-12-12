@@ -74,8 +74,36 @@ pub fn Sheet(label: String, on_close: EventHandler<()>, #[props(default)] header
             on_close.call(());
         });
     };
-    let dragging = swipe.drag.read().active;
-    let style = if closing() { "transform: translate3d(0, 110%, 0);".to_string() } else { swipe.transform() };
+    // Touch drags anywhere on the sheet (see `sheet_pull`); the handle below is for the mouse.
+    // The native listeners run outside Dioxus, so they only send; this task applies the events.
+    let mut pull = use_signal(|| None::<f64>);
+    let pull_hook = use_hook(|| std::rc::Rc::new(std::cell::RefCell::new(None::<crate::platform::gesture::SheetPull>)));
+    let pull_tx = use_hook(|| {
+        let (tx, mut rx) = futures_channel::mpsc::unbounded::<(f64, Option<bool>)>();
+        spawn(async move {
+            use futures_util::StreamExt;
+            while let Some((dy, released)) = rx.next().await {
+                match released {
+                    None => pull.set(Some(dy)),
+                    Some(flick) => {
+                        pull.set(None);
+                        if flick || dy >= SHEET_CLOSE_PX {
+                            close();
+                        }
+                    }
+                }
+            }
+        });
+        tx
+    });
+    let dragging = swipe.drag.read().active || pull().is_some();
+    let style = if closing() {
+        "transform: translate3d(0, 110%, 0);".to_string()
+    } else if let Some(dy) = pull() {
+        format!("transform: translate3d(0, {dy}px, 0); transition: none;")
+    } else {
+        swipe.transform()
+    };
     rsx! {
         div {
             class: "anim-fade fixed inset-0 z-[80] bg-black/60 transition-opacity duration-200",
@@ -88,12 +116,28 @@ pub fn Sheet(label: String, on_close: EventHandler<()>, #[props(default)] header
                 "aria-modal": "true",
                 "aria-label": "{label}",
                 tabindex: "-1",
-                onmounted: focus_on_mount,
+                onmounted: move |e: MountedEvent| {
+                    let (moved, released) = (pull_tx.clone(), pull_tx.clone());
+                    let handle = crate::platform::gesture::sheet_pull(
+                        &e,
+                        move |dy| {
+                            let _ = moved.unbounded_send((dy, None));
+                        },
+                        move |dy, flick| {
+                            let _ = released.unbounded_send((dy, Some(flick)));
+                        },
+                    );
+                    *pull_hook.borrow_mut() = Some(handle);
+                    focus_on_mount(e);
+                },
                 onclick: move |e| e.stop_propagation(),
                 div {
                     class: "group flex h-8 flex-none cursor-grab touch-none select-none items-center justify-center active:cursor-grabbing",
                     title: "Tarik ke bawah buat nutup",
                     onpointerdown: move |e| {
+                        if e.pointer_type() == "touch" {
+                            return;
+                        }
                         // Hold the pointer from the start, so a mouse that leaves the small
                         // handle keeps dragging the sheet.
                         crate::platform::gesture::capture_pointer(&e);
@@ -115,7 +159,7 @@ pub fn Sheet(label: String, on_close: EventHandler<()>, #[props(default)] header
                 if let Some(header) = header {
                     div { class: "flex-none", {header} }
                 }
-                div { class: "scroll-thin min-h-0 flex-1 overflow-y-auto", {children} }
+                div { class: "scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-y-contain", {children} }
             }
         }
     }
