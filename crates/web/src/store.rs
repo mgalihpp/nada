@@ -1,7 +1,7 @@
 //! Small shared client state that outlives pages: like overrides and a data epoch pages read
 //! so a change made elsewhere (menu, player) refetches what is on screen.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use api_types::{TrackId, TrackSummary};
 use dioxus::core::spawn_forever;
@@ -13,6 +13,7 @@ use crate::ui::toast::Toaster;
 pub struct Store {
     likes: Signal<HashMap<TrackId, bool>>,
     epoch: Signal<u64>,
+    downloaded: Signal<HashSet<TrackId>>,
     toaster: Toaster,
 }
 
@@ -24,7 +25,28 @@ impl Store {
     pub fn provide(toaster: Toaster) -> Store {
         let likes = crate::use_root_signal(HashMap::new);
         let epoch = crate::use_root_signal(|| 0);
-        use_context_provider(|| Store { likes, epoch, toaster })
+        let downloaded = crate::use_root_signal(HashSet::new);
+        use_hook(move || {
+            let mut downloaded = downloaded;
+            spawn_forever(async move {
+                downloaded.set(crate::platform::offline::list().await.into_iter().collect());
+            });
+        });
+        use_context_provider(|| Store { likes, epoch, downloaded, toaster })
+    }
+
+    /// Whether the track's audio is stored for offline play.
+    pub fn is_downloaded(&self, id: TrackId) -> bool {
+        self.downloaded.read().contains(&id)
+    }
+
+    pub fn set_downloaded(self, id: TrackId, stored: bool) {
+        let mut downloaded = self.downloaded;
+        if stored {
+            downloaded.write().insert(id);
+        } else {
+            downloaded.write().remove(&id);
+        }
     }
 
     /// Current like state of a track: the local override if the user toggled it, else the API's.

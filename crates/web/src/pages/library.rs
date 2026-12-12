@@ -8,7 +8,7 @@ use dioxus::prelude::*;
 use crate::routes::Route;
 use crate::session::use_session;
 use crate::store::use_store;
-use crate::ui::button::{Button, Chip, IconButton};
+use crate::ui::button::{Chip, IconButton};
 use crate::ui::c_library::{delete_playlist_later, entry, is_pending_delete, unfollow, unsave, Entry, ItemAction, LibRow, LibTile};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::{use_ui, Overlay};
@@ -140,8 +140,11 @@ pub fn LibraryPage() -> Element {
                         }
                     }
                     if only_pinned && filter() == LibraryFilter::All && q.trim().is_empty() {
-                        EmptyState { icon: IconName::Library, title: "Bikin koleksi pertamamu", body: "Buat playlist, simpan album, atau ikuti artis yang kamu suka.",
-                            Button { icon: IconName::Plus, onclick: new_playlist, "Buat playlist" }
+                        EmptyState { icon: IconName::Library, title: "Koleksi kamu masih kosong", body: "Simpan lagu pakai tombol hati, atau upload lagu kamu sendiri.",
+                            div { class: "flex gap-2",
+                                Link { to: Route::Search { q: String::new() }, class: "press inline-flex h-11 items-center rounded-full bg-amber px-5 font-bold text-night", "Jelajah lagu" }
+                                Link { to: Route::Upload {}, class: "press inline-flex h-11 items-center rounded-full border border-line px-5 font-bold text-ink", "Upload" }
+                            }
                         }
                     }
                 }

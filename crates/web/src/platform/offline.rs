@@ -39,6 +39,26 @@ pub async fn download(id: TrackId, signed_url: &str) -> bool {
     }
 }
 
+/// Every track stored for offline play, read from the cache keys.
+pub async fn list() -> Vec<TrackId> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+        use wasm_bindgen_futures::JsFuture;
+        let Some(cache) = cache().await else { return Vec::new() };
+        let Ok(keys) = JsFuture::from(cache.keys()).await else { return Vec::new() };
+        js_sys::Array::from(&keys)
+            .iter()
+            .filter_map(|r| r.dyn_into::<web_sys::Request>().ok())
+            .filter_map(|r| r.url().rsplit('/').next().and_then(|id| id.parse::<TrackId>().ok()))
+            .collect()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        Vec::new()
+    }
+}
+
 pub async fn is_downloaded(id: TrackId) -> bool {
     #[cfg(target_arch = "wasm32")]
     {

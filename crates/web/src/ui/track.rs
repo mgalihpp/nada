@@ -12,6 +12,12 @@ use crate::platform::gesture::use_long_press;
 use crate::player::use_player;
 use crate::store::use_store;
 
+/// D15/M22: offline, only stored tracks play. Returns (needs internet, stored offline).
+pub fn offline_state(store: &crate::store::Store, ui: &super::layer::Ui, id: api_types::TrackId) -> (bool, bool) {
+    let stored = store.is_downloaded(id);
+    (!*ui.online.read() && !stored, stored)
+}
+
 /// Animated bars shown on the playing row.
 #[component]
 pub fn EqBars(#[props(default)] paused: bool) -> Element {
@@ -32,7 +38,6 @@ pub fn TrackRow(
     #[props(default)]
     number: Option<usize>,
     #[props(default)] playlist: Option<PlaylistId>,
-    #[props(default)] offline_dim: bool,
     on_play: EventHandler<()>,
 ) -> Element {
     let player = use_player();
@@ -47,7 +52,9 @@ pub fn TrackRow(
     let selected = ui.selection.read().contains(&id);
     let title_tone = if current { "text-amber" } else { "text-ink" };
     let bg = if selected { "bg-surface-3" } else { "hover:bg-surface-2" };
-    let dim = if offline_dim { "opacity-40" } else { "" };
+    let (needs_net, stored) = offline_state(&store, &ui, id);
+    let toaster = crate::ui::toast::use_toaster();
+    let dim = if needs_net { "opacity-40" } else { "" };
     let t_menu = track.clone();
     let t_long = track.clone();
     let t_like = track.clone();
@@ -79,12 +86,14 @@ pub fn TrackRow(
                 let m = e.modifiers();
                 if m.ctrl() || m.meta() || selecting {
                     toggle_select();
+                } else if needs_net {
+                    toaster.info("Lagu ini butuh internet");
                 } else {
                     on_play.call(());
                 }
             },
             onkeydown: move |e: KeyboardEvent| {
-                if e.key() == Key::Enter {
+                if e.key() == Key::Enter && !needs_net {
                     on_play.call(());
                 }
             },
@@ -129,8 +138,10 @@ pub fn TrackRow(
             div { class: "min-w-0 flex-1",
                 p { class: "truncate text-15 font-semibold {title_tone}", "{track.title}" }
                 p { class: "truncate text-13 text-ink-2",
-                    if offline_dim {
+                    if needs_net {
                         "Butuh internet · "
+                    } else if stored {
+                        span { class: "text-amber", "Diunduh · " }
                     }
                     "{track.artist.name}"
                 }
@@ -171,7 +182,6 @@ pub fn TrackList(
     let ui = use_ui();
     let selection = ui.selection.read().clone();
     let picked: Vec<TrackSummary> = tracks.iter().filter(|t| selection.contains(&t.id)).cloned().collect();
-    let online = *ui.online.read();
     rsx! {
         if !picked.is_empty() {
             SelectionBar { tracks: picked, playlist }
@@ -183,7 +193,6 @@ pub fn TrackList(
                         track: t.clone(),
                         number: numbered.then_some(i + 1),
                         playlist,
-                        offline_dim: !online,
                         on_play: {
                             let tracks = tracks.clone();
                             let context = context.clone();

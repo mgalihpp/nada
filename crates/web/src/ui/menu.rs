@@ -91,6 +91,7 @@ fn SongActionMenu(tracks: Vec<TrackSummary>, at: Option<(f64, f64)>, playlist: O
                 if let Ok(pb) = crate::api::tracks::playback(tr.id).await
                     && crate::platform::offline::download(tr.id, &pb.url).await
                 {
+                    store.set_downloaded(tr.id, true);
                     ok += 1;
                 }
             }
@@ -99,6 +100,20 @@ fn SongActionMenu(tracks: Vec<TrackSummary>, at: Option<(f64, f64)>, playlist: O
             } else {
                 toaster.error(format!("{} lagu gagal diunduh", t.len() - ok));
             }
+        });
+    };
+    let t = tracks.clone();
+    let all_downloaded = tracks.iter().all(|tr| store.is_downloaded(tr.id));
+    let forget = move |_| {
+        let t = t.clone();
+        done();
+        spawn_forever(async move {
+            for tr in &t {
+                if crate::platform::offline::remove(tr.id).await {
+                    store.set_downloaded(tr.id, false);
+                }
+            }
+            toaster.info("Unduhan dihapus");
         });
     };
     let t = tracks.clone();
@@ -135,7 +150,11 @@ fn SongActionMenu(tracks: Vec<TrackSummary>, at: Option<(f64, f64)>, playlist: O
             tall: !desktop,
             onclick: like,
         }
-        MenuItem { icon: IconName::Download, label: "Unduh buat offline", tall: !desktop, onclick: download }
+        if all_downloaded {
+            MenuItem { icon: IconName::Trash, label: "Hapus unduhan", tall: !desktop, onclick: forget }
+        } else {
+            MenuItem { icon: IconName::Download, label: "Unduh buat offline", tall: !desktop, onclick: download }
+        }
         if let Some(t) = single.clone() {
             if !desktop {
                 MenuItem {

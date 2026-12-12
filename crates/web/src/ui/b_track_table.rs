@@ -64,15 +64,24 @@ fn TableRow(track: TrackSummary, number: usize, on_play: EventHandler<()>) -> El
     let t_like = track.clone();
     let duration = crate::format::duration(track.duration_ms as u64);
     let plays = crate::format::count(track.play_count);
+    let (needs_net, _) = crate::ui::track::offline_state(&store, &ui, track.id);
+    let toaster = crate::ui::toast::use_toaster();
     rsx! {
         tr {
             class: "group cursor-pointer outline-none",
+            class: if needs_net { "opacity-40" } else { "" },
             tabindex: "0",
             "aria-label": "{track.title}, {track.artist.name}",
             "aria-current": if current { "true" },
-            onclick: move |_| on_play.call(()),
+            onclick: move |_| {
+                if needs_net {
+                    toaster.info("Lagu ini butuh internet");
+                } else {
+                    on_play.call(());
+                }
+            },
             onkeydown: move |e: KeyboardEvent| {
-                if e.key() == Key::Enter {
+                if e.key() == Key::Enter && !needs_net {
                     on_play.call(());
                 }
             },
@@ -98,6 +107,9 @@ fn TableRow(track: TrackSummary, number: usize, on_play: EventHandler<()>) -> El
                             to: Route::Artist { id: track.artist.id },
                             class: "truncate text-13 text-ink-2 hover:text-ink hover:underline",
                             onclick: move |e: MouseEvent| e.stop_propagation(),
+                            if needs_net {
+                                "Butuh internet · "
+                            }
                             "{track.artist.name}"
                         }
                     }
