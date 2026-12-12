@@ -162,6 +162,18 @@ mod imp {
         with(|e| e.els[e.active].set_current_time(ms as f64 / 1000.0));
     }
 
+    /// iOS keeps media volume on the hardware buttons: `volume` reads back as 1 whatever is set.
+    /// Probed once on a detached element.
+    pub fn volume_settable() -> bool {
+        thread_local! {
+            static SETTABLE: bool = HtmlAudioElement::new().is_ok_and(|el| {
+                el.set_volume(0.5);
+                (el.volume() - 0.5).abs() < 0.01
+            });
+        }
+        SETTABLE.with(|s| *s)
+    }
+
     pub fn set_volume(v: f32) {
         with(|e| {
             e.volume = v.clamp(0.0, 1.0);
@@ -249,6 +261,9 @@ mod imp {
     pub fn stop() {}
     pub fn seek(_: u32) {}
     pub fn set_volume(_: f32) {}
+    pub fn volume_settable() -> bool {
+        true
+    }
     pub fn position_ms() -> u32 {
         0
     }
@@ -264,4 +279,4 @@ pub fn attach(tx: UnboundedSender<AudioEvent>) {
     imp::attach(tx)
 }
 
-pub use imp::{crossfade, is_playing, load, pause, play, position_ms, preload, seek, set_volume, stop};
+pub use imp::{crossfade, is_playing, load, pause, play, position_ms, preload, seek, set_volume, stop, volume_settable};

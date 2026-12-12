@@ -775,6 +775,25 @@ input[type="range"].slider::-moz-range-thumb {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   transition: scale 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+/* Full player: a thumb-sized hit area, thicker track, bigger thumb. */
+input[type="range"].slider.slider-lg {
+  height: 32px;
+}
+input[type="range"].slider.slider-lg::-webkit-slider-runnable-track {
+  height: 6px;
+}
+input[type="range"].slider.slider-lg::-moz-range-track {
+  height: 6px;
+}
+input[type="range"].slider.slider-lg::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+}
+input[type="range"].slider.slider-lg::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+}
 input[type="range"].slider:hover::-webkit-slider-thumb {
   scale: 1.15;
 }

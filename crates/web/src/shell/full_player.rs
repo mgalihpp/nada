@@ -6,7 +6,7 @@
 use dioxus::prelude::*;
 
 use super::lyrics::{Lyrics, LyricsSize};
-use super::player_bar::Transport;
+use super::player_bar::{Transport, VolumeControl};
 use super::queue_view::QueueView;
 use super::waveform::Waveform;
 use crate::gesture::Swipe;
@@ -156,7 +156,8 @@ pub fn FullPlayer() -> Element {
                     div { class: "mt-4",
                         Transport { sizes: (44, 52, 68), large: true }
                     }
-                    div { class: "mt-6 flex items-center justify-between",
+                    div { class: "mt-5", VolumeControl { large: true } }
+                    div { class: "mt-4 flex items-center justify-between",
                         IconButton { icon: IconName::Share, label: "Bagikan", class: "text-ink-2", onclick: move |_| ui.song_menu(vec![t_share.clone()], None, None) }
                         IconButton { icon: IconName::Lyrics, label: "Lirik", class: "text-ink-2", onclick: move |_| set_view(FullView::Lyrics) }
                         IconButton { icon: IconName::Queue, label: "Antrean", class: "text-ink-2", onclick: move |_| set_view(FullView::Queue) }

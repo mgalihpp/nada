@@ -59,6 +59,54 @@ pub fn Transport(#[props(default = (36, 36, 40))] sizes: (u32, u32, u32), #[prop
     }
 }
 
+/// Mute button and volume slider. `large` is the full-player row: a full-width slider with a
+/// thumb-sized hit area between a mute toggle and the level in percent. Hidden where the
+/// browser ignores `volume` (iOS keeps it on the hardware buttons), so it never shows a dead slider.
+#[component]
+pub fn VolumeControl(#[props(default)] large: bool) -> Element {
+    let player = use_player();
+    if !crate::platform::audio::volume_settable() {
+        return rsx! {};
+    }
+    let volume = *player.volume.read();
+    let muted = *player.muted.read();
+    let vol_pct = if muted { 0 } else { (volume * 100.0).round() as i32 };
+    let silent = muted || vol_pct == 0;
+    let (size, icon_size) = if large { (40, 22) } else { (36, 20) };
+    rsx! {
+        div { class: if large { "flex w-full items-center gap-1" } else { "flex items-center gap-1" },
+            IconButton {
+                icon: if silent { IconName::VolumeOff } else { IconName::Volume },
+                label: if muted { "Bunyikan" } else { "Bisukan" },
+                size,
+                icon_size,
+                class: if large { "text-ink-2" } else { "" },
+                pressed: Some(muted),
+                onclick: move |_| player.toggle_mute(),
+            }
+            input {
+                r#type: "range",
+                class: if large { "slider slider-lg min-w-0 flex-1" } else { "slider w-24" },
+                style: "--val:{vol_pct}%",
+                min: "0",
+                max: "100",
+                step: "1",
+                value: "{vol_pct}",
+                "aria-label": "Volume",
+                "aria-valuetext": "{vol_pct}%",
+                oninput: move |e| {
+                    if let Ok(v) = e.value().parse::<f32>() {
+                        player.set_volume(v / 100.0);
+                    }
+                },
+            }
+            if large {
+                span { class: "w-10 text-right text-12 font-semibold tabular-nums text-ink-2", "aria-hidden": "true", "{vol_pct}%" }
+            }
+        }
+    }
+}
+
 #[component]
 pub fn PlayerBar() -> Element {
     let player = use_player();
@@ -67,10 +115,7 @@ pub fn PlayerBar() -> Element {
     let track = player.current();
     let pos = *player.position_ms.read() as u64;
     let dur = *player.duration_ms.read() as u64;
-    let volume = *player.volume.read();
-    let muted = *player.muted.read();
     let panel = *ui.panel.read();
-    let vol_pct = if muted { 0 } else { (volume * 100.0).round() as i32 };
     rsx! {
         footer { class: "hidden h-[88px] flex-none items-center gap-4 bg-bg px-4 lg:flex", "aria-label": "Pemutar",
             div { class: "flex w-[300px] min-w-0 items-center gap-3",
@@ -118,28 +163,7 @@ pub fn PlayerBar() -> Element {
             div { class: "flex w-[300px] items-center justify-end gap-1",
                 IconButton { icon: IconName::Lyrics, label: "Lirik", size: 36, icon_size: 20, active: panel == Some(Panel::Lyrics), pressed: Some(panel == Some(Panel::Lyrics)), onclick: move |_| ui.toggle_panel(Panel::Lyrics) }
                 IconButton { icon: IconName::Queue, label: "Antrean", size: 36, icon_size: 20, active: panel == Some(Panel::Queue), pressed: Some(panel == Some(Panel::Queue)), onclick: move |_| ui.toggle_panel(Panel::Queue) }
-                IconButton {
-                    icon: if muted || volume == 0.0 { IconName::VolumeOff } else { IconName::Volume },
-                    label: if muted { "Bunyikan" } else { "Bisukan" },
-                    size: 36,
-                    icon_size: 20,
-                    onclick: move |_| player.toggle_mute(),
-                }
-                input {
-                    r#type: "range",
-                    class: "slider w-24",
-                    style: "--val:{vol_pct}%",
-                    min: "0",
-                    max: "100",
-                    step: "1",
-                    value: "{vol_pct}",
-                    "aria-label": "Volume",
-                    oninput: move |e| {
-                        if let Ok(v) = e.value().parse::<f32>() {
-                            player.set_volume(v / 100.0);
-                        }
-                    },
-                }
+                VolumeControl {}
                 IconButton { icon: IconName::Full, label: "Layar penuh", size: 36, icon_size: 20, disabled: track.is_none(), onclick: move |_| ui.open_full(FullView::Cover) }
             }
         }
