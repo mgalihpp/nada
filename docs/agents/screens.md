@@ -28,8 +28,8 @@ Read `docs/agents/frontend.md` first. This brief adds the rules for filling page
 
 ## Environment (Windows, drive C: is nearly full)
 
-- For every cargo, dx and npm command, export `TMP=D:/Document/Code/nada-rust/target-tmp` and `TEMP=D:/Document/Code/nada-rust/target-tmp`, and use `-j 4`.
-- Use your own target dir: `CARGO_TARGET_DIR=D:/Document/Code/nada-rust/target-web-<letter>`. Two builders run at once; separate target dirs keep them from fighting.
+- Use the system temp dir (no TMP/TEMP overrides) and `-j 4` for cargo and dx.
+- Use the shared WASM target dir `CARGO_TARGET_DIR=D:/Document/Code/nada-rust/crates/web/target-web`. Only one builder runs at a time, so do not create extra target dirs (disk space is tight).
 - The backend is already running on `http://localhost:3000` (registration open). Do not start, stop or rebuild it. Dev DB is `postgres://nada@localhost:5433/nada`, filled by `scripts/seed-dev.sh` (accounts in `data/dev-accounts.txt`, e.g. `nada_seed`; admin `admina`).
 - The worker is on (ffmpeg at `D:/Program File/ffmpeg`), so new uploads go from `processing` to `ready` within seconds.
 - Cookies ignore the port, so two dx servers on `localhost` share one session. Use `http://localhost:<your port>` and do not log out other builders; if sessions clash, use a different account.
