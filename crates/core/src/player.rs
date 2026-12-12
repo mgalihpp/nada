@@ -44,7 +44,7 @@ mod tests {
     use uuid::Uuid;
 
     fn entry() -> QueueEntry {
-        QueueEntry { track_id: TrackId(Uuid::now_v7()), user_added: false }
+        QueueEntry { track_id: TrackId(Uuid::now_v7()), user_added: false, context_pos: None }
     }
 
     fn state(n: usize, idx: u32) -> PlayerStateDto {

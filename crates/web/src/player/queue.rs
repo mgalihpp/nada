@@ -406,12 +406,17 @@ impl Queue {
 
     /// Flattens the queue for `PUT /me/queue`: history, current, added, upcoming.
     pub fn to_dto(&self, position_ms: u32, device_id: &str) -> PlayerStateDto {
-        let entry = |s: &Slot| QueueEntry { track_id: s.item.track.id, user_added: s.from == Section::Added };
+        let pos: HashMap<ItemId, u32> = self.context_items.iter().enumerate().map(|(i, it)| (it.id, i as u32)).collect();
+        let context = |i: &QueueItem| QueueEntry { track_id: i.track.id, user_added: false, context_pos: pos.get(&i.id).copied() };
+        let entry = |s: &Slot| match s.from {
+            Section::Added => QueueEntry { track_id: s.item.track.id, user_added: true, context_pos: None },
+            Section::Context => context(&s.item),
+        };
         let mut queue: Vec<QueueEntry> = self.history.iter().map(entry).collect();
         let idx = queue.len() as u32;
         queue.extend(self.current.iter().map(entry));
-        queue.extend(self.added.iter().map(|i| QueueEntry { track_id: i.track.id, user_added: true }));
-        queue.extend(self.upcoming.iter().map(|i| QueueEntry { track_id: i.track.id, user_added: false }));
+        queue.extend(self.added.iter().map(|i| QueueEntry { track_id: i.track.id, user_added: true, context_pos: None }));
+        queue.extend(self.upcoming.iter().map(context));
         PlayerStateDto {
             queue,
             idx,
@@ -433,12 +438,13 @@ impl Queue {
         q.repeat = dto.repeat;
         q.context = dto.context.clone();
         let idx = dto.idx as usize;
+        let mut context: Vec<(u32, QueueItem)> = Vec::new();
         for (i, entry) in dto.queue.iter().enumerate() {
             let Some(track) = by_id.get(&entry.track_id) else { continue };
             let item = q.item((*track).clone());
             let from = if entry.user_added { Section::Added } else { Section::Context };
             if from == Section::Context {
-                q.context_items.push(item.clone());
+                context.push((entry.context_pos.unwrap_or(u32::MAX), item.clone()));
             }
             if i < idx {
                 q.history.push(Slot { item, from });
@@ -450,6 +456,9 @@ impl Queue {
                 q.upcoming.push(item);
             }
         }
+        // Stable: entries saved before context_pos existed keep their queue order.
+        context.sort_by_key(|(p, _)| *p);
+        q.context_items = context.into_iter().map(|(_, it)| it).collect();
         if q.current.is_none() {
             q.advance(Advance::User);
         }
@@ -779,6 +788,18 @@ pub(crate) mod tests {
         assert_eq!(titles(back.upcoming()), ["Lagu 3", "Lagu 4"]);
         assert_eq!(back.repeat(), RepeatMode::All);
         assert!(back.has_previous());
+    }
+
+    #[test]
+    fn shuffled_queue_unshuffles_after_a_reload() {
+        let mut q = Queue::new(42);
+        q.play_now(tracks(8), 0, ctx());
+        q.set_shuffle(true);
+        let back = Queue::from_dto(&q.to_dto(0, "d"), &tracks(8), 9);
+        assert_eq!(titles(back.upcoming()), titles(q.upcoming()), "the shuffled order is what plays next");
+        let mut back = back;
+        back.set_shuffle(false);
+        assert_eq!(titles(back.upcoming()), (2..=8).map(|i| format!("Lagu {i}")).collect::<Vec<_>>());
     }
 
     #[test]

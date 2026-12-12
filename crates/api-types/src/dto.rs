@@ -650,6 +650,10 @@ pub struct QueueEntry {
     pub track_id: TrackId,
     /// `true` for songs the user added ("Kamu tambahkan"), `false` for the context ("Berikutnya dari").
     pub user_added: bool,
+    /// Position in the context's original order, so a shuffled queue can be unshuffled
+    /// after a reload. Absent for user-added entries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context_pos: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
