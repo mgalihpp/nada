@@ -57,6 +57,8 @@ pub enum IconName {
     Sun,
     /// Speaker with a slash, for mute. Built from `volume` with a strike.
     VolumeOff,
+    /// Person with a check, for "following".
+    UserCheck,
 }
 
 impl IconName {
@@ -89,6 +91,7 @@ impl IconName {
             Right => "M9 6l6 6-6 6",
             Close => "M6 6l12 12M18 6 6 18",
             Sliders => "M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4",
+            UserCheck => "M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a8 8 0 0 1 16 0M16 11l2 2 4-4",
             User => "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
             Clock => "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
             Check => "M5 12.5l4.5 4.5L19 7",

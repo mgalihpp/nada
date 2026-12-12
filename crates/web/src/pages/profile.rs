@@ -106,10 +106,18 @@ fn Profile(profile: UserProfile) -> Element {
             (crate::format::count(s.following), "Mengikuti", "Mengikuti"),
         ]
     };
+    let stat = "flex items-center gap-1 hover:underline";
     let counts = rsx! {
-        button { r#type: "button", class: "hover:underline", onclick: move |_| list.set(Some(Follows::Followers)), "{crate::format::count(s.followers)} pengikut" }
-        " · "
-        button { r#type: "button", class: "hover:underline", onclick: move |_| list.set(Some(Follows::Following)), "{crate::format::count(s.following)} mengikuti" }
+        span { class: "inline-flex items-center gap-3",
+            button { r#type: "button", class: stat, title: "Pengikut", "aria-label": "{s.followers} pengikut", onclick: move |_| list.set(Some(Follows::Followers)),
+                crate::ui::icon::Icon { name: IconName::User, size: 16 }
+                "{crate::format::count(s.followers)}"
+            }
+            button { r#type: "button", class: stat, title: "Mengikuti", "aria-label": "{s.following} mengikuti", onclick: move |_| list.set(Some(Follows::Following)),
+                crate::ui::icon::Icon { name: IconName::UserCheck, size: 16 }
+                "{crate::format::count(s.following)}"
+            }
+        }
     };
     let action = if p.is_me {
         rsx! { Button { variant: Variant::Outline, small: true, icon: IconName::Edit, onclick: move |_| editing.set(true), "Edit profil" } }
@@ -137,8 +145,12 @@ fn Profile(profile: UserProfile) -> Element {
                 span { class: "hidden text-12 font-bold tracking-[.08em] lg:block", "PROFIL" }
                 h1 { class: "max-w-full truncate text-[calc(1.625rem*var(--text-scale))] font-extrabold lg:text-[calc(4.5rem*var(--text-scale))] lg:leading-[1.06] lg:tracking-[-0.03em]", "{user.display_name}" }
                 span { class: "text-13 text-ink-2 lg:hidden", {counts.clone()} }
-                span { class: "hidden text-14 lg:block",
-                    "@{user.username} · {crate::format::count(s.public_playlists)} playlist publik · "
+                span { class: "hidden items-center gap-3 text-14 lg:flex",
+                    "@{user.username}"
+                    span { class: "flex items-center gap-1", title: "Playlist publik", "aria-label": "{s.public_playlists} playlist publik",
+                        crate::ui::icon::Icon { name: IconName::Library, size: 16 }
+                        "{crate::format::count(s.public_playlists)}"
+                    }
                     {counts}
                 }
                 if let Some(bio) = p.bio.clone().filter(|b| !b.trim().is_empty()) {
