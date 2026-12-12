@@ -337,7 +337,7 @@ fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> 
                 }
             }
             div { class: "flex flex-col gap-2",
-                label { class: "text-13 font-semibold text-ink", r#for: "upload-lyrics", "Lirik (opsional, format LRC buat sinkron)" }
+                label { class: "text-13 font-semibold text-ink", r#for: "upload-lyrics", "Lirik (opsional, bisa diikuti waktu per baris)" }
                 textarea {
                     id: "upload-lyrics",
                     class: "h-28 w-full resize-y rounded-10 border bg-surface-1 p-3 font-mono text-13 text-ink placeholder:text-ink-3",

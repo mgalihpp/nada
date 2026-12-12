@@ -67,16 +67,16 @@ impl ApiError {
     /// Text to show the user, in the app's voice.
     pub fn message(&self) -> String {
         match self {
-            ApiError::Network => "Server nggak bisa dihubungi. Cek koneksi kamu.".into(),
+            ApiError::Network => "Nada nggak bisa tersambung. Cek koneksi kamu.".into(),
             ApiError::Status { detail, .. } if !detail.message.is_empty() => detail.message.clone(),
             ApiError::Status { status, .. } => match status {
                 404 => "Nggak ketemu.".into(),
                 403 => "Kamu nggak punya akses ke sini.".into(),
                 429 => "Terlalu sering. Coba lagi sebentar.".into(),
-                500.. => "Server lagi bermasalah. Coba lagi nanti.".into(),
+                500.. => "Nada lagi gangguan. Coba lagi nanti.".into(),
                 _ => "Ada yang salah. Coba lagi.".into(),
             },
-            ApiError::Decode(_) => "Respons server nggak dikenali.".into(),
+            ApiError::Decode(_) => "Ada yang nggak beres. Coba muat ulang halaman.".into(),
             ApiError::SessionEnded => "Sesi kamu habis. Masuk lagi, ya.".into(),
         }
     }
@@ -123,6 +123,6 @@ mod tests {
         assert!(e.is_not_found());
         assert_eq!(e.code(), "not_found");
         assert_eq!(e.message(), "Nggak ketemu.");
-        assert_eq!(ApiError::from_status(502, "Bad Gateway").message(), "Server lagi bermasalah. Coba lagi nanti.");
+        assert_eq!(ApiError::from_status(502, "Bad Gateway").message(), "Nada lagi gangguan. Coba lagi nanti.");
     }
 }

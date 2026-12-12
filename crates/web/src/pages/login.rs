@@ -75,7 +75,7 @@ pub fn LoginPage(next: String) -> Element {
                 }
                 Button { submit: true, full: true, loading: busy(), class: "h-[52px]! text-16! font-extrabold!", "Masuk" }
                 p { class: "hidden text-center text-12 leading-[18px] text-ink-3 lg:block",
-                    "Tekan Tab buat pindah kolom, Enter buat masuk. Pesan error dibacakan screen reader."
+                    "Tekan Tab buat pindah kolom, Enter buat masuk. Pesan kesalahan dibacakan otomatis."
                 }
             }
             p { class: "mt-auto mb-[34px] text-center text-14 text-ink-2 lg:hidden",

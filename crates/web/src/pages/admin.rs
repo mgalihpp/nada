@@ -397,7 +397,7 @@ fn CategoryForm(existing: Option<Category>, order: i32, on_close: EventHandler<b
         Dialog { title: if existing.is_some() { "Ubah kategori" } else { "Kategori baru" }, on_close: move |_| on_close.call(false),
             form { class: "mt-5 flex flex-col gap-4", onsubmit: submit, novalidate: true,
                 TextField { id: "cat-name", label: "Nama", value: name, autofocus: true, error: field_error(&errs, "name") }
-                TextField { id: "cat-slug", label: "Slug", value: slug, placeholder: "lofi-santai", error: field_error(&errs, "slug") }
+                TextField { id: "cat-slug", label: "Alamat kategori", value: slug, placeholder: "lofi-santai", error: field_error(&errs, "slug") }
                 TextField { id: "cat-desc", label: "Deskripsi (opsional)", value: description, placeholder: "Lagu buat nemenin patah hati", error: field_error(&errs, "description") }
                 div { class: "flex items-end gap-3",
                     div { class: "flex flex-1 flex-col gap-2",
@@ -450,7 +450,7 @@ fn Tracks() -> Element {
     let mut run = move |hidden: bool| {
         let raw = id.read().trim().to_string();
         let Ok(track) = raw.parse::<TrackId>() else {
-            error.set(Some("ID lagu harus berupa UUID, misalnya 01a2b3c4-....".into()));
+            error.set(Some("Kode lagu nggak valid. Salin ulang dari halaman lagu.".into()));
             return;
         };
         error.set(None);

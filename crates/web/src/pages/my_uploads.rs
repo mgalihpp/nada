@@ -415,7 +415,7 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
                     TextField { id: "track-edit-no", label: "No. lagu", value: track_no, kind: "number", error: field_error(&errs, "track_no") }
                 }
                 div { class: "flex flex-col gap-2",
-                    label { class: "text-13 font-semibold text-ink", r#for: "track-edit-lyrics", "Lirik (opsional, format LRC buat sinkron)" }
+                    label { class: "text-13 font-semibold text-ink", r#for: "track-edit-lyrics", "Lirik (opsional, bisa diikuti waktu per baris)" }
                     textarea {
                         id: "track-edit-lyrics",
                         class: "h-28 w-full resize-y rounded-10 border bg-surface-1 p-3 font-mono text-13 text-ink placeholder:text-ink-3",

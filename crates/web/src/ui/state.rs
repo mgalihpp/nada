@@ -55,7 +55,7 @@ pub fn ErrorState(
 ) -> Element {
     let body = match &error {
         Some(e) if !e.is_network() => e.message(),
-        _ => "Server lagi nggak bisa dihubungi. Lagu yang lagi diputar tetap jalan.".to_string(),
+        _ => "Nada lagi nggak bisa tersambung. Lagu yang lagi diputar tetap jalan.".to_string(),
     };
     rsx! {
         div { role: "alert",
