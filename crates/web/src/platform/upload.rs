@@ -9,7 +9,7 @@ use crate::api::ApiError;
 #[derive(Debug, Clone, PartialEq)]
 pub enum UploadEvent {
     Progress { sent: u64, total: u64 },
-    Done(Result<UploadStatus, ApiError>),
+    Done(Box<Result<UploadStatus, ApiError>>),
 }
 
 /// A file picked by the user, opaque outside the platform layer.
@@ -77,6 +77,23 @@ pub fn files_of_input(id: &str) -> Vec<PickedFile> {
     }
 }
 
+/// Files dropped on a drop zone.
+pub fn files_of_drop(e: &dioxus::prelude::DragData) -> Vec<PickedFile> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        e.downcast::<web_sys::DragEvent>()
+            .and_then(|d| d.data_transfer())
+            .and_then(|t| t.files())
+            .map(|l| files_from_list(&l))
+            .unwrap_or_default()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = e;
+        Vec::new()
+    }
+}
+
 /// PUTs the file to `/uploads/{id}/file` with the current access token.
 pub fn put_file(id: UploadId, file: &PickedFile, tx: UnboundedSender<UploadEvent>) -> Option<UploadHandle> {
     #[cfg(target_arch = "wasm32")]
@@ -112,14 +129,14 @@ pub fn put_file(id: UploadId, file: &PickedFile, tx: UnboundedSender<UploadEvent
             } else {
                 Err(ApiError::from_status(status, &body))
             };
-            let _ = t.unbounded_send(UploadEvent::Done(result));
+            let _ = t.unbounded_send(UploadEvent::Done(Box::new(result)));
         });
         xhr.add_event_listener_with_callback("load", done.as_ref().unchecked_ref()).ok()?;
         closures.push(done);
 
         let t = tx;
         let failed = Closure::<dyn FnMut(web_sys::Event)>::new(move |_| {
-            let _ = t.unbounded_send(UploadEvent::Done(Err(ApiError::Network)));
+            let _ = t.unbounded_send(UploadEvent::Done(Box::new(Err(ApiError::Network))));
         });
         xhr.add_event_listener_with_callback("error", failed.as_ref().unchecked_ref()).ok()?;
         xhr.add_event_listener_with_callback("abort", failed.as_ref().unchecked_ref()).ok()?;

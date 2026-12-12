@@ -33,7 +33,7 @@ web-sys = { version = "0.3", features = [
   "EventTarget", "AddEventListenerOptions", "Headers", "Request", "RequestInit", "RequestMode", "RequestCredentials",
   "Response", "MediaQueryList", "MediaQueryListEvent", "DomRect", "Location", "History", "ScrollRestoration",
   "TimeRanges", "MediaError", "ServiceWorkerContainer", "ServiceWorkerRegistration", "VisibilityState",
-  "Performance", "Url", "UrlSearchParams", "Cache", "CacheStorage", "CacheQueryOptions",
+  "Performance", "Url", "UrlSearchParams", "Cache", "CacheStorage", "CacheQueryOptions", "DragEvent", "DataTransfer",
 ] }
 
 [features]

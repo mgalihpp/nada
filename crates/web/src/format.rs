@@ -39,7 +39,7 @@ pub fn count(n: i64) -> String {
     let digits = n.unsigned_abs().to_string();
     let mut out = String::new();
     for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i) % 3 == 0 {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
             out.push('.');
         }
         out.push(c);
@@ -66,9 +66,34 @@ pub fn songs(n: i64) -> String {
     format!("{} lagu", count(n))
 }
 
+/// `8,4 MB`, `640 KB`: file sizes as the upload screen shows them.
+pub fn bytes(n: u64) -> String {
+    const MB: f64 = 1024.0 * 1024.0;
+    if (n as f64) < MB {
+        format!("{} KB", (n as f64 / 1024.0).ceil() as u64)
+    } else {
+        format!("{:.1} MB", n as f64 / MB).replace('.', ",")
+    }
+}
+
+/// `12 dtk lagi`, `3 mnt lagi`: time left for a transfer.
+pub fn eta(seconds: f64) -> String {
+    let s = seconds.max(1.0).ceil() as u64;
+    if s < 60 { format!("{s} dtk lagi") } else { format!("{} mnt lagi", s.div_ceil(60)) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sizes_and_eta() {
+        assert_eq!(bytes(8_808_038), "8,4 MB");
+        assert_eq!(bytes(1_000), "1 KB");
+        assert_eq!(eta(11.2), "12 dtk lagi");
+        assert_eq!(eta(61.0), "2 mnt lagi");
+        assert_eq!(eta(0.0), "1 dtk lagi");
+    }
 
     #[test]
     fn durations() {

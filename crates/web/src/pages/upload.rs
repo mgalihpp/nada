@@ -1,12 +1,382 @@
-//! Unggah lagu. Stub: the screen builder fills this in.
+//! Upload lagu (D11 desktop, M19 mobile). Files go into the app-wide `Uploads` queue, so they
+//! keep uploading while the user browses. Desktop shows the list and the selected file's details
+//! side by side; mobile shows the list first and the details after "Lanjut isi detail".
 
+use api_types::{Category, FieldError, Visibility};
 use dioxus::prelude::*;
 
+use crate::routes::Route;
+use crate::ui::a_controls::Switch;
+use crate::ui::button::{Button, Variant};
+use crate::ui::cover::{Art, Cover};
+use crate::ui::icon::{Icon, IconName};
 use crate::ui::page::PageHeading;
+use crate::uploads::{Details, Item, Phase, Uploads, lyrics_synced};
+
+const FILE_INPUT: &str = "upload-files";
+const COVER_INPUT: &str = "upload-cover";
+const ACCEPT: &str = ".mp3,.m4a,.flac,.wav,.ogg,audio/*";
+
+fn field_error(errs: &[FieldError], field: &str) -> Option<String> {
+    errs.iter().find(|e| e.field == field).map(|e| e.message.clone())
+}
 
 #[component]
 pub fn UploadPage() -> Element {
+    let uploads = use_context::<Uploads>();
+    let items = uploads.items();
+    let mut errors = use_signal(Vec::<(u64, Vec<FieldError>)>::new);
+    let mut mobile_details = use_signal(|| false);
+    let categories = use_resource(|| async { crate::api::catalog::categories().await.unwrap_or_default() });
+    let categories = categories.read().clone().unwrap_or_default();
+
+    let pending = items.iter().filter(|i| i.phase.awaiting_details()).count();
+    let sending = items.iter().any(|i| matches!(i.phase, Phase::Sending { .. }));
+    let selected = uploads.selected().filter(|i| i.phase.awaiting_details());
+    let finished = items.iter().any(|i| i.phase.finished());
+
+    let pick = move |_| uploads.add(crate::platform::upload::files_of_input(FILE_INPUT));
+    let save = move |_| {
+        let blocked = uploads.save_all();
+        if let Some((key, _)) = blocked.first() {
+            uploads.select(*key);
+        } else {
+            mobile_details.set(false);
+        }
+        errors.set(blocked);
+    };
+    let cancel_all = move |_| {
+        for item in uploads.items().into_iter().filter(|i| i.phase.awaiting_details()) {
+            uploads.cancel(item.key);
+        }
+        mobile_details.set(false);
+    };
+    let save_label = if pending > 0 { format!("Simpan {pending} lagu") } else { "Simpan".to_string() };
+    let file_input = rsx! {
+        input { id: FILE_INPUT, r#type: "file", multiple: true, accept: ACCEPT, class: "sr-only", onchange: pick }
+    };
+
     rsx! {
-        PageHeading { title: "Unggah lagu", subtitle: "Seret file audio ke sini atau pilih dari perangkat." }
+        div { class: "flex flex-col lg:min-h-full",
+            PageHeading { title: "Upload lagu" }
+            div { class: "grid flex-1 grid-cols-1 gap-6 px-4 pb-8 lg:grid-cols-2 lg:px-8",
+                // List: always on desktop, hidden on mobile while the details are open.
+                div { class: if mobile_details() { "hidden flex-col gap-3 lg:flex" } else { "flex flex-col gap-3" },
+                    {file_input}
+                    DropZone {}
+                    if items.is_empty() {
+                        p { class: "py-6 text-center text-14 text-ink-2", "Belum ada file. Lagu baru otomatis privat sampai kamu ubah." }
+                    }
+                    for item in items.iter() {
+                        FileRow { key: "{item.key}", item: item.clone(), selected: selected.as_ref().is_some_and(|s| s.key == item.key) }
+                    }
+                    if finished {
+                        div { class: "flex items-center justify-between pt-1 text-13",
+                            Link { to: Route::MyUploads {}, class: "font-semibold text-amber hover:underline", "Lihat di Upload kamu" }
+                            button { class: "press text-ink-2 hover:text-ink", onclick: move |_| uploads.clear_finished(), "Bersihkan yang selesai" }
+                        }
+                    }
+                    if pending > 0 {
+                        div { class: "sticky bottom-[calc(var(--mobile-chrome,0px)+12px)] mt-2 lg:hidden",
+                            Button { full: true, onclick: move |_| mobile_details.set(true), "Lanjut isi detail" }
+                        }
+                    }
+                }
+                // Details of the selected file.
+                div { class: if mobile_details() { "flex flex-col gap-4" } else { "hidden flex-col gap-4 lg:flex" },
+                    if mobile_details() {
+                        div { class: "flex items-center gap-2 lg:hidden",
+                            button {
+                                class: "press flex size-10 items-center justify-center rounded-full text-ink",
+                                "aria-label": "Kembali ke daftar file",
+                                onclick: move |_| mobile_details.set(false),
+                                Icon { name: IconName::Back, size: 22 }
+                            }
+                            h2 { class: "text-18 font-bold text-ink", "Isi judul & sampul" }
+                        }
+                    }
+                    if let (Some(item), true) = (selected.as_ref(), pending > 1) {
+                        FilePicker { items: items.clone(), current: item.key }
+                    }
+                    match selected {
+                        Some(item) => {
+                            let errs = errors.read().iter().find(|(k, _)| *k == item.key).map(|(_, e)| e.clone()).unwrap_or_default();
+                            rsx! {
+                                DetailsForm { key: "{item.key}", item, categories: categories.clone(), errs }
+                            }
+                        }
+                        None => rsx! {
+                            div { class: "flex flex-1 items-center justify-center rounded-16 border border-line p-8 text-center text-14 text-ink-2",
+                                if items.is_empty() { "Pilih file lagu dulu, detailnya diisi di sini." } else { "Pilih file di daftar buat isi detailnya." }
+                            }
+                        },
+                    }
+                    if pending > 0 {
+                        div { class: "mt-auto flex justify-end gap-2.5 pt-2",
+                            Button { variant: Variant::Outline, onclick: cancel_all, "Batal" }
+                            Button { disabled: sending, onclick: save, "{save_label}" }
+                        }
+                        if sending {
+                            p { class: "text-right text-12 text-ink-2", "Tunggu upload selesai dulu ya." }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// D11 dashed drop target; on mobile (M19) a plain "Pilih file lagu" button.
+#[component]
+fn DropZone() -> Element {
+    let uploads = use_context::<Uploads>();
+    let mut over = use_signal(|| false);
+    rsx! {
+        div {
+            class: "hidden h-[180px] flex-col items-center justify-center gap-1.5 rounded-16 border-2 border-dashed text-center transition-colors lg:flex",
+            class: if over() { "border-amber bg-amber-dark" } else { "border-line bg-surface-1" },
+            ondragover: move |e| {
+                e.prevent_default();
+                over.set(true);
+            },
+            ondragleave: move |_| over.set(false),
+            ondrop: move |e| {
+                e.prevent_default();
+                over.set(false);
+                uploads.add(crate::platform::upload::files_of_drop(&e.data()));
+            },
+            Icon { name: IconName::Upload, size: 28, class: "text-amber" }
+            span { class: "text-16 font-bold text-ink", "Seret file lagu ke sini" }
+            span { class: "text-13 text-ink-2", "atau" }
+            label { r#for: FILE_INPUT, class: "cursor-pointer text-14 font-bold text-amber hover:underline", "pilih dari komputer" }
+            span { class: "mt-1 text-12 text-ink-3", "MP3, M4A, FLAC, WAV, OGG · maks 100 MB" }
+        }
+        div { class: "flex flex-col gap-2 lg:hidden",
+            label {
+                r#for: FILE_INPUT,
+                class: "press flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-amber font-bold text-night",
+                Icon { name: IconName::Upload, size: 20 }
+                "Pilih file lagu"
+            }
+            span { class: "text-center text-12 text-ink-2", "MP3, M4A, FLAC, WAV, OGG · maks 100 MB" }
+        }
+    }
+}
+
+fn status_text(item: &Item) -> (String, &'static str) {
+    match &item.phase {
+        Phase::Rejected(why) => (why.clone(), "text-danger"),
+        Phase::Sending { sent, total } => {
+            let pct = if *total == 0 { 0 } else { sent * 100 / total };
+            let eta = Uploads::eta(item).map(|s| format!(" · {}", crate::format::eta(s))).unwrap_or_default();
+            (format!("{pct}%{eta}"), "text-ink-2")
+        }
+        Phase::Uploaded => ("Siap".into(), "text-success"),
+        Phase::Saving => ("Menyimpan…".into(), "text-ink-2"),
+        Phase::Processing => ("Lagi diproses…".into(), "text-amber"),
+        Phase::Ready(_) => ("Siap diputar".into(), "text-success"),
+        Phase::Failed(why) => (why.clone(), "text-danger"),
+    }
+}
+
+#[component]
+fn FileRow(item: Item, selected: bool) -> Element {
+    let uploads = use_context::<Uploads>();
+    let key = item.key;
+    let (status, tone) = status_text(&item);
+    let (width, bar) = match &item.phase {
+        Phase::Sending { sent, total } if *total > 0 => (*sent as f64 * 100.0 / *total as f64, "bg-amber"),
+        Phase::Sending { .. } => (0.0, "bg-amber"),
+        Phase::Rejected(_) | Phase::Failed(_) => (100.0, "bg-danger"),
+        Phase::Processing | Phase::Saving => (100.0, "bg-amber animate-pulse"),
+        _ => (100.0, "bg-success"),
+    };
+    let selectable = item.phase.awaiting_details();
+    let size = crate::format::bytes(item.size);
+    let close_label = if item.phase.finished() { "Hapus dari daftar" } else { "Batalkan upload" };
+    rsx! {
+        div {
+            class: "flex flex-col gap-2.5 rounded-12 border bg-surface-2 p-3.5",
+            class: if selected { "border-amber" } else { "border-line" },
+            class: if selectable { "cursor-pointer" } else { "" },
+            onclick: move |_| {
+                if selectable {
+                    uploads.select(key);
+                }
+            },
+            div { class: "flex items-center gap-3",
+                Icon { name: IconName::Note, size: 20, class: "flex-none text-ink-2" }
+                div { class: "min-w-0 flex-1",
+                    p { class: "truncate text-14 font-semibold text-ink", "{item.name}" }
+                    p { class: "text-12",
+                        span { class: "text-ink-2", "{size} · " }
+                        span { class: tone, "{status}" }
+                    }
+                }
+                if matches!(item.phase, Phase::Failed(_)) && item.upload.is_some() {
+                    Button { small: true, variant: Variant::Outline, onclick: move |e: MouseEvent| {
+                        e.stop_propagation();
+                        uploads.retry(key);
+                    }, "Coba lagi" }
+                }
+                button {
+                    class: "press flex size-8 flex-none items-center justify-center rounded-full text-ink-2 hover:text-ink",
+                    "aria-label": "{close_label} {item.name}",
+                    onclick: move |e| {
+                        e.stop_propagation();
+                        uploads.cancel(key);
+                    },
+                    Icon { name: IconName::Close, size: 18 }
+                }
+            }
+            div { class: "h-1 w-full overflow-hidden rounded-full bg-surface-3",
+                div { class: "h-full rounded-full transition-[width] duration-300 {bar}", style: "width: {width:.0}%" }
+            }
+        }
+    }
+}
+
+/// With several files waiting, lets mobile users switch files without going back to the list.
+#[component]
+fn FilePicker(items: Vec<Item>, current: u64) -> Element {
+    let uploads = use_context::<Uploads>();
+    rsx! {
+        div { class: "flex gap-2 overflow-x-auto lg:hidden",
+            for item in items.into_iter().filter(|i| i.phase.awaiting_details()) {
+                button {
+                    key: "{item.key}",
+                    class: "press h-9 max-w-48 flex-none truncate rounded-full px-4 text-13 font-semibold",
+                    class: if item.key == current { "bg-ink text-night" } else { "bg-surface-2 text-ink" },
+                    onclick: move |_| uploads.select(item.key),
+                    "{item.details.title}"
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> Element {
+    let uploads = use_context::<Uploads>();
+    let key = item.key;
+    let d = item.details.clone();
+    let title = use_signal(|| d.title.clone());
+    let artist = use_signal(|| d.artist.clone());
+    let album = use_signal(|| d.album.clone());
+    let mut category = use_signal(|| d.category.clone());
+    let track_no = use_signal(|| d.track_no.clone());
+    let mut lyrics = use_signal(|| d.lyrics.clone());
+    let mut public = use_signal(|| d.visibility == Visibility::Public);
+    let mut rights = use_signal(|| d.rights);
+
+    use_effect(move || {
+        uploads.set_details(
+            key,
+            Details {
+                title: title(),
+                artist: artist(),
+                album: album(),
+                category: category(),
+                track_no: track_no(),
+                lyrics: lyrics(),
+                visibility: if public() { Visibility::Public } else { Visibility::Private },
+                rights: rights(),
+            },
+        );
+    });
+
+    let pick_cover = move |_| {
+        if let Some(file) = crate::platform::upload::files_of_input(COVER_INPUT).into_iter().next() {
+            uploads.set_cover(key, file);
+        }
+    };
+    let art = match &item.cover_url {
+        Some(url) => Art::Image { small: url.clone(), medium: url.clone(), large: url.clone() },
+        None => Art::Placeholder(key),
+    };
+    let lyrics_error = field_error(&errs, "lyrics_lrc");
+    let rights_error = field_error(&errs, "rights_confirmed");
+    let lyric_hint = match lyrics_synced(&lyrics()) {
+        Some(true) => Some(("Lirik bakal sinkron sama lagu.", "text-success")),
+        Some(false) => Some(("Nggak ada timestamp, lirik tampil sebagai teks biasa.", "text-ink-2")),
+        None => None,
+    };
+    rsx! {
+        div { class: "flex flex-col gap-4",
+            div { class: "flex gap-4",
+                div { class: "relative flex flex-none self-start",
+                    Cover { art, size: 300, class: "size-28 rounded-10! lg:size-32" }
+                    label {
+                        class: "press absolute right-1.5 bottom-1.5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-night/80 text-ink focus-within:ring-2 focus-within:ring-amber",
+                        title: "Pilih sampul",
+                        input { id: COVER_INPUT, r#type: "file", class: "sr-only", accept: "image/jpeg,image/png,image/webp", "aria-label": "Pilih sampul", disabled: item.upload.is_none(), onchange: pick_cover }
+                        Icon { name: IconName::Image, size: 18 }
+                    }
+                }
+                div { class: "flex flex-1 flex-col gap-3",
+                    crate::ui::a_auth::TextField { id: "upload-title", label: "Judul", value: title, error: field_error(&errs, "title") }
+                    crate::ui::a_auth::TextField { id: "upload-artist", label: "Artis", value: artist, placeholder: "Kosongin kalau kamu sendiri", error: field_error(&errs, "artist") }
+                }
+            }
+            div { class: "grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_96px]",
+                div { class: "flex flex-col gap-2",
+                    label { class: "text-13 font-semibold text-ink", r#for: "upload-cat", "Kategori" }
+                    select {
+                        id: "upload-cat",
+                        class: "h-12 w-full rounded-10 border border-line bg-surface-2 px-3 text-15 text-ink",
+                        onchange: move |e| category.set(e.value()),
+                        option { value: "", selected: category().is_empty(), "Pilih kategori" }
+                        for c in categories.iter() {
+                            option { key: "{c.slug}", value: "{c.slug}", selected: category() == c.slug, "{c.name}" }
+                        }
+                    }
+                }
+                crate::ui::a_auth::TextField { id: "upload-album", label: "Album", value: album, error: field_error(&errs, "album") }
+                div { class: "col-span-2 sm:col-span-1",
+                    crate::ui::a_auth::TextField { id: "upload-no", label: "No. lagu", value: track_no, kind: "number", error: field_error(&errs, "track_no") }
+                }
+            }
+            div { class: "flex flex-col gap-2",
+                label { class: "text-13 font-semibold text-ink", r#for: "upload-lyrics", "Lirik (opsional, format LRC buat sinkron)" }
+                textarea {
+                    id: "upload-lyrics",
+                    class: "h-28 w-full resize-y rounded-10 border bg-surface-1 p-3 font-mono text-13 text-ink placeholder:text-ink-3",
+                    class: if lyrics_error.is_some() { "border-danger" } else { "border-line" },
+                    placeholder: "[00:12.40] Lampu jalan mulai nyala satu-satu",
+                    spellcheck: "false",
+                    value: "{lyrics}",
+                    oninput: move |e| lyrics.set(e.value()),
+                }
+                if let Some(err) = lyrics_error.clone() {
+                    span { class: "text-12 text-danger", role: "alert", "{err}" }
+                } else if let Some((hint, tone)) = lyric_hint {
+                    span { class: "text-12 {tone}", "{hint}" }
+                }
+            }
+            div { class: "flex items-center justify-between gap-4 text-14",
+                div { class: "flex flex-col",
+                    span { class: "font-semibold text-ink", "Publik" }
+                    span { class: "text-12 text-ink-2",
+                        if public() { "Semua pengguna Nada bisa nemu lagu ini" } else { "Cuma kamu yang bisa dengerin" }
+                    }
+                }
+                Switch { label: "Publik", on: public(), onchange: move |v| public.set(v) }
+            }
+            if public() {
+                label { class: "flex cursor-pointer items-start gap-3 rounded-10 bg-amber-dark p-3 text-14 text-amber-soft",
+                    input {
+                        r#type: "checkbox",
+                        class: "mt-0.5 size-5 flex-none accent-amber",
+                        checked: rights(),
+                        "aria-invalid": rights_error.is_some(),
+                        onchange: move |e| rights.set(e.checked()),
+                    }
+                    span { "Saya pemilik hak lagu ini, atau punya izin buat membagikannya ke semua pengguna Nada." }
+                }
+                if let Some(err) = rights_error.clone() {
+                    span { class: "text-12 text-danger", role: "alert", "{err}" }
+                }
+            }
+        }
     }
 }

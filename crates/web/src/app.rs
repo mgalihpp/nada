@@ -20,7 +20,8 @@ pub fn App() -> Element {
     let toaster = Toaster::provide();
     let session = Session::provide();
     let prefs = Prefs::provide();
-    Store::provide(toaster);
+    let store = Store::provide(toaster);
+    crate::uploads::Uploads::provide(store, toaster);
     Ui::provide();
     Player::provide(prefs, session, toaster);
     use_hook(dom::register_service_worker);
