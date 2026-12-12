@@ -2421,6 +2421,11 @@
       grid-template-columns: 520px 1fr;
     }
   }
+  .lg\:grid-cols-\[minmax\(0\,3fr\)_minmax\(0\,2fr\)\] {
+    @media (width >= 64rem) {
+      grid-template-columns: minmax(0,3fr) minmax(0,2fr);
+    }
+  }
   .lg\:grid-cols-\[repeat\(auto-fill\,minmax\(152px\,1fr\)\)\] {
     @media (width >= 64rem) {
       grid-template-columns: repeat(auto-fill,minmax(152px,1fr));
