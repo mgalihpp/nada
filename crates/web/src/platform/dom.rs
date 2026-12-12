@@ -310,6 +310,115 @@ pub fn install_touch_feedback() -> Listener {
     }
 }
 
+/// Keeps forms above the on-screen keyboard, bound once for the app's lifetime.
+///
+/// - Adds `interactive-widget=resizes-content` to the viewport meta, so Android Chrome shrinks
+///   the layout when the keyboard opens instead of drawing over it.
+/// - Writes the keyboard height to `--kb` on `<html>`. iOS Safari ignores
+///   `interactive-widget` and draws the keyboard over `fixed` elements, so sheets and dialogs
+///   lift themselves by `--kb` (see `ui::overlay`).
+/// - When a field takes focus, scrolls its form into view with the submit button visible.
+///   If the form is taller than the space above the keyboard, the field comes first.
+pub fn install_keyboard_aware() -> Listener {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use std::cell::Cell;
+        use std::rc::Rc;
+        use wasm_bindgen::JsCast;
+
+        const EDITABLE: &str = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=file]), textarea, select, [contenteditable=true]";
+        const MARGIN: f64 = 16.0;
+
+        let doc = window().document().expect("document");
+        if let Ok(Some(meta)) = doc.query_selector("meta[name=viewport]") {
+            let content = meta.get_attribute("content").unwrap_or_default();
+            if !content.contains("interactive-widget") {
+                let _ = meta.set_attribute("content", &format!("{content}, interactive-widget=resizes-content"));
+            }
+        }
+
+        fn keyboard_inset() -> f64 {
+            let win = window();
+            let Some(vv) = win.visual_viewport() else { return 0.0 };
+            let inner = win.inner_height().ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
+            (inner - vv.height() - vv.offset_top()).max(0.0)
+        }
+
+        fn set_inset() {
+            let inset = keyboard_inset();
+            if let Some(root) = window().document().and_then(|d| d.document_element()) {
+                let style = root.unchecked_into::<web_sys::HtmlElement>().style();
+                if inset > 1.0 {
+                    let _ = style.set_property("--kb", &format!("{inset:.0}px"));
+                } else {
+                    let _ = style.remove_property("--kb");
+                }
+            }
+        }
+
+        fn reveal_active() {
+            let win = window();
+            let Some(el) = win.document().and_then(|d| d.active_element()) else { return };
+            if !el.matches(EDITABLE).unwrap_or(false) {
+                return;
+            }
+            let visible = win
+                .visual_viewport()
+                .map(|vv| vv.height())
+                .or_else(|| win.inner_height().ok().and_then(|v| v.as_f64()))
+                .unwrap_or(0.0);
+            let scroll = |target: &web_sys::Element, block: web_sys::ScrollLogicalPosition| {
+                let opts = web_sys::ScrollIntoViewOptions::new();
+                opts.set_block(block);
+                opts.set_behavior(web_sys::ScrollBehavior::Smooth);
+                target.scroll_into_view_with_scroll_into_view_options(&opts);
+            };
+            match el.closest("form").ok().flatten() {
+                // The whole form fits: bring its bottom (the submit button) above the keyboard.
+                Some(form) if form.get_bounding_client_rect().height() + MARGIN * 2.0 <= visible => {
+                    scroll(&form, web_sys::ScrollLogicalPosition::End)
+                }
+                _ => scroll(&el, web_sys::ScrollLogicalPosition::Center),
+            }
+        }
+
+        let timer: Rc<Cell<i32>> = Rc::new(Cell::new(0));
+        let schedule = {
+            let timer = timer.clone();
+            move |delay: i32| {
+                let win = window();
+                win.clear_timeout_with_handle(timer.get());
+                let cb = wasm_bindgen::closure::Closure::once_into_js(reveal_active);
+                let id = win.set_timeout_with_callback_and_timeout_and_arguments_0(cb.unchecked_ref(), delay).unwrap_or(0);
+                timer.set(id);
+            }
+        };
+
+        let mut inner = Vec::new();
+        let on_focus = schedule.clone();
+        inner.push(listen(doc.clone().into(), "focusin", move |ev| {
+            let editable = ev.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()).is_some_and(|el| el.matches(EDITABLE).unwrap_or(false));
+            if editable {
+                // Wait for the keyboard to finish opening.
+                on_focus(350);
+            }
+        }));
+        if let Some(vv) = window().visual_viewport() {
+            let on_resize = schedule.clone();
+            inner.push(listen(vv.clone().into(), "resize", move |_| {
+                set_inset();
+                on_resize(50);
+            }));
+            inner.push(listen(vv.into(), "scroll", |_| set_inset()));
+        }
+        Listener { _inner: inner }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        Listener {}
+    }
+}
+
 /// Copies text to the clipboard. Returns false when the browser refuses.
 pub async fn copy_text(text: &str) -> bool {
     #[cfg(target_arch = "wasm32")]

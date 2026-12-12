@@ -154,9 +154,10 @@ pub fn row_offset(index: usize, drag: Option<Drag>, row_h: f64, len: usize) -> f
     }
 }
 
-/// Inline style for a row of a list being reordered.
+/// Inline style for a row of a list being reordered. Never empty at rest: Dioxus keeps the old
+/// inline style when `style` becomes `""`, which would leave a dropped row shifted.
 pub fn row_style(index: usize, drag: Option<Drag>, row_h: f64, len: usize) -> String {
-    let Some(d) = drag else { return String::new() };
+    let Some(d) = drag else { return "transform:none".to_string() };
     let y = row_offset(index, Some(d), row_h, len);
     if index == d.from {
         format!("transform:translateY({y}px);transition:none;position:relative;z-index:5")

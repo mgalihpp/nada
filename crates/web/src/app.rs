@@ -26,6 +26,7 @@ pub fn App() -> Element {
     Player::provide(prefs, session, toaster);
     use_hook(dom::register_service_worker);
     use_hook(|| std::rc::Rc::new(dom::install_touch_feedback()));
+    use_hook(|| std::rc::Rc::new(dom::install_keyboard_aware()));
 
     // Server settings replace the local copy once per sign-in.
     let mut synced_for = use_signal(|| None::<api_types::UserId>);

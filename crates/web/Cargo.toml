@@ -34,6 +34,7 @@ web-sys = { version = "0.3", features = [
   "Response", "MediaQueryList", "MediaQueryListEvent", "DomRect", "Location", "History", "ScrollRestoration",
   "TimeRanges", "MediaError", "ServiceWorkerContainer", "ServiceWorkerRegistration", "VisibilityState",
   "Performance", "Url", "UrlSearchParams", "Cache", "CacheStorage", "CacheQueryOptions", "DragEvent", "DataTransfer", "ResizeObserver",
+  "VisualViewport", "ScrollIntoViewOptions", "ScrollLogicalPosition", "ScrollBehavior",
 ] }
 
 [features]

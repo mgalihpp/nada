@@ -581,6 +581,17 @@
   .vinyl.spinning {
     animation-play-state: running;
   }
+  /* After a side swipe the next record slides in from `--cover-from` (set inline). */
+  @keyframes nada-cover-in {
+    from {
+      transform: translate3d(var(--cover-from, 70%), 0, 0);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
   /* Grooves and a sheen over the art; the sheen does not spin, so the record seems to turn
      under a light. */
   .vinyl-grooves {
