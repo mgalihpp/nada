@@ -1,5 +1,6 @@
 //! Full player: D10 on desktop (F or a click on the cover; Esc exits), M13 on mobile. One
-//! component, laid out by breakpoint. On the cover: double tap likes, swipe left/right skips,
+//! component with the same parts everywhere (spinning record, actions, pull to close), laid out
+//! by breakpoint. On the cover: double tap likes, swipe left/right skips,
 //! swipe down closes, swipe up opens the lyrics.
 
 use dioxus::prelude::*;
@@ -47,6 +48,7 @@ pub fn FullPlayer() -> Element {
     let tabs = [(FullView::Cover, "Sampul"), (FullView::Lyrics, "Lirik"), (FullView::Queue, "Antrean")];
     let t_like = t.clone();
     let t_menu = t.clone();
+    let t_share = t.clone();
     let root_move = if closing() {
         "transform: translate3d(0, 100%, 0);".to_string()
     } else {
@@ -60,12 +62,12 @@ pub fn FullPlayer() -> Element {
             role: "dialog",
             "aria-modal": "true",
             "aria-label": "Pemutar layar penuh",
-            // Drag handle (phones), part of the pull-down area with the header.
-            div { class: "flex h-3 flex-none touch-none items-end justify-center lg:hidden", "aria-hidden": "true",
+            // Drag handle, part of the pull-down area with the header (finger or mouse).
+            div { class: "flex h-3 flex-none touch-none items-end justify-center lg:h-4", "aria-hidden": "true",
                 span { class: "h-1 w-9 rounded-full bg-white/30" }
             }
             header {
-                class: "flex h-16 flex-none touch-pan-x items-center gap-2 px-2 lg:h-20 lg:px-8",
+                class: "relative z-10 flex h-16 flex-none touch-pan-x items-center gap-2 px-2 lg:h-20 lg:px-8",
                 onpointerdown: move |e| pull.down(&e),
                 onpointermove: move |e| pull.moved(&e),
                 onpointerup: move |e| {
@@ -103,19 +105,19 @@ pub fn FullPlayer() -> Element {
                 IconButton {
                     icon: IconName::More,
                     label: "Opsi lagu",
-                    class: "text-ink lg:hidden",
+                    class: "text-ink",
                     onclick: move |_| ui.song_menu(vec![t_menu.clone()], None, None),
                 }
             }
-            div { class: "grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[520px_1fr] lg:gap-12 lg:px-16 lg:pb-10",
+            div { class: "grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,480px)_1fr] lg:gap-16 lg:px-16 lg:pb-8 xl:grid-cols-[minmax(0,520px)_1fr]",
                 // Left column on desktop; the whole screen on mobile when showing the cover.
                 div {
-                    class: "min-h-0 flex-col justify-center px-6 pb-6 lg:flex lg:px-0",
+                    class: "scroll-thin min-h-0 flex-col justify-center-safe overflow-y-auto px-6 pb-6 lg:flex lg:px-0 lg:py-4",
                     class: if view == FullView::Cover { "flex" } else { "hidden" },
                     CoverStage { track: t.clone(), on_close: close }
                     div { class: "mt-6 flex items-center gap-3",
                         div { class: "min-w-0 flex-1",
-                            h2 { class: "truncate text-22 font-extrabold lg:text-32", "{t.title}" }
+                            h2 { class: "truncate text-22 font-extrabold lg:line-clamp-2 lg:whitespace-normal lg:break-words lg:text-28 lg:leading-tight", title: "{t.title}", "{t.title}" }
                             p { class: "truncate text-16 text-ink-2 lg:text-18", "{t.artist.name}" }
                         }
                         IconButton {
@@ -139,16 +141,17 @@ pub fn FullPlayer() -> Element {
                     div { class: "mt-4",
                         Transport { sizes: (48, 56, 72), large: true }
                     }
-                    div { class: "mt-6 flex items-center justify-between lg:hidden",
-                        IconButton { icon: IconName::Share, label: "Bagikan", class: "text-ink-2", onclick: move |_| ui.song_menu(vec![t.clone()], None, None) }
+                    div { class: "mt-6 flex items-center justify-between",
+                        IconButton { icon: IconName::Share, label: "Bagikan", class: "text-ink-2", onclick: move |_| ui.song_menu(vec![t_share.clone()], None, None) }
                         IconButton { icon: IconName::Lyrics, label: "Lirik", class: "text-ink-2", onclick: move |_| set_view(FullView::Lyrics) }
                         IconButton { icon: IconName::Queue, label: "Antrean", class: "text-ink-2", onclick: move |_| set_view(FullView::Queue) }
                     }
                     p { class: "mt-4 text-center text-12 text-ink-3 lg:hidden", "Geser ke atas buat lirik" }
+                    p { class: "mt-4 hidden text-center text-12 text-ink-3 lg:block", "Seret sampul ke kiri atau kanan buat ganti lagu, ke bawah buat nutup" }
                 }
                 // Right column on desktop; replaces the cover on mobile.
                 div {
-                    class: "scroll-thin min-h-0 overflow-y-auto lg:block",
+                    class: "scroll-thin min-h-0 overflow-y-auto lg:block lg:rounded-20 lg:bg-white/[.04] lg:p-6",
                     class: if view == FullView::Cover { "hidden" } else { "block" },
                     if view == FullView::Queue {
                         div { class: "flex items-center justify-between px-4 lg:hidden",
@@ -187,7 +190,7 @@ fn CoverStage(track: api_types::TrackSummary, on_close: Callback<()>) -> Element
     let playing = player.is_playing();
     rsx! {
         div {
-            class: "relative mx-auto aspect-square w-full max-w-[350px] touch-none select-none lg:max-w-[460px]",
+            class: "relative mx-auto aspect-square w-full max-w-[350px] flex-none touch-none select-none lg:max-w-[min(420px,44vh)]",
             style: "{swipe.transform()}",
             onpointerdown: move |e| swipe.down(&e),
             onpointermove: move |e| swipe.moved(&e),
@@ -208,20 +211,19 @@ fn CoverStage(track: api_types::TrackSummary, on_close: Callback<()>) -> Element
                 }
             },
             onpointercancel: move |_| swipe.cancel(),
-            // Phones: a record that turns while music plays and rests on pause. Desktop: the
-            // square cover.
+            // A record that turns while music plays and rests on pause, on phones and desktop.
             div {
-                class: "vinyl relative size-full overflow-hidden lg:rounded-16",
+                class: "vinyl relative size-full overflow-hidden",
                 class: if playing { "spinning" } else { "" },
-                Cover { art: Art::track(&track), size: 640, class: "size-full shadow-cover max-lg:rounded-full lg:rounded-16" }
-                div { class: "vinyl-grooves pointer-events-none absolute inset-0 lg:hidden", "aria-hidden": "true" }
+                Cover { art: Art::track(&track), size: 640, class: "size-full rounded-full shadow-cover" }
+                div { class: "vinyl-grooves pointer-events-none absolute inset-0", "aria-hidden": "true" }
                 // Spindle hole in the middle of the label.
                 div {
-                    class: "pointer-events-none absolute left-1/2 top-1/2 size-[7%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0B0C10] ring-4 ring-white/15 lg:hidden",
+                    class: "pointer-events-none absolute left-1/2 top-1/2 size-[7%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0B0C10] ring-4 ring-white/15",
                     "aria-hidden": "true",
                 }
             }
-            div { class: "vinyl-sheen pointer-events-none absolute inset-0 lg:hidden", "aria-hidden": "true" }
+            div { class: "vinyl-sheen pointer-events-none absolute inset-0", "aria-hidden": "true" }
             if burst() > 0 {
                 span {
                     key: "{burst}",
