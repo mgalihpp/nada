@@ -36,7 +36,9 @@ pub fn QueueView() -> Element {
             if let Some(c) = current {
                 section {
                     h3 { class: "px-2 pb-1 text-15 font-bold text-ink", "Sedang diputar" }
-                    div { class: "flex h-[60px] items-center gap-3 rounded-8 px-2",
+                    div {
+                        class: "flex h-[60px] cursor-pointer items-center gap-3 rounded-8 px-2 transition-colors lg:hover:bg-surface-2",
+                        onclick: move |_| player.toggle(),
                         Cover { art: Art::track(&c.track), size: 48, class: "size-12" }
                         div { class: "min-w-0 flex-1",
                             p { class: "truncate text-15 font-semibold text-amber", "{c.track.title}" }
@@ -93,7 +95,7 @@ fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section) -> Elem
     } else {
         swipe.transform()
     };
-    let lifted = if dragging { "bg-surface-3 shadow-menu" } else { "bg-surface-1 lg:bg-transparent" };
+    let lifted = if dragging { "bg-surface-3 shadow-menu" } else { "bg-surface-1 lg:bg-transparent lg:hover:bg-surface-2" };
     rsx! {
         li { class: "relative overflow-hidden rounded-8",
             if dx < 0.0 {
@@ -103,7 +105,7 @@ fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section) -> Elem
                 }
             }
             div {
-                class: "relative flex h-[60px] touch-pan-y items-center gap-3 px-2 {lifted}",
+                class: "group relative flex h-[60px] cursor-pointer touch-pan-y items-center gap-3 px-2 transition-colors {lifted}",
                 style: "{row_style}",
                 onpointerdown: move |e| swipe.down(&e),
                 onpointermove: move |e| swipe.moved(&e),
@@ -122,6 +124,16 @@ fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section) -> Elem
                 div { class: "min-w-0 flex-1",
                     p { class: "truncate text-15 font-semibold text-ink", "{item.track.title}" }
                     p { class: "truncate text-13 text-ink-2", "{item.track.artist.name}" }
+                }
+                button {
+                    class: "hidden size-9 flex-none items-center justify-center rounded-full text-ink-3 opacity-0 transition-opacity hover:bg-surface-3 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 lg:flex",
+                    "aria-label": "Hapus {item.track.title} dari antrean",
+                    onpointerdown: move |e: PointerEvent| e.stop_propagation(),
+                    onclick: move |e| {
+                        e.stop_propagation();
+                        player.remove(id);
+                    },
+                    Icon { name: IconName::Close, size: 16 }
                 }
                 button {
                     class: "flex size-11 flex-none cursor-grab touch-none items-center justify-center text-ink-3 active:cursor-grabbing",

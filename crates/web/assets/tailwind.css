@@ -331,6 +331,9 @@
   .z-10 {
     z-index: 10;
   }
+  .z-20 {
+    z-index: 20;
+  }
   .z-30 {
     z-index: 30;
   }
@@ -2369,6 +2372,11 @@
       left: calc(var(--spacing) * 7);
     }
   }
+  .lg\:mx-auto {
+    @media (width >= 64rem) {
+      margin-inline: auto;
+    }
+  }
   .lg\:my-0 {
     @media (width >= 64rem) {
       margin-block: calc(var(--spacing) * 0);
@@ -2589,6 +2597,16 @@
       width: 560px;
     }
   }
+  .lg\:w-\[min\(460px\,40vw\)\] {
+    @media (width >= 64rem) {
+      width: min(460px, 40vw);
+    }
+  }
+  .lg\:w-\[min\(560px\,62vh\,42vw\)\] {
+    @media (width >= 64rem) {
+      width: min(560px, 62vh, 42vw);
+    }
+  }
   .lg\:w-auto {
     @media (width >= 64rem) {
       width: auto;
@@ -2604,9 +2622,19 @@
       max-width: 420px;
     }
   }
+  .lg\:max-w-\[1280px\] {
+    @media (width >= 64rem) {
+      max-width: 1280px;
+    }
+  }
   .lg\:max-w-\[min\(420px\,44vh\)\] {
     @media (width >= 64rem) {
       max-width: min(420px, 44vh);
+    }
+  }
+  .lg\:max-w-none {
+    @media (width >= 64rem) {
+      max-width: none;
     }
   }
   .lg\:flex-none {
@@ -2753,6 +2781,11 @@
   .lg\:gap-8 {
     @media (width >= 64rem) {
       gap: calc(var(--spacing) * 8);
+    }
+  }
+  .lg\:gap-12 {
+    @media (width >= 64rem) {
+      gap: calc(var(--spacing) * 12);
     }
   }
   .lg\:gap-16 {
@@ -3227,6 +3260,16 @@
       grid-template-columns: minmax(0,520px) 1fr;
     }
   }
+  .xl\:gap-20 {
+    @media (width >= 80rem) {
+      gap: calc(var(--spacing) * 20);
+    }
+  }
+  .light\:bg-surface-2 {
+    &:where(.light, .light *) {
+      background-color: var(--surface-2);
+    }
+  }
   .light\:bg-white {
     &:where(.light, .light *) {
       background-color: var(--color-white);
@@ -3237,10 +3280,22 @@
       color: #ffb13d;
     }
   }
+  .light\:text-ink {
+    &:where(.light, .light *) {
+      color: var(--ink);
+    }
+  }
   .light\:shadow-card {
     &:where(.light, .light *) {
       --tw-shadow: var(--sh-card);
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+  .light\:placeholder\:text-ink-3 {
+    &:where(.light, .light *) {
+      &::placeholder {
+        color: var(--ink-3);
+      }
     }
   }
   .light\:lg\:bg-\[linear-gradient\(180deg\,\#DDD5FF_0\%\,var\(--surface-1\)_100\%\)\] {
@@ -3295,6 +3350,7 @@
   --on-inverse: #0b0c10;
   --mini: #2b1b4f;
   --mini-track: #4a3a72;
+  --mini-tint: 38%;
   --success: #4ade80;
   --sh-menu: 0 20px 50px rgba(0, 0, 0, 0.6);
   --sh-toast: 0 12px 30px rgba(0, 0, 0, 0.5);
@@ -3317,6 +3373,7 @@
   --on-inverse: #ffffff;
   --mini: #ece7ff;
   --mini-track: #cfc6f5;
+  --mini-tint: 14%;
   --success: #15803d;
   --sh-menu: 0 18px 44px rgba(60, 45, 20, 0.16), 0 2px 6px rgba(60, 45, 20, 0.08);
   --sh-toast: 0 12px 30px rgba(60, 45, 20, 0.18);

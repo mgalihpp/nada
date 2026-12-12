@@ -326,7 +326,7 @@ fn FilePicker(items: Vec<Item>, current: u64) -> Element {
                 button {
                     key: "{item.key}",
                     class: "press h-9 max-w-48 flex-none truncate rounded-full px-4 text-13 font-semibold",
-                    class: if item.key == current { "bg-ink text-night" } else { "bg-surface-2 text-ink" },
+                    class: if item.key == current { "bg-inverse text-on-inverse" } else { "bg-surface-2 text-ink" },
                     onclick: move |_| uploads.select(item.key),
                     "{item.details.title}"
                 }

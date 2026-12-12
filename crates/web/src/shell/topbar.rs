@@ -23,7 +23,7 @@ pub fn TopBar() -> Element {
     let on_home = matches!(route, Route::Home {});
     let on_search = matches!(route, Route::Search { .. });
     rsx! {
-        header { class: "flex h-16 flex-none items-center gap-2 bg-bg/90 px-3 backdrop-blur-md lg:bg-transparent lg:px-6 lg:backdrop-blur-none",
+        header { class: "relative z-20 flex h-16 flex-none items-center gap-2 bg-bg/90 px-3 backdrop-blur-md lg:bg-transparent lg:px-6 lg:backdrop-blur-none",
             // Phones: the mark, back to Beranda.
             Link {
                 to: Route::Home {},

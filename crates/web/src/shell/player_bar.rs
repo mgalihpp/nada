@@ -37,7 +37,7 @@ pub fn Transport(#[props(default = (36, 36, 40))] sizes: (u32, u32, u32), #[prop
             IconButton { icon: IconName::Prev, label: "Sebelumnya", size: skip, icon_size: icon(skip), class: "text-ink", disabled: !has_track, onclick: move |_| player.previous() }
             button {
                 r#type: "button",
-                class: "press relative flex flex-none items-center justify-center rounded-full bg-ink text-night disabled:opacity-40",
+                class: "press relative flex flex-none items-center justify-center rounded-full bg-inverse text-on-inverse disabled:opacity-40",
                 style: "width:{play}px;height:{play}px",
                 "aria-label": if playing { "Jeda" } else { "Putar" },
                 disabled: !has_track,

@@ -72,7 +72,7 @@ fn MiniPlayer() -> Element {
         .cover
         .as_ref()
         .and_then(|c| c.color.clone())
-        .map(|c| format!("background: color-mix(in srgb, {c} 38%, var(--mini));"))
+        .map(|c| format!("background: color-mix(in srgb, {c} var(--mini-tint), var(--mini));"))
         .unwrap_or_default();
     let t2 = t.clone();
     rsx! {

@@ -109,13 +109,16 @@ pub fn FullPlayer() -> Element {
                     onclick: move |_| ui.song_menu(vec![t_menu.clone()], None, None),
                 }
             }
-            div { class: "grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,480px)_1fr] lg:gap-16 lg:px-16 lg:pb-8 xl:grid-cols-[minmax(0,520px)_1fr]",
+            div {
+                class: "grid min-h-0 flex-1 grid-cols-1 lg:px-16 lg:pb-8",
+                class: if view == FullView::Cover { "lg:mx-auto lg:w-full lg:max-w-[1280px]" } else { "lg:grid-cols-[minmax(0,480px)_1fr] lg:gap-16 xl:grid-cols-[minmax(0,520px)_1fr]" },
                 // Left column on desktop; the whole screen on mobile when showing the cover.
                 div {
                     class: "scroll-thin min-h-0 flex-col justify-center-safe overflow-y-auto px-6 pb-6 lg:flex lg:px-0 lg:py-4",
-                    class: if view == FullView::Cover { "flex" } else { "hidden" },
-                    CoverStage { track: t.clone(), on_close: close }
-                    div { class: "mt-6 flex items-center gap-3",
+                    class: if view == FullView::Cover { "flex lg:flex-row lg:items-center lg:justify-center lg:gap-12 lg:overflow-visible xl:gap-20" } else { "hidden" },
+                    CoverStage { track: t.clone(), on_close: close, hero: view == FullView::Cover }
+                    div { class: "min-w-0 lg:w-[min(460px,40vw)] lg:flex-none",
+                    div { class: "mt-6 flex items-center gap-3 lg:mt-0",
                         div { class: "min-w-0 flex-1",
                             h2 { class: "truncate text-22 font-extrabold lg:line-clamp-2 lg:whitespace-normal lg:break-words lg:text-28 lg:leading-tight", title: "{t.title}", "{t.title}" }
                             p { class: "truncate text-16 text-ink-2 lg:text-18", "{t.artist.name}" }
@@ -148,11 +151,12 @@ pub fn FullPlayer() -> Element {
                     }
                     p { class: "mt-4 text-center text-12 text-ink-3 lg:hidden", "Geser ke atas buat lirik" }
                     p { class: "mt-4 hidden text-center text-12 text-ink-3 lg:block", "Seret sampul ke kiri atau kanan buat ganti lagu, ke bawah buat nutup" }
+                    }
                 }
                 // Right column on desktop; replaces the cover on mobile.
                 div {
-                    class: "scroll-thin min-h-0 overflow-y-auto lg:block lg:rounded-20 lg:bg-white/[.04] lg:p-6",
-                    class: if view == FullView::Cover { "hidden" } else { "block" },
+                    class: "scroll-thin min-h-0 overflow-y-auto",
+                    class: if view == FullView::Cover { "hidden" } else { "block lg:rounded-20 lg:bg-white/[.04] lg:p-6" },
                     if view == FullView::Queue {
                         div { class: "flex items-center justify-between px-4 lg:hidden",
                             h2 { class: "text-22 font-extrabold", "Antrean" }
@@ -178,7 +182,7 @@ pub fn FullPlayer() -> Element {
 
 /// The cover with its gestures.
 #[component]
-fn CoverStage(track: api_types::TrackSummary, on_close: Callback<()>) -> Element {
+fn CoverStage(track: api_types::TrackSummary, on_close: Callback<()>, hero: bool) -> Element {
     let ui = use_ui();
     let player = use_player();
     let store = use_store();
@@ -190,7 +194,8 @@ fn CoverStage(track: api_types::TrackSummary, on_close: Callback<()>) -> Element
     let playing = player.is_playing();
     rsx! {
         div {
-            class: "relative mx-auto aspect-square w-full max-w-[350px] flex-none touch-none select-none lg:max-w-[min(420px,44vh)]",
+            class: "relative mx-auto aspect-square w-full max-w-[350px] flex-none touch-none select-none ",
+            class: if hero { "lg:w-[min(560px,62vh,42vw)] lg:max-w-none" } else { "lg:max-w-[min(420px,44vh)]" },
             style: "{swipe.transform()}",
             onpointerdown: move |e| swipe.down(&e),
             onpointermove: move |e| swipe.moved(&e),
