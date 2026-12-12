@@ -445,7 +445,8 @@ fn ConfirmDialog(confirm: Confirm) -> Element {
                     variant: if confirm.danger { Variant::Danger } else { Variant::Primary },
                     onclick: move |_| {
                         ui.close();
-                        run();
+                        // The dialog unmounts on close; run in the app scope so tasks the callback spawns survive.
+                        dioxus::core::Runtime::current().in_scope(dioxus::core::ScopeId::APP, || run());
                     },
                     "{confirm.confirm}"
                 }
