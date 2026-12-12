@@ -211,7 +211,8 @@ impl Player {
     // ------------------------------------------------------------ transport
 
     pub fn toggle(self) {
-        match *self.status.peek() {
+        let status = *self.status.peek();
+        match status {
             Status::Playing | Status::Buffering | Status::Loading => self.pause(),
             _ => self.play(),
         }

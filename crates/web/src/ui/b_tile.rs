@@ -1,0 +1,140 @@
+//! Cover tiles and the shelves that hold them (D02/M05, D04, D05/M08). Mobile shelves scroll
+//! sideways with 140 px tiles; desktop shows one row of five in a grid.
+
+use dioxus::prelude::*;
+
+use super::cover::{Art, Cover};
+use super::icon::{Icon, IconName};
+use crate::routes::Route;
+
+/// What tapping a tile does: open a page, or play straight away (songs).
+#[derive(Clone, PartialEq)]
+pub enum TileAction {
+    Go(Route),
+    Play(EventHandler<()>),
+}
+
+#[component]
+pub fn MediaTile(
+    title: String,
+    #[props(default)] subtitle: String,
+    art: Art,
+    action: TileAction,
+    #[props(default)] round: bool,
+    /// Runs before the action, e.g. to record a recent search.
+    #[props(default)]
+    on_open: Option<EventHandler<()>>,
+    /// Desktop hover play button for tiles that open a page.
+    #[props(default)]
+    on_play: Option<EventHandler<()>>,
+) -> Element {
+    let align = if round { "items-center text-center" } else { "items-start text-left" };
+    let body = rsx! {
+        Cover { art, size: 300, round, class: "aspect-square w-full shadow-card" }
+        span { class: "flex w-full min-w-0 flex-col gap-[3px] {align}",
+            span { class: "w-full truncate text-13 font-bold text-ink lg:text-14", "{title}" }
+            if !subtitle.is_empty() {
+                span { class: "w-full truncate text-12 text-ink-2", "{subtitle}" }
+            }
+        }
+    };
+    let tile = "press flex w-full flex-col gap-2 rounded-12 text-ink focus-visible:outline-2 focus-visible:outline-amber lg:gap-2.5";
+    rsx! {
+        div { class: "group relative w-[140px] flex-none lg:w-auto",
+            match action {
+                TileAction::Go(to) => rsx! {
+                    Link {
+                        to,
+                        class: tile,
+                        onclick: move |_| {
+                            if let Some(h) = on_open {
+                                h.call(());
+                            }
+                        },
+                        {body}
+                    }
+                },
+                TileAction::Play(play) => rsx! {
+                    button {
+                        r#type: "button",
+                        class: tile,
+                        "aria-label": "Putar {title}",
+                        onclick: move |_| {
+                            if let Some(h) = on_open {
+                                h.call(());
+                            }
+                            play.call(());
+                        },
+                        {body}
+                    }
+                },
+            }
+            if let Some(play) = on_play {
+                button {
+                    r#type: "button",
+                    class: "press absolute right-2 top-[calc(100%-110px)] hidden size-10 items-center justify-center rounded-full bg-amber text-night opacity-0 shadow-card transition duration-150 group-hover:opacity-100 focus-visible:opacity-100 lg:flex",
+                    "aria-label": "Putar {title}",
+                    onclick: move |_| play.call(()),
+                    Icon { name: IconName::Play, size: 18 }
+                }
+            }
+        }
+    }
+}
+
+/// Section title with an optional "Lihat semua".
+#[component]
+pub fn SectionHead(title: String, #[props(default)] more: Option<Route>, #[props(default)] on_more: Option<EventHandler<()>>) -> Element {
+    let link = "text-13 font-bold text-ink-2 hover:text-ink";
+    rsx! {
+        div { class: "flex items-baseline justify-between gap-4",
+            h2 { class: "text-20 font-extrabold tracking-tight text-ink lg:text-22", "{title}" }
+            if let Some(to) = more {
+                Link { to, class: link, "Lihat semua" }
+            } else if let Some(h) = on_more {
+                button { r#type: "button", class: link, onclick: move |_| h.call(()), "Lihat semua" }
+            }
+        }
+    }
+}
+
+/// Titled row of tiles: sideways scroll on mobile, five columns on desktop.
+#[component]
+pub fn TileShelf(
+    title: String,
+    #[props(default)] more: Option<Route>,
+    #[props(default)] on_more: Option<EventHandler<()>>,
+    /// Show every tile on desktop (wrapping) instead of one row of five.
+    #[props(default)]
+    wrap: bool,
+    children: Element,
+) -> Element {
+    let rows = if wrap { "" } else { "lg:[&>*:nth-child(n+6)]:hidden" };
+    rsx! {
+        section { class: "flex flex-col gap-3 lg:gap-3.5",
+            SectionHead { title, more, on_more }
+            div { class: "no-scrollbar -mr-5 flex gap-3.5 overflow-x-auto pr-5 lg:mr-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:pr-0 {rows}",
+                {children}
+            }
+        }
+    }
+}
+
+/// Skeleton shaped like a `TileShelf`.
+#[component]
+pub fn TileShelfSkeleton() -> Element {
+    rsx! {
+        div { class: "flex flex-col gap-3", "aria-hidden": "true",
+            super::state::Skeleton { class: "h-6 w-56" }
+            div { class: "-mr-5 flex gap-3.5 overflow-hidden lg:mr-0 lg:grid lg:grid-cols-5 lg:gap-4",
+                for i in 0..5 {
+                    div { key: "{i}", class: "w-[140px] flex-none lg:w-auto",
+                        super::state::Skeleton { class: "aspect-square w-full" }
+                        super::state::Skeleton { class: "mt-2 h-4 w-3/4" }
+                        super::state::Skeleton { class: "mt-1.5 h-3 w-1/2" }
+                    }
+                }
+            }
+        }
+    }
+}
