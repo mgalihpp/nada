@@ -131,6 +131,7 @@ pub struct Me {
     pub avatar_url: Option<String>,
     pub bio: Option<String>,
     pub onboarded: bool,
+    #[serde(with = "time::serde::rfc3339")]
     pub created_at: Timestamp,
 }
 
@@ -240,6 +241,7 @@ pub struct TrackSummary {
     pub liked: bool,
     pub has_lyrics: bool,
     pub play_count: i64,
+    #[serde(with = "time::serde::rfc3339")]
     pub created_at: Timestamp,
 }
 
@@ -291,6 +293,7 @@ pub struct TrackMetadataInput {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Playback {
     pub url: String,
+    #[serde(with = "time::serde::rfc3339")]
     pub expires_at: Timestamp,
     pub duration_ms: u32,
     pub format: String,
@@ -461,6 +464,7 @@ pub struct RecentSearch {
     pub id: RecentSearchId,
     pub query: Option<String>,
     pub item: Option<SearchHit>,
+    #[serde(with = "time::serde::rfc3339")]
     pub created_at: Timestamp,
 }
 
@@ -487,12 +491,14 @@ pub struct PlaylistSummary {
     pub mosaic: Vec<String>,
     pub visibility: Visibility,
     pub track_count: i64,
+    #[serde(with = "time::serde::rfc3339")]
     pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PlaylistTrack {
     pub position: f64,
+    #[serde(with = "time::serde::rfc3339")]
     pub added_at: Timestamp,
     pub added_by: Option<UserRef>,
     pub track: TrackSummary,
@@ -602,6 +608,7 @@ pub struct UploadSession {
     pub id: UploadId,
     pub track_id: TrackId,
     pub max_bytes: u64,
+    #[serde(with = "time::serde::rfc3339")]
     pub expires_at: Timestamp,
 }
 
@@ -615,6 +622,7 @@ pub struct UploadStatus {
     pub status: TrackStatus,
     pub fail_reason: Option<String>,
     pub track: Option<TrackSummary>,
+    #[serde(with = "time::serde::rfc3339")]
     pub created_at: Timestamp,
 }
 
@@ -657,6 +665,7 @@ pub struct PlayerStateDto {
     pub repeat: RepeatMode,
     pub device_id: String,
     pub context: Option<PlayContext>,
+    #[serde(default, with = "time::serde::rfc3339::option")]
     pub updated_at: Option<Timestamp>,
 }
 
@@ -669,6 +678,7 @@ pub struct PlayerStateResponse {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HistoryEntry {
+    #[serde(with = "time::serde::rfc3339")]
     pub played_at: Timestamp,
     pub source: PlaySource,
     pub track: TrackSummary,
@@ -687,7 +697,9 @@ pub struct Invite {
     pub id: InviteId,
     /// Only present right after creation; the server keeps a hash.
     pub code: Option<String>,
+    #[serde(with = "time::serde::rfc3339")]
     pub created_at: Timestamp,
+    #[serde(with = "time::serde::rfc3339")]
     pub expires_at: Timestamp,
     pub used_by: Option<UserRef>,
 }

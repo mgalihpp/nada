@@ -33,7 +33,7 @@ fn state(tracks: &[Uuid], idx: u32, updated_at: Option<OffsetDateTime>) -> Value
         "repeat": "all",
         "device_id": "laptop",
         "context": { "source": "playlist", "label": "Galau", "href": "/playlist/x" },
-        "updated_at": updated_at,
+        "updated_at": updated_at.map(|t| t.format(&time::format_description::well_known::Rfc3339).unwrap()),
     })
 }
 
