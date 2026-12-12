@@ -37,6 +37,7 @@ pub enum IconName {
     Download,
     WifiOff,
     Alert,
+    Info,
     Note,
     Grid,
     List,
@@ -99,6 +100,7 @@ impl IconName {
                 "M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.6M14.5 10.5a10 10 0 0 1 4.5 2.5M2 9.5a15 15 0 0 1 4.5-3M10.5 5.1A15 15 0 0 1 22 9.5M12 20h.01"
             }
             Alert => "M12 3 2 20h20zM12 10v4M12 17h.01",
+            Info => "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
             Note => "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
             Grid => "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
             List => "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",

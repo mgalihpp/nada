@@ -165,3 +165,16 @@ pub async fn read_bytes(file: &PickedFile) -> Option<Vec<u8>> {
         None
     }
 }
+
+/// A local `blob:` URL to preview a picked image before (and after) it is sent.
+pub fn preview_url(file: &PickedFile) -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::Url::create_object_url_with_blob(&file.file).ok()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = file;
+        None
+    }
+}

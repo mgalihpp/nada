@@ -11,6 +11,7 @@ use crate::ui::button::{Button, Variant};
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::page::PageHeading;
+use crate::ui::state::InfoBadge;
 use crate::uploads::{Details, Item, Phase, Uploads, lyrics_synced};
 
 const FILE_INPUT: &str = "upload-files";
@@ -65,7 +66,7 @@ pub fn UploadPage() -> Element {
                     {file_input}
                     DropZone {}
                     if items.is_empty() {
-                        p { class: "py-6 text-center text-14 text-ink-2", "Belum ada file. Lagu baru otomatis privat sampai kamu ubah." }
+                        InfoBadge { "Lagu baru otomatis privat sampai kamu ubah." }
                     }
                     for item in items.iter() {
                         FileRow { key: "{item.key}", item: item.clone(), selected: selected.as_ref().is_some_and(|s| s.key == item.key) }
@@ -112,12 +113,14 @@ pub fn UploadPage() -> Element {
                         },
                     }
                     if pending > 0 {
-                        div { class: "mt-auto flex justify-end gap-2.5 pt-2",
-                            Button { variant: Variant::Outline, onclick: cancel_all, "Batal" }
-                            Button { disabled: sending, onclick: save, "{save_label}" }
-                        }
-                        if sending {
-                            p { class: "text-right text-12 text-ink-2", "Tunggu upload selesai dulu ya." }
+                        div { class: "sticky bottom-0 z-10 -mx-4 mt-auto flex flex-col gap-2 border-t border-line/60 bg-bg px-4 py-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:pt-2",
+                            div { class: "flex justify-end gap-2.5 max-lg:[&>*]:flex-1",
+                                Button { variant: Variant::Outline, onclick: cancel_all, "Batal" }
+                                Button { disabled: sending, onclick: save, "{save_label}" }
+                            }
+                            if sending {
+                                InfoBadge { "Upload masih jalan." }
+                            }
                         }
                     }
                 }
@@ -395,7 +398,7 @@ fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> 
                 }
                 div { class: "flex flex-1 flex-col gap-3",
                     crate::ui::a_auth::TextField { id: "upload-title", label: "Judul", value: title, error: field_error(&errs, "title") }
-                    crate::ui::a_auth::TextField { id: "upload-artist", label: "Artis", value: artist, placeholder: "Kosongin kalau kamu sendiri", error: field_error(&errs, "artist") }
+                    crate::ui::a_auth::TextField { id: "upload-artist", label: "Artis", value: artist, placeholder: "Kosongkan kalau artisnya kamu", error: field_error(&errs, "artist") }
                 }
             }
             div { class: "grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_96px]",
@@ -417,7 +420,7 @@ fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> 
                 }
             }
             div { class: "flex flex-col gap-2",
-                label { class: "text-13 font-semibold text-ink", r#for: "upload-lyrics", "Lirik (opsional, bisa diikuti waktu per baris)" }
+                label { class: "text-13 font-semibold text-ink", r#for: "upload-lyrics", "Lirik (opsional)" }
                 textarea {
                     id: "upload-lyrics",
                     class: "h-28 w-full resize-y rounded-10 border bg-surface-1 p-3 font-mono text-13 text-ink placeholder:text-ink-3",

@@ -10,8 +10,8 @@ use super::cover::{Art, Cover};
 use super::icon::{Icon, IconName};
 use super::layer::use_ui;
 use super::track::{EqBars, TrackRow};
-use crate::gesture::reorder_target;
-use crate::platform::gesture::capture_pointer;
+use crate::gesture::{reorder_target, row_style, Drag};
+use crate::platform::gesture::{autoscroll_while_dragging, capture_pointer, scroll_box};
 use crate::player::use_player;
 use crate::routes::Route;
 use crate::store::use_store;
@@ -40,7 +40,7 @@ fn tracks_of(rows: &[PlaylistTrack]) -> Vec<TrackSummary> {
 
 /// Pointer drag on a handle. `drag` holds (start y, current dy) while the pointer is down.
 #[component]
-fn DragHandle(label: String, index: usize, len: usize, row_h: f64, drag: Signal<Option<(f64, f64)>>, on_move: EventHandler<(usize, usize)>, #[props(default)] class: String) -> Element {
+fn DragHandle(label: String, index: usize, len: usize, row_h: f64, drag: Signal<Option<Drag>>, on_move: EventHandler<(usize, usize)>, #[props(default)] class: String) -> Element {
     let mut drag = drag;
     rsx! {
         button {
@@ -52,19 +52,22 @@ fn DragHandle(label: String, index: usize, len: usize, row_h: f64, drag: Signal<
             oncontextmenu: move |e| e.stop_propagation(),
             onpointerdown: move |e: PointerEvent| {
                 e.stop_propagation();
-                drag.set(Some((e.client_coordinates().y, 0.0)));
+                drag.set(Some(Drag::start(index, e.client_coordinates().y)));
                 capture_pointer(&e);
+                if let Some(area) = scroll_box(&e) {
+                    autoscroll_while_dragging(area, drag);
+                }
             },
             onpointermove: move |e: PointerEvent| {
-                if let Some((y0, _)) = drag() {
+                if let Some(d) = drag() {
                     e.stop_propagation();
-                    drag.set(Some((y0, e.client_coordinates().y - y0)));
+                    drag.set(Some(d.pointer(e.client_coordinates().y)));
                 }
             },
             onpointerup: move |e: PointerEvent| {
                 e.stop_propagation();
-                if let Some((_, dy)) = drag() {
-                    let to = reorder_target(index, dy, row_h, len);
+                if let Some(d) = drag() {
+                    let to = reorder_target(index, d.dy, row_h, len);
                     if to != index {
                         on_move.call((index, to));
                     }
@@ -87,13 +90,6 @@ fn DragHandle(label: String, index: usize, len: usize, row_h: f64, drag: Signal<
     }
 }
 
-fn lift_style(drag: Option<(f64, f64)>) -> String {
-    match drag {
-        Some((_, dy)) => format!("transform:translateY({dy}px);position:relative;z-index:5"),
-        None => String::new(),
-    }
-}
-
 /// Mobile list. Outside reorder mode it is the shared `TrackList`; in reorder mode every row
 /// gets a handle.
 #[component]
@@ -109,22 +105,22 @@ pub fn PlaylistRows(
         return rsx! { super::track::TrackList { tracks, context, playlist } };
     }
     let len = tracks.len();
+    let drag = use_signal(|| None::<Drag>);
     rsx! {
-        ul { class: "flex flex-col",
+        ul { class: "flex select-none flex-col",
             for (i, t) in tracks.iter().enumerate() {
-                ReorderRow { key: "{t.id}", track: t.clone(), index: i, len, playlist, on_move }
+                ReorderRow { key: "{t.id}", track: t.clone(), index: i, len, playlist, drag, on_move }
             }
         }
     }
 }
 
 #[component]
-fn ReorderRow(track: TrackSummary, index: usize, len: usize, playlist: Option<PlaylistId>, on_move: EventHandler<(usize, usize)>) -> Element {
-    let drag = use_signal(|| None::<(f64, f64)>);
-    let lifted = if drag().is_some() { "rounded-8 bg-surface-3 shadow-menu" } else { "" };
+fn ReorderRow(track: TrackSummary, index: usize, len: usize, playlist: Option<PlaylistId>, drag: Signal<Option<Drag>>, on_move: EventHandler<(usize, usize)>) -> Element {
+    let lifted = if drag().is_some_and(|d| d.from == index) { "rounded-8 bg-surface-3 shadow-menu" } else { "" };
     let label = format!("Geser buat ubah urutan {}", track.title);
     rsx! {
-        li { class: "flex min-h-16 items-center {lifted}", style: lift_style(drag()),
+        li { class: "flex min-h-16 items-center {lifted}", style: row_style(index, drag(), LIST_ROW_H, len),
             div { class: "min-w-0 flex-1",
                 TrackRow { track, playlist, on_play: move |_| {} }
             }
@@ -140,6 +136,7 @@ pub fn PlaylistTable(rows: Vec<PlaylistTrack>, context: PlayContext, playlist: O
     let player = use_player();
     let tracks = tracks_of(&rows);
     let len = rows.len();
+    let drag = use_signal(|| None::<Drag>);
     let head = "pb-2.5 px-3 text-left text-12 font-semibold text-ink-2 border-b border-surface-3";
     rsx! {
         table { class: "w-full table-fixed border-separate border-spacing-0 text-14",
@@ -163,6 +160,7 @@ pub fn PlaylistTable(rows: Vec<PlaylistTrack>, context: PlayContext, playlist: O
                         index: i,
                         len,
                         playlist,
+                        drag,
                         on_move,
                         on_play: {
                             let tracks = tracks.clone();
@@ -177,17 +175,16 @@ pub fn PlaylistTable(rows: Vec<PlaylistTrack>, context: PlayContext, playlist: O
 }
 
 #[component]
-fn TableRow(row: PlaylistTrack, index: usize, len: usize, playlist: Option<PlaylistId>, on_move: Option<EventHandler<(usize, usize)>>, on_play: EventHandler<()>) -> Element {
+fn TableRow(row: PlaylistTrack, index: usize, len: usize, playlist: Option<PlaylistId>, drag: Signal<Option<Drag>>, on_move: Option<EventHandler<(usize, usize)>>, on_play: EventHandler<()>) -> Element {
     let player = use_player();
     let store = use_store();
     let ui = use_ui();
-    let drag = use_signal(|| None::<(f64, f64)>);
     let track = row.track.clone();
     let current = player.current_id() == Some(track.id);
     let playing = current && player.is_playing();
     let liked = store.liked(&track);
     let title_tone = if current { "text-amber" } else { "text-ink" };
-    let lifted = if drag().is_some() { "bg-surface-3" } else { "group-hover:bg-surface-2 group-focus-visible:bg-surface-2" };
+    let lifted = if drag().is_some_and(|d| d.from == index) { "bg-surface-3" } else { "group-hover:bg-surface-2 group-focus-visible:bg-surface-2" };
     let cell = format!("h-14 px-3 {lifted}");
     let added = crate::format::ago(crate::platform::now_unix() - row.added_at.unix_timestamp());
     let duration = crate::format::duration(track.duration_ms as u64);
@@ -195,7 +192,7 @@ fn TableRow(row: PlaylistTrack, index: usize, len: usize, playlist: Option<Playl
     rsx! {
         tr {
             class: "group cursor-pointer outline-none",
-            style: lift_style(drag()),
+            style: row_style(index, drag(), TABLE_ROW_H, len),
             tabindex: "0",
             "aria-label": "{track.title}, {track.artist.name}",
             "aria-current": if current { "true" },

@@ -41,7 +41,7 @@ pub fn SettingsPage() -> Element {
             div { class: "flex flex-col gap-[22px] lg:grid lg:grid-cols-2 lg:gap-x-12 lg:gap-y-5",
                 div { class: "flex flex-col gap-[22px] lg:gap-7",
                     Section { title: "TAMPILAN",
-                        Row { icon: IconName::Moon, label: "Tema", desc: "Ikuti sistem ganti otomatis siang dan malam",
+                        Row { icon: IconName::Moon, label: "Tema", desc: "Sistem: ikut pengaturan perangkat",
                             Segmented {
                                 label: "Tema",
                                 options: opts(&[("dark", "Gelap"), ("light", "Terang"), ("system", "Sistem")]),
@@ -49,7 +49,7 @@ pub fn SettingsPage() -> Element {
                                 onchange: move |v: String| save(UpdateSettingsRequest { theme: Theme::parse(&v), ..Default::default() }),
                             }
                         }
-                        Row { icon: IconName::Sliders, label: "Ukuran teks", desc: "Ngaruh ke semua halaman",
+                        Row { icon: IconName::Sliders, label: "Ukuran teks", desc: "Ubah ukuran tulisan di seluruh aplikasi",
                             Segmented {
                                 label: "Ukuran teks",
                                 options: opts(&[("small", "S"), ("default", "M"), ("large", "L")]),
@@ -57,12 +57,12 @@ pub fn SettingsPage() -> Element {
                                 onchange: move |v: String| save(UpdateSettingsRequest { text_size: TextSize::parse(&v), ..Default::default() }),
                             }
                         }
-                        Row { icon: IconName::Eye, label: "Kurangi animasi", desc: "Matikan transisi besar dan efek parallax",
+                        Row { icon: IconName::Eye, label: "Kurangi animasi", desc: "Kurangi gerakan di layar",
                             Switch { label: "Kurangi animasi", on: s.reduce_motion, onchange: move |v| save(UpdateSettingsRequest { reduce_motion: Some(v), ..Default::default() }) }
                         }
                     }
                     Section { title: "PEMUTARAN",
-                        Row { icon: IconName::Repeat, label: "Crossfade", desc: "Lagu nyambung halus tanpa jeda",
+                        Row { icon: IconName::Repeat, label: "Crossfade", desc: "Lagu berganti pelan-pelan, tanpa jeda",
                             div { class: "flex flex-none items-center gap-3 text-13 text-ink-2",
                                 span { class: "max-lg:hidden", "0 dtk" }
                                 input {
@@ -81,10 +81,10 @@ pub fn SettingsPage() -> Element {
                                 span { class: "w-11 text-right max-lg:text-14", if fade() == 0 { "Mati" } else { "{fade} dtk" } }
                             }
                         }
-                        Row { icon: IconName::Next, label: "Autoplay lagu mirip", desc: "Antrean habis, lanjut lagu yang mirip",
+                        Row { icon: IconName::Next, label: "Autoplay lagu mirip", desc: "Putar lagu mirip kalau antrean habis",
                             Switch { label: "Autoplay lagu mirip", on: s.autoplay_similar, onchange: move |v| save(UpdateSettingsRequest { autoplay_similar: Some(v), ..Default::default() }) }
                         }
-                        Row { icon: IconName::Volume, label: "Normalisasi volume", desc: "Semua lagu kedengeran sama keras",
+                        Row { icon: IconName::Volume, label: "Normalisasi volume", desc: "Volume semua lagu dibuat sama",
                             Switch { label: "Normalisasi volume", on: s.normalize_volume, onchange: move |v| save(UpdateSettingsRequest { normalize_volume: Some(v), ..Default::default() }) }
                         }
                         Row { icon: IconName::Download, label: "Kualitas streaming", desc: "Normal 128 kbps, Tinggi 256 kbps",
@@ -102,16 +102,16 @@ pub fn SettingsPage() -> Element {
                         Row { icon: IconName::Mail, label: "Email", desc: "{email}",
                             span { class: "min-w-0 truncate text-14 text-ink-2 lg:hidden", "{email}" }
                         }
-                        Row { icon: IconName::Lock, label: "Kata sandi", desc: "Ganti kata sandi buat masuk",
+                        Row { icon: IconName::Lock, label: "Kata sandi", desc: "Ganti kata sandi akun kamu",
                             Button { variant: Variant::Outline, small: true, onclick: move |_| changing_password.set(true), "Ganti" }
                         }
-                        Row { icon: IconName::User, label: "Sesi pribadi", desc: "Yang kamu putar nggak masuk riwayat",
+                        Row { icon: IconName::User, label: "Sesi pribadi", desc: "Lagu yang diputar nggak dicatat di riwayat",
                             Switch { label: "Sesi pribadi", on: s.private_session, onchange: move |v| save(UpdateSettingsRequest { private_session: Some(v), ..Default::default() }) }
                         }
                     }
                     div { class: "max-lg:hidden",
                         Section { title: "LAINNYA",
-                            Row { icon: IconName::Keyboard, label: "Pintasan keyboard", desc: "Lihat semua, atau tekan ?",
+                            Row { icon: IconName::Keyboard, label: "Pintasan keyboard", desc: "Lihat daftar pintasan",
                                 Button { variant: Variant::Outline, small: true, icon: IconName::Keyboard, onclick: move |_| ui.open(Overlay::Shortcuts), "Buka" }
                             }
                         }

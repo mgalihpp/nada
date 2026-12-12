@@ -20,7 +20,7 @@ use crate::ui::cover::Art;
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::use_ui;
 use crate::ui::overlay::{Dialog, DialogActions};
-use crate::ui::state::{EmptyState, ErrorState};
+use crate::ui::state::{EmptyState, ErrorState, InfoBadge};
 use crate::ui::toast::use_toaster;
 
 const COVER_INPUT: &str = "playlist-cover-input";
@@ -368,7 +368,7 @@ fn EditPlaylist(playlist: Playlist, on_close: EventHandler<()>) -> Element {
                             option { key: "{c.slug}", value: "{c.slug}", selected: category() == c.slug, "{c.name}" }
                         }
                     }
-                    span { class: "text-12 text-ink-2", "Playlist publik muncul di halaman kategorinya." }
+                    InfoBadge { "Kalau playlist ini publik, orang lain bisa nemuin dia lewat kategori ini." }
                 }
                 DialogActions {
                     Button { variant: Variant::Ghost, onclick: move |_| on_close.call(()), "Batal" }

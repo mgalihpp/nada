@@ -3,10 +3,10 @@
 
 use dioxus::prelude::*;
 
-use crate::gesture::{self, Swipe};
+use crate::gesture::{self, row_style, Drag, Swipe};
 use crate::player::queue::{QueueItem, Section};
 use crate::player::use_player;
-use crate::platform::gesture::{capture_pointer, use_swipe, Allow};
+use crate::platform::gesture::{autoscroll_while_dragging, capture_pointer, scroll_box, use_swipe, Allow};
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::track::EqBars;
@@ -72,32 +72,28 @@ pub fn QueueView() -> Element {
 #[component]
 fn SectionRows(items: Vec<QueueItem>, section: Section) -> Element {
     let len = items.len();
+    let drag = use_signal(|| None::<Drag>);
     rsx! {
-        ul { role: "list",
+        ul { role: "list", class: "select-none",
             for (i, item) in items.into_iter().enumerate() {
-                QueueRow { key: "{item.id.0}", item, index: i, len, section }
+                QueueRow { key: "{item.id.0}", item, index: i, len, section, drag }
             }
         }
     }
 }
 
 #[component]
-fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section) -> Element {
+fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section, drag: Signal<Option<Drag>>) -> Element {
     let player = use_player();
     let swipe = use_swipe(Allow { left: true, ..Allow::default() });
-    let mut drag_start = use_signal(|| None::<f64>);
-    let mut drag_dy = use_signal(|| 0.0f64);
+    let mut drag = drag;
     let id = item.id;
     let dx = swipe.drag.read().dx;
-    let dragging = drag_start().is_some();
-    let row_style = if dragging {
-        format!("transform: translateY({}px) scale(1.02); transition: none; z-index: 5;", drag_dy())
-    } else {
-        swipe.transform()
-    };
-    let lifted = if dragging { "bg-surface-3 shadow-menu" } else { "bg-surface-1 lg:bg-transparent lg:hover:bg-surface-2" };
+    let dragging = drag().is_some_and(|d| d.from == index);
+    let row_style = if drag().is_some() { row_style(index, drag(), ROW_H, len) } else { swipe.transform() };
+    let lifted = if dragging { "rounded-8 bg-surface-3 shadow-menu" } else { "bg-surface-1 lg:bg-transparent lg:hover:bg-surface-2" };
     rsx! {
-        li { class: "relative overflow-hidden rounded-8",
+        li { class: if dragging { "relative z-10 rounded-8" } else { "relative overflow-hidden rounded-8" },
             if dx < 0.0 {
                 div { class: "absolute inset-0 flex items-center justify-end gap-2 bg-danger px-5 text-15 font-bold text-night", "aria-hidden": "true",
                     Icon { name: IconName::Trash, size: 20 }
@@ -136,32 +132,34 @@ fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section) -> Elem
                     Icon { name: IconName::Close, size: 16 }
                 }
                 button {
-                    class: "flex size-11 flex-none cursor-grab touch-none items-center justify-center text-ink-3 active:cursor-grabbing",
+                    class: "flex h-[60px] w-12 flex-none cursor-grab touch-none items-center justify-center text-ink-3 hover:text-ink active:cursor-grabbing",
                     "aria-label": "Geser buat ubah urutan {item.track.title}",
                     onclick: move |e| e.stop_propagation(),
                     onpointerdown: move |e: PointerEvent| {
                         e.stop_propagation();
-                        drag_start.set(Some(e.client_coordinates().y));
-                        drag_dy.set(0.0);
+                        drag.set(Some(Drag::start(index, e.client_coordinates().y)));
                         capture_pointer(&e);
+                        if let Some(area) = scroll_box(&e) {
+                            autoscroll_while_dragging(area, drag);
+                        }
                     },
                     onpointermove: move |e: PointerEvent| {
                         e.stop_propagation();
-                        if let Some(y0) = drag_start() {
-                            drag_dy.set(e.client_coordinates().y - y0);
+                        if let Some(d) = drag() {
+                            drag.set(Some(d.pointer(e.client_coordinates().y)));
                         }
                     },
                     onpointerup: move |e: PointerEvent| {
                         e.stop_propagation();
-                        if drag_start().is_some() {
-                            let to = gesture::reorder_target(index, drag_dy(), ROW_H, len);
+                        if let Some(d) = drag() {
+                            let to = gesture::reorder_target(index, d.dy, ROW_H, len);
                             if to != index {
                                 player.move_item(id, section, to);
                             }
                         }
-                        drag_start.set(None);
-                        drag_dy.set(0.0);
+                        drag.set(None);
                     },
+                    onpointercancel: move |_| drag.set(None),
                     onkeydown: move |e: KeyboardEvent| {
                         let to = match e.key() {
                             Key::ArrowUp if index > 0 => index - 1,

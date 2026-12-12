@@ -7,6 +7,17 @@ use super::icon::{Icon, IconName};
 use super::layer::use_ui;
 use crate::api::ApiError;
 
+/// Short informational note: icon plus text in a soft pill.
+#[component]
+pub fn InfoBadge(children: Element) -> Element {
+    rsx! {
+        div { class: "inline-flex items-start gap-2 self-start rounded-10 bg-surface-2 px-3 py-2 text-13 text-ink-2", role: "status",
+            span { class: "mt-px flex-none text-amber", Icon { name: IconName::Info, size: 16 } }
+            span { {children} }
+        }
+    }
+}
+
 #[component]
 pub fn Skeleton(#[props(default)] class: String) -> Element {
     rsx! { div { class: "skeleton rounded-8 {class}", "aria-hidden": "true" } }
@@ -55,7 +66,7 @@ pub fn ErrorState(
 ) -> Element {
     let body = match &error {
         Some(e) if !e.is_network() => e.message(),
-        _ => "Nada lagi nggak bisa tersambung. Lagu yang lagi diputar tetap jalan.".to_string(),
+        _ => "Nggak bisa tersambung ke Nada. Cek koneksi kamu, lalu coba lagi.".to_string(),
     };
     rsx! {
         div { role: "alert",

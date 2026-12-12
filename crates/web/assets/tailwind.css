@@ -379,6 +379,9 @@
   .-mx-3 {
     margin-inline: calc(var(--spacing) * -3);
   }
+  .-mx-4 {
+    margin-inline: calc(var(--spacing) * -4);
+  }
   .-mx-6 {
     margin-inline: calc(var(--spacing) * -6);
   }
@@ -438,6 +441,9 @@
   }
   .mt-auto {
     margin-top: auto;
+  }
+  .mt-px {
+    margin-top: 1px;
   }
   .-mr-2 {
     margin-right: calc(var(--spacing) * -2);
@@ -2339,6 +2345,11 @@
       align-items: flex-start;
     }
   }
+  .lg\:static {
+    @media (width >= 64rem) {
+      position: static;
+    }
+  }
   .lg\:top-10 {
     @media (width >= 64rem) {
       top: calc(var(--spacing) * 10);
@@ -2382,6 +2393,11 @@
   .lg\:left-7 {
     @media (width >= 64rem) {
       left: calc(var(--spacing) * 7);
+    }
+  }
+  .lg\:mx-0 {
+    @media (width >= 64rem) {
+      margin-inline: calc(var(--spacing) * 0);
     }
   }
   .lg\:mx-auto {
@@ -2861,6 +2877,12 @@
       border-width: 1px;
     }
   }
+  .lg\:border-0 {
+    @media (width >= 64rem) {
+      border-style: var(--tw-border-style);
+      border-width: 0px;
+    }
+  }
   .lg\:border-t-0 {
     @media (width >= 64rem) {
       border-top-style: var(--tw-border-style);
@@ -2971,6 +2993,11 @@
       padding-inline: 18px;
     }
   }
+  .lg\:py-0 {
+    @media (width >= 64rem) {
+      padding-block: calc(var(--spacing) * 0);
+    }
+  }
   .lg\:py-4 {
     @media (width >= 64rem) {
       padding-block: calc(var(--spacing) * 4);
@@ -2984,6 +3011,11 @@
   .lg\:pt-1 {
     @media (width >= 64rem) {
       padding-top: calc(var(--spacing) * 1);
+    }
+  }
+  .lg\:pt-2 {
+    @media (width >= 64rem) {
+      padding-top: calc(var(--spacing) * 2);
     }
   }
   .lg\:pt-6 {
@@ -3326,6 +3358,13 @@
     @media (width < 64rem) {
       &:nth-child(n+7) {
         display: none;
+      }
+    }
+  }
+  .max-lg\:\[\&\>\*\]\:flex-1 {
+    @media (width < 64rem) {
+      &>* {
+        flex: 1;
       }
     }
   }

@@ -790,7 +790,7 @@ impl Player {
         if self.queue.peek().is_empty() {
             adopt();
         } else {
-            self.toaster.action("Lanjutkan dari perangkat lain?", "Lanjutkan", adopt);
+            self.toaster.action("Lanjutkan antrean dari perangkat lain?", "Lanjutkan", adopt);
         }
     }
 }

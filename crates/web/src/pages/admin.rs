@@ -173,7 +173,7 @@ fn Invites() -> Element {
                                     label: "Hapus undangan",
                                     onclick: move |_| {
                                         let id = inv.id;
-                                        ui.confirm("Hapus undangan?", "Kodenya nggak bisa dipakai lagi.", "Hapus", move || {
+                                        ui.confirm("Hapus undangan?", "Kode undangan ini nggak bisa dipakai lagi.", "Hapus", move || {
                                             // The confirm dialog unmounts before this runs, so the task must outlive it.
                                             dioxus::core::spawn_forever(async move {
                                                 match crate::api::admin::delete_invite(id).await {
@@ -427,7 +427,7 @@ fn CategoryForm(existing: Option<Category>, order: i32, on_close: EventHandler<b
                 div { class: "flex items-center justify-between gap-4",
                     span { class: "flex flex-col",
                         span { class: "text-15 font-semibold", "Kategori mood" }
-                        span { class: "text-13 text-ink-2", "Tampil di baris mood, bukan genre" }
+                        span { class: "text-13 text-ink-2", "Tampil sebagai pilihan mood di Beranda" }
                     }
                     Switch { label: "Kategori mood", on: is_mood(), onchange: move |v| is_mood.set(v) }
                 }
