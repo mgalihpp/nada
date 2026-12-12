@@ -122,6 +122,8 @@ async fn virtual_category(state: &AppState, v: &VirtualCategory) -> ApiResult<Ca
         color: v.color.into(),
         image_url: None,
         is_mood: false,
+        description: None,
+        sort_order: 0,
         track_count: repo::public_track_count(&state.db).await?,
     })
 }
@@ -143,6 +145,7 @@ async fn category_tracks(
         }
     };
     let tracks = ranked_page(&state, &user, scope, rank, &q).await?;
+    let category = Category { track_count: repo::listed_track_count(&state.db, user.id, scope.category).await?, ..category };
     Ok(Json(CategoryPage {
         category,
         tracks,

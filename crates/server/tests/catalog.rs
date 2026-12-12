@@ -226,6 +226,7 @@ async fn category_page_ranks_tracks_and_lists_public_playlists(pool: PgPool) {
 
     let own: CategoryPage = app.get("/categories/galau/tracks", &a_token).await.parse();
     assert_eq!(ids(&own.tracks.items), vec![unlisted, private, high, low]);
+    assert_eq!(own.category.track_count, 4, "the header counts what the owner sees");
 
     plays_this_week(&app, &a, low, 2).await;
     refresh_stats(&app).await;
@@ -236,6 +237,9 @@ async fn category_page_ranks_tracks_and_lists_public_playlists(pool: PgPool) {
     let newest: CategoryPage = app.get("/categories/baru-diunggah/tracks", &b_token).await.parse();
     assert_eq!(ids(&newest.tracks.items), vec![other, high, low]);
     assert!(newest.playlists.is_empty());
+    assert_eq!(newest.category.track_count, 3);
+    let own_newest: CategoryPage = app.get("/categories/baru-diunggah/tracks", &a_token).await.parse();
+    assert_eq!(own_newest.category.track_count, own_newest.tracks.items.len() as i64);
 
     assert_eq!(status(&app, Method::GET, "/categories/dangdut-koplo/tracks", Some(&b_token)).await, StatusCode::NOT_FOUND);
     assert_eq!(status(&app, Method::GET, "/categories/galau/tracks?cursor=-1", Some(&b_token)).await, StatusCode::BAD_REQUEST);

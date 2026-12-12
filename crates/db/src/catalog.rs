@@ -226,13 +226,27 @@ pub async fn ranked_tracks(
     .map_err(db_err)
 }
 
+/// How many tracks `ranked_tracks` would list for this viewer and category, so a category
+/// header's count matches the list under it.
+pub async fn listed_track_count(db: &PgPool, viewer: UserId, category: Option<&str>) -> AppResult<i64> {
+    sqlx::query_scalar::<_, i64>(crate::fragments(format!(
+        "SELECT count(*)::bigint FROM tracks t LEFT JOIN categories c ON c.id = t.category_id
+         WHERE {TRACK_LISTED} AND ($2::text IS NULL OR c.slug = $2)"
+    )))
+    .bind(viewer.0)
+    .bind(category)
+    .fetch_one(db)
+    .await
+    .map_err(db_err)
+}
+
 // ---------------------------------------------------------------- categories
 
 const PUBLIC_TRACK: &str = "t.status = 'ready' AND t.visibility = 'public' AND NOT t.hidden";
 
 pub async fn categories(db: &PgPool) -> AppResult<Vec<CategoryRow>> {
     sqlx::query_as::<_, CategoryRow>(crate::fragments(format!(
-        "SELECT c.id, c.slug, c.name, c.color, c.image_key, c.is_mood,
+        "SELECT c.id, c.slug, c.name, c.color, c.image_key, c.is_mood, c.description, c.sort_order,
                 (SELECT count(*) FROM tracks t WHERE t.category_id = c.id AND {PUBLIC_TRACK})::bigint AS track_count
          FROM categories c ORDER BY c.sort_order, c.name"
     )))
@@ -243,7 +257,7 @@ pub async fn categories(db: &PgPool) -> AppResult<Vec<CategoryRow>> {
 
 pub async fn category(db: &PgPool, slug: &str) -> AppResult<Option<CategoryRow>> {
     sqlx::query_as::<_, CategoryRow>(crate::fragments(format!(
-        "SELECT c.id, c.slug, c.name, c.color, c.image_key, c.is_mood,
+        "SELECT c.id, c.slug, c.name, c.color, c.image_key, c.is_mood, c.description, c.sort_order,
                 (SELECT count(*) FROM tracks t WHERE t.category_id = c.id AND {PUBLIC_TRACK})::bigint AS track_count
          FROM categories c WHERE c.slug = $1"
     )))
