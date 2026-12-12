@@ -152,6 +152,13 @@ fn ArtistBody(artist: Artist) -> Element {
     let followers_count = crate::format::count(followers());
     let plays_count = crate::format::count(artist.plays_7d);
     let art = artist.image_url.clone().map(|u| Art::Image { small: u.clone(), medium: u.clone(), large: u }).unwrap_or_else(|| Art::seeded(&id.to_string()));
+    // Long names drop a size so two lines still fit the header beside the photo. Line height stays
+    // above the font size: line-clamp hides overflow, which would clip descenders like "y".
+    let heading_size = if artist.name.chars().count() > 18 {
+        "text-[38px] leading-[44px] lg:text-[60px] lg:leading-[68px]"
+    } else {
+        "text-[48px] leading-[56px] lg:text-[88px] lg:leading-[96px]"
+    };
     let latest = artist.albums.iter().max_by_key(|al| al.year.unwrap_or(0)).cloned();
     let follow_btn = rsx! {
         Button {
@@ -173,12 +180,12 @@ fn ArtistBody(artist: Artist) -> Element {
                 }
                 IconButton { icon: IconName::Back, label: "Kembali", class: "absolute left-5 top-2 bg-black/30 text-white lg:hidden", onclick: move |_| nav.go_back() }
                 div { class: "pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/55 to-transparent", "aria-hidden": "true" }
-                div { class: "absolute right-5 bottom-4 left-5 flex flex-col gap-1 text-white lg:right-auto [text-shadow:0_2px_16px_rgba(0,0,0,.4)] lg:bottom-7 lg:left-7 lg:gap-2",
+                div { class: "absolute right-5 bottom-4 left-5 flex flex-col gap-1 text-white lg:right-[320px] [text-shadow:0_2px_16px_rgba(0,0,0,.4)] lg:bottom-7 lg:left-7 lg:gap-2",
                     span { class: "hidden items-center gap-1.5 text-13 font-semibold lg:flex",
                         Icon { name: IconName::Check, size: 18, class: "text-lilac" }
                         "Artis di Nada"
                     }
-                    h1 { class: "line-clamp-2 text-[48px] leading-[50px] font-extrabold [overflow-wrap:anywhere] tracking-[-0.03em] lg:text-[88px] lg:leading-[88px] lg:tracking-[-0.04em]", "{artist.name}" }
+                    h1 { class: "line-clamp-2 {heading_size} font-extrabold [overflow-wrap:anywhere] tracking-[-0.03em] lg:tracking-[-0.04em]", "{artist.name}" }
                     crate::ui::Stats { class: "text-13 font-semibold lg:text-14",
                         crate::ui::Stat { icon: IconName::User, value: followers_count, label: "pengikut" }
                         crate::ui::Stat { icon: IconName::Note, value: plays_count, label: "diputar minggu ini" }

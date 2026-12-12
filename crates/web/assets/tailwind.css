@@ -4,8 +4,8 @@
 @layer theme {
   :root, :host {
     --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
     --color-black: #000;
     --color-white: #fff;
     --spacing: 0.25rem;
@@ -19,7 +19,6 @@
     --leading-normal: 1.5;
     --leading-relaxed: 1.625;
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
-    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
     --animate-spin: spin 1s linear infinite;
     --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     --blur-sm: 8px;
@@ -42,7 +41,7 @@
     line-height: 1.5;
     -webkit-text-size-adjust: 100%;
     tab-size: 4;
-    font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji');
     font-feature-settings: var(--default-font-feature-settings, normal);
     font-variation-settings: var(--default-font-variation-settings, normal);
     -webkit-tap-highlight-color: transparent;
@@ -69,7 +68,7 @@
     font-weight: bolder;
   }
   code, kbd, samp, pre {
-    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace);
     font-feature-settings: var(--default-mono-font-feature-settings, normal);
     font-variation-settings: var(--default-mono-font-variation-settings, normal);
     font-size: 1em;
@@ -166,13 +165,13 @@
   :-moz-ui-invalid {
     box-shadow: none;
   }
-  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+  button, input:where([type='button'], [type='reset'], [type='submit']), ::file-selector-button {
     appearance: button;
   }
   ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
     height: auto;
   }
-  [hidden]:where(:not([hidden="until-found"])) {
+  [hidden]:where(:not([hidden='until-found'])) {
     display: none !important;
   }
 }
@@ -1731,6 +1730,9 @@
   .text-\[30px\] {
     font-size: 30px;
   }
+  .text-\[38px\] {
+    font-size: 38px;
+  }
   .text-\[44px\] {
     font-size: 44px;
   }
@@ -1767,9 +1769,13 @@
     --tw-leading: 22px;
     line-height: 22px;
   }
-  .leading-\[50px\] {
-    --tw-leading: 50px;
-    line-height: 50px;
+  .leading-\[44px\] {
+    --tw-leading: 44px;
+    line-height: 44px;
+  }
+  .leading-\[56px\] {
+    --tw-leading: 56px;
+    line-height: 56px;
   }
   .leading-none {
     --tw-leading: 1;
@@ -2477,6 +2483,11 @@
   .lg\:right-20 {
     @media (width >= 64rem) {
       right: calc(var(--spacing) * 20);
+    }
+  }
+  .lg\:right-\[320px\] {
+    @media (width >= 64rem) {
+      right: 320px;
     }
   }
   .lg\:right-auto {
@@ -3308,16 +3319,22 @@
       line-height: 64px;
     }
   }
+  .lg\:leading-\[68px\] {
+    @media (width >= 64rem) {
+      --tw-leading: 68px;
+      line-height: 68px;
+    }
+  }
   .lg\:leading-\[76px\] {
     @media (width >= 64rem) {
       --tw-leading: 76px;
       line-height: 76px;
     }
   }
-  .lg\:leading-\[88px\] {
+  .lg\:leading-\[96px\] {
     @media (width >= 64rem) {
-      --tw-leading: 88px;
-      line-height: 88px;
+      --tw-leading: 96px;
+      line-height: 96px;
     }
   }
   .lg\:leading-normal {
