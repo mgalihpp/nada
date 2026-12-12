@@ -32,8 +32,14 @@ pub fn router() -> Router<AppState> {
         .route("/me/uploads", get(mine))
 }
 
-async fn session(state: &AppState, id: UploadId) -> ApiResult<UploadRow> {
-    Ok(repo::find(&state.db, id).await?.ok_or(AppError::NotFound("Upload"))?)
+/// Upload sessions are never visible to anyone but their owner (and admins where `admin_ok`),
+/// so someone else's answers 404 like a missing one instead of revealing that it exists.
+async fn session(state: &AppState, id: UploadId, user: &AuthUser, admin_ok: bool) -> ApiResult<UploadRow> {
+    let row = repo::find(&state.db, id).await?.ok_or(AppError::NotFound("Upload"))?;
+    let actor = user.actor();
+    let allowed = if admin_ok { require_owner_or_admin(&row, &actor) } else { require_owner(&row, &actor) };
+    allowed.map_err(|_| AppError::NotFound("Upload"))?;
+    Ok(row)
 }
 
 fn require_open(row: &UploadRow) -> ApiResult<()> {
@@ -66,7 +72,7 @@ async fn to_statuses(state: &AppState, user: &AuthUser, rows: &[UploadRow]) -> A
 }
 
 async fn load_status(state: &AppState, user: &AuthUser, id: UploadId) -> ApiResult<Json<UploadStatus>> {
-    let row = session(state, id).await?;
+    let row = session(state, id, user, true).await?;
     let mut list = to_statuses(state, user, std::slice::from_ref(&row)).await?;
     list.pop().map(Json).ok_or_else(|| AppError::NotFound("Upload").into())
 }
@@ -94,8 +100,7 @@ async fn create(State(state): State<AppState>, user: AuthUser, Json(req): Json<C
 }
 
 async fn put_file(State(state): State<AppState>, user: AuthUser, Path(id): Path<UploadId>, body: Body) -> ApiResult<Json<UploadStatus>> {
-    let row = session(&state, id).await?;
-    require_owner(&row, &user.actor())?;
+    let row = session(&state, id, &user, false).await?;
     require_open(&row)?;
     let original_key = row.original_key.clone().ok_or_else(|| AppError::internal("upload track has no original key"))?;
     let limit = u64::try_from(row.size_bytes).unwrap_or(0).min(state.config.upload_max_bytes);
@@ -139,8 +144,7 @@ async fn stream_to_file(body: Body, path: &std::path::Path, limit: u64) -> ApiRe
 }
 
 async fn put_cover(State(state): State<AppState>, user: AuthUser, Path(id): Path<UploadId>, body: Bytes) -> ApiResult<Json<UploadStatus>> {
-    let row = session(&state, id).await?;
-    require_owner(&row, &user.actor())?;
+    let row = session(&state, id, &user, false).await?;
     store_cover(&state, TrackId(row.track_id), body).await?;
     load_status(&state, &user, id).await
 }
@@ -151,8 +155,7 @@ async fn complete(
     Path(id): Path<UploadId>,
     Json(input): Json<TrackMetadataInput>,
 ) -> ApiResult<Json<UploadStatus>> {
-    let row = session(&state, id).await?;
-    require_owner(&row, &user.actor())?;
+    let row = session(&state, id, &user, false).await?;
     require_open(&row)?;
     if row.bytes_received != row.size_bytes {
         return Err(AppError::field("file", "File belum terkirim utuh, kirim ulang filenya").into());
@@ -168,14 +171,12 @@ async fn complete(
 }
 
 async fn status(State(state): State<AppState>, user: AuthUser, Path(id): Path<UploadId>) -> ApiResult<Json<UploadStatus>> {
-    let row = session(&state, id).await?;
-    require_owner_or_admin(&row, &user.actor())?;
+    let row = session(&state, id, &user, true).await?;
     load_status(&state, &user, id).await
 }
 
 async fn cancel(State(state): State<AppState>, user: AuthUser, Path(id): Path<UploadId>) -> ApiResult<Json<api_types::Ok>> {
-    let row = session(&state, id).await?;
-    require_owner_or_admin(&row, &user.actor())?;
+    let row = session(&state, id, &user, true).await?;
     if row.status() == TrackStatus::Ready {
         return Err(AppError::conflict("upload_done", "Lagu sudah siap. Hapus lewat menu lagu ya").into());
     }
@@ -189,8 +190,7 @@ async fn cancel(State(state): State<AppState>, user: AuthUser, Path(id): Path<Up
 }
 
 async fn retry(State(state): State<AppState>, user: AuthUser, Path(id): Path<UploadId>) -> ApiResult<Json<UploadStatus>> {
-    let row = session(&state, id).await?;
-    require_owner_or_admin(&row, &user.actor())?;
+    let row = session(&state, id, &user, true).await?;
     repo::retry(&state.db, TrackId(row.track_id)).await?;
     load_status(&state, &user, id).await
 }

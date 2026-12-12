@@ -348,7 +348,7 @@ async fn every_write_needs_login_and_ownership(pool: PgPool) {
         } else {
             app.req(method.clone(), &path, Some(&other), body).await
         };
-        assert_eq!(res.status, StatusCode::FORBIDDEN, "{method} {path}");
+        assert_eq!(res.status, StatusCode::NOT_FOUND, "{method} {path}: someone else's upload is not revealed");
     }
     assert_eq!(app.req(Method::GET, "/me/uploads", None, None).await.status, StatusCode::UNAUTHORIZED);
     let missing = format!("/uploads/{}", Uuid::now_v7());
