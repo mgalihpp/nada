@@ -224,7 +224,10 @@ impl Player {
         if loaded {
             audio::play();
         } else {
-            self.load(current, *self.position_ms.peek(), true);
+            // Copy the position out first: `load` writes `position_ms`, so the
+            // peek borrow must end before the call.
+            let start_ms = *self.position_ms.peek();
+            self.load(current, start_ms, true);
         }
     }
 
@@ -492,7 +495,9 @@ impl Player {
                 if duration_ms > 0 && duration_ms != *duration.peek() {
                     duration.set(duration_ms);
                 }
-                self.on_tick(position_ms, duration_ms.max(*duration.peek()));
+                // Copy first: `on_tick` may write these signals.
+                let known_ms = duration_ms.max(*duration.peek());
+                self.on_tick(position_ms, known_ms);
             }
             AudioEvent::Playing => {
                 status.set(Status::Playing);

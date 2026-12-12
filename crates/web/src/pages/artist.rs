@@ -153,7 +153,7 @@ fn ArtistBody(artist: Artist) -> Element {
                         PlayButton { tracks: play_all.clone(), context: context.clone(), label: "Putar {artist.name}" }
                     }
                 }
-                div { class: "flex flex-col gap-[22px] lg:grid lg:grid-cols-[3fr_2fr] lg:gap-8",
+                div { class: "flex flex-col gap-[22px] lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8",
                     section { class: "flex min-w-0 flex-col gap-1 lg:gap-2.5",
                         h2 { class: "text-20 font-extrabold text-ink lg:text-22", "Populer" }
                         if shown.is_empty() {
@@ -183,7 +183,7 @@ fn ArtistBody(artist: Artist) -> Element {
                                 h2 { class: "hidden text-22 font-extrabold text-ink lg:block", "Pilihan artis" }
                                 Link {
                                     to: Route::Album { id: l.id },
-                                    class: "press hidden items-center gap-3.5 rounded-12 bg-surface-2 p-3.5 text-ink hover:bg-surface-3 lg:flex",
+                                    class: "press hidden min-w-0 items-center gap-3.5 rounded-12 bg-surface-2 p-3.5 text-ink hover:bg-surface-3 lg:flex",
                                     Cover { art: Art::album(&l), size: 300, class: "size-[88px]" }
                                     span { class: "flex min-w-0 flex-col gap-1",
                                         span { class: "text-12 text-ink-2", "Rilis terbaru · {kind_label(l.kind)}" }
