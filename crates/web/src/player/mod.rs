@@ -760,6 +760,14 @@ impl Player {
     /// updates the version token. A newer queue from another device is adopted silently when
     /// this device has nothing queued, else offered once with "Lanjutkan".
     fn on_server_queue(self, res: api_types::PlayerStateResponse) {
+        // The local queue was restored from storage; take the server's current copy of each track
+        // so covers, tint colours and signed URLs are not stuck at whatever was saved.
+        let mut refreshed = self.queue.peek().clone();
+        if refreshed.refresh_tracks(&res.tracks) {
+            let mut queue = self.queue;
+            queue.set(refreshed);
+            self.persist();
+        }
         let Some(state) = res.state else { return };
         let mut rt = self.rt;
         rt.write().server_version = state.updated_at;

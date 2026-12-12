@@ -361,6 +361,22 @@ impl Queue {
         std::mem::take(&mut self.added)
     }
 
+    /// Swaps in fresh copies of tracks we hold. The queue is persisted with full track snapshots,
+    /// so without this a restored queue keeps stale covers, colours and signed URLs. Returns
+    /// whether anything changed.
+    pub fn refresh_tracks(&mut self, fresh: &[TrackSummary]) -> bool {
+        let mut changed = false;
+        for track in self.tracks_mut() {
+            if let Some(t) = fresh.iter().find(|t| t.id == track.id)
+                && t != track
+            {
+                *track = t.clone();
+                changed = true;
+            }
+        }
+        changed
+    }
+
     pub fn restore_added(&mut self, items: Vec<QueueItem>) {
         self.added.splice(0..0, items);
     }
@@ -521,6 +537,22 @@ pub(crate) mod tests {
 
     fn tracks(n: u32) -> Vec<TrackSummary> {
         (1..=n).map(track).collect()
+    }
+
+    #[test]
+    fn refresh_tracks_replaces_stale_snapshots_everywhere() {
+        let mut q = Queue::new(7);
+        q.play_now(tracks(3), 0, ctx());
+        q.play_next(vec![track(9)]);
+        let mut fresh = track(1);
+        fresh.cover = Some(api_types::Cover { small: "s".into(), medium: "m".into(), large: "l".into(), color: Some("#373129".into()) });
+        let mut fresh3 = track(3);
+        fresh3.title = "Lagu 3 baru".into();
+
+        assert!(q.refresh_tracks(&[fresh.clone(), fresh3]));
+        assert_eq!(q.current().unwrap().track, fresh);
+        assert!(q.upcoming().iter().any(|i| i.track.title == "Lagu 3 baru"));
+        assert!(!q.refresh_tracks(&[fresh]), "nothing new, nothing changed");
     }
 
     fn titles(items: &[QueueItem]) -> Vec<String> {
