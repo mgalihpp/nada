@@ -48,8 +48,8 @@ pub enum Route {
     Register { invite: String },
     #[route("/welcome", WelcomePage)]
     Welcome {},
-    #[route("/onboarding", OnboardingPage)]
-    Onboarding {},
+    #[route("/onboarding?:next", OnboardingPage)]
+    Onboarding { next: String },
     #[route("/reset?:token", ResetPage)]
     Reset { token: String },
     #[route("/:..segments", NotFoundPage)]
@@ -67,8 +67,25 @@ impl Route {
     }
 
     pub fn login_then(next: &Route) -> Route {
+        Route::Login { next: Route::next_param(next) }
+    }
+
+    pub fn onboarding_then(next: &Route) -> Route {
+        Route::Onboarding { next: Route::next_param(next) }
+    }
+
+    fn next_param(next: &Route) -> String {
         let next = next.to_string();
-        Route::Login { next: if next == "/" { String::new() } else { next } }
+        if next == "/" { String::new() } else { next }
+    }
+
+    /// Where a `?next=` value leads after sign-in or onboarding. Only in-app pages that need a
+    /// session qualify, so a crafted link cannot bounce the user elsewhere.
+    pub fn after(next: &str) -> Route {
+        next.parse::<Route>()
+            .ok()
+            .filter(|r| !r.is_public() && !matches!(r, Route::Onboarding { .. }))
+            .unwrap_or(Route::Home {})
     }
 }
 
@@ -79,5 +96,21 @@ fn NotFoundPage(segments: Vec<String>) -> Element {
         crate::ui::page::AuthFrame { title: "Halaman nggak ketemu", subtitle: "Link-nya mungkin salah atau udah dihapus.",
             Link { to: Route::Home {}, class: "press mt-6 inline-flex h-11 items-center rounded-full bg-amber px-5 font-bold text-night", "Ke Beranda" }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn next_only_leads_to_private_in_app_pages() {
+        assert_eq!(Route::after("/library"), Route::Library {});
+        assert_eq!(Route::after(""), Route::Home {});
+        assert_eq!(Route::after("https://evil.example/x"), Route::Home {});
+        assert_eq!(Route::after("/login?next=%2Flibrary"), Route::Home {});
+        assert_eq!(Route::after("/onboarding?next=%2Flibrary"), Route::Home {});
+        let to = Route::onboarding_then(&Route::Library {});
+        assert_eq!(to, Route::Onboarding { next: "/library".into() });
     }
 }

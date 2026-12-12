@@ -17,7 +17,7 @@ pub fn LoginPage(next: String) -> Element {
     let password = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut error = use_signal(|| None::<String>);
-    let target = move |next: &str| next.parse::<Route>().ok().filter(|r| !r.is_public()).unwrap_or(Route::Home {});
+    let target = move |next: &str| Route::after(next);
 
     // Already signed in (e.g. the startup refresh succeeded): go straight on.
     let n = next.clone();

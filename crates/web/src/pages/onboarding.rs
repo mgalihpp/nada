@@ -20,16 +20,17 @@ use crate::ui::toast::use_toaster;
 const MIN_PICKS: usize = 3;
 
 #[component]
-pub fn OnboardingPage() -> Element {
+pub fn OnboardingPage(next: String) -> Element {
     let session = use_session();
     let nav = use_navigator();
+    let n = next.clone();
     use_effect(move || {
         if matches!(*session.auth.read(), Auth::Anonymous) {
-            nav.replace(Route::login_then(&Route::Onboarding {}));
+            nav.replace(Route::login_then(&Route::Onboarding { next: n.clone() }));
         }
     });
     match &*session.auth.read() {
-        Auth::Authed(_) => rsx! { Picker {} },
+        Auth::Authed(_) => rsx! { Picker { next } },
         Auth::Unreachable => rsx! {
             AuthFrame { title: "Selera",
                 ErrorState { title: "Nada lagi nggak bisa dihubungi", on_retry: move |_| session.check() }
@@ -44,7 +45,8 @@ pub fn OnboardingPage() -> Element {
 }
 
 #[component]
-fn Picker() -> Element {
+fn Picker(next: String) -> Element {
+    let next = use_signal(move || next);
     let session = use_session();
     let nav = use_navigator();
     let toaster = use_toaster();
@@ -60,7 +62,7 @@ fn Picker() -> Element {
             match call.await {
                 Ok(me) => {
                     session.update_me(me);
-                    nav.replace(Route::Home {});
+                    nav.replace(Route::after(&next.peek()));
                 }
                 Err(e) => {
                     busy.set(None);

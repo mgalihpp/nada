@@ -96,7 +96,7 @@ pub fn RegisterPage(invite: String) -> Element {
                     let mut offered = session.onboarding_offered;
                     offered.set(true);
                     session.signed_in(res);
-                    nav.replace(Route::Onboarding {});
+                    nav.replace(Route::Onboarding { next: String::new() });
                 }
                 Err(e) => {
                     busy.set(false);

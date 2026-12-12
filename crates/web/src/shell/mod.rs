@@ -50,7 +50,7 @@ pub fn AppShell() -> Element {
             }
             Auth::Authed(me) if !me.onboarded && !*offered.peek() => {
                 offered.set(true);
-                nav.replace(Route::Onboarding {});
+                nav.replace(Route::onboarding_then(&r));
             }
             _ => {}
         }
