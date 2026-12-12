@@ -79,11 +79,13 @@ pub fn FullPlayer() -> Element {
                 },
                 onpointercancel: move |_| pull.cancel(),
                 IconButton { icon: IconName::Down, label: "Tutup pemutar", class: "text-ink lg:hidden", onclick: move |_| close.call(()) }
-                div { class: "min-w-0 flex-1 text-center lg:text-left",
+                // On desktop the tabs sit at the exact center of the header, so the source text
+                // stops short of them instead of pushing them aside.
+                div { class: "min-w-0 flex-1 text-center lg:max-w-[calc(50%-11rem)] lg:text-left",
                     p { class: "text-11 font-bold tracking-[.12em] text-ink-2", "DIPUTAR DARI" }
                     p { class: "truncate text-14 font-bold text-ink", "{source}" }
                 }
-                div { class: "hidden gap-1 rounded-full bg-white/10 p-1 lg:flex", role: "tablist",
+                div { class: "absolute left-1/2 hidden -translate-x-1/2 gap-1 rounded-full bg-white/10 p-1 lg:flex", role: "tablist",
                     for (v, label) in tabs {
                         button {
                             key: "{label}",

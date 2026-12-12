@@ -186,8 +186,13 @@ pub fn set_title(title: &str) {
 pub fn register_service_worker() {
     #[cfg(target_arch = "wasm32")]
     {
-        let sw = window().navigator().service_worker();
-        let _ = sw.register("/sw.js");
+        // Browsers only expose service workers in a secure context (HTTPS or localhost).
+        // Over plain HTTP navigator.serviceWorker is undefined and calling into it crashes the app.
+        let win = window();
+        if !win.is_secure_context() {
+            return;
+        }
+        let _ = win.navigator().service_worker().register("/sw.js");
     }
 }
 

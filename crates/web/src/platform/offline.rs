@@ -13,7 +13,12 @@ pub fn url(id: TrackId) -> String {
 async fn cache() -> Option<web_sys::Cache> {
     use wasm_bindgen::JsCast;
     use wasm_bindgen_futures::JsFuture;
-    let caches = web_sys::window()?.caches().ok()?;
+    let win = web_sys::window()?;
+    // Cache Storage only exists in a secure context; over plain HTTP `caches` is undefined.
+    if !win.is_secure_context() {
+        return None;
+    }
+    let caches = win.caches().ok()?;
     JsFuture::from(caches.open(CACHE)).await.ok()?.dyn_into().ok()
 }
 
