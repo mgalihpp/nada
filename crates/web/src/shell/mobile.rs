@@ -27,7 +27,7 @@ pub fn MobileDock() -> Element {
     rsx! {
         div { id: "mobile-dock", class: "fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg via-bg to-bg/0 pt-6 lg:hidden",
             MiniPlayer {}
-            nav { class: "flex border-t border-surface-3 bg-bg px-2 pb-[max(18px,env(safe-area-inset-bottom))] pt-1.5", "aria-label": "Navigasi utama",
+            nav { class: "flex bg-bg px-2 pb-[max(18px,env(safe-area-inset-bottom))] pt-1.5", "aria-label": "Navigasi utama",
                 for (to, icon, label, active) in tabs {
                     Link {
                         key: "{label}",
