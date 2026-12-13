@@ -1,0 +1,14 @@
+{
+  "name": "nada-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Tes end to end Nada: alur API (Python) dan alur browser (Playwright).",
+  "scripts": {
+    "api": "python3 api_flow.py",
+    "browser": "node browser_flow.mjs",
+    "test": "python3 api_flow.py && node browser_flow.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.0"
+  }
+}
