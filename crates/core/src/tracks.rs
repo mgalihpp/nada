@@ -31,6 +31,7 @@ pub struct MetadataEdit {
     pub album: Option<Option<String>>,
     pub category: Option<Option<String>>,
     pub track_no: Option<u32>,
+    pub year: Option<i32>,
     pub lyrics_lrc: Option<Option<String>>,
     pub visibility: Option<Visibility>,
     pub rights_confirmed: bool,
@@ -45,6 +46,7 @@ pub fn metadata_edit(input: &TrackMetadataInput, already_confirmed: bool) -> App
         input.album.as_deref().and_then(|a| v::optional_text("album", a, v::TITLE_MAX)),
         input.category.as_deref().and_then(|c| v::optional_text("category", c, 60)),
         input.lyrics_lrc.as_deref().and_then(v::lyrics),
+        input.year.and_then(|y| v::year("year", y)),
     ];
     if input.track_no.is_some_and(|n| !(1..=999).contains(&n)) {
         checks.push(Some(api_types::error::FieldError::new("track_no", "Nomor lagu 1 sampai 999")));
@@ -60,6 +62,7 @@ pub fn metadata_edit(input: &TrackMetadataInput, already_confirmed: bool) -> App
         album: optional(&input.album),
         category: optional(&input.category),
         track_no: input.track_no,
+        year: input.year,
         lyrics_lrc: input.lyrics_lrc.as_ref().map(|l| Some(l.trim().to_owned()).filter(|l| !l.is_empty())),
         visibility: input.visibility,
         rights_confirmed: input.rights_confirmed || already_confirmed,

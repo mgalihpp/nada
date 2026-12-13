@@ -47,6 +47,7 @@ async fn load_detail(state: &AppState, user: &AuthUser, id: TrackId) -> ApiResul
     Ok(Json(TrackDetail {
         track: row.to_summary(state.urls()),
         track_no: access.track_no.and_then(|n| u32::try_from(n).ok()),
+        album_year: access.album_year,
         fail_reason: access.fail_reason,
         is_owner: access.uploader_id == user.id.0,
         hidden: access.hidden,

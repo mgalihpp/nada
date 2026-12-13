@@ -352,6 +352,7 @@ fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> 
     let album = use_signal(|| d.album.clone());
     let mut category = use_signal(|| d.category.clone());
     let track_no = use_signal(|| d.track_no.clone());
+    let year = use_signal(|| d.year.clone());
     let mut lyrics = use_signal(|| d.lyrics.clone());
     let mut public = use_signal(|| d.visibility == Visibility::Public);
     let mut rights = use_signal(|| d.rights);
@@ -365,6 +366,7 @@ fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> 
                 album: album(),
                 category: category(),
                 track_no: track_no(),
+                year: year(),
                 lyrics: lyrics(),
                 visibility: if public() { Visibility::Public } else { Visibility::Private },
                 rights: rights(),
@@ -405,7 +407,8 @@ fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> 
                     crate::ui::a_auth::TextField { id: "upload-artist", label: "Artis", value: artist, placeholder: "Kosongkan kalau artisnya kamu", error: field_error(&errs, "artist") }
                 }
             }
-            div { class: "grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_96px]",
+            // Phones: Kategori | Album, then No. lagu | Tahun. Wider: all four on one line.
+            div { class: "grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_88px_88px]",
                 div { class: "flex flex-col gap-2",
                     label { class: "text-13 font-semibold text-ink", r#for: "upload-cat", "Kategori" }
                     select {
@@ -419,9 +422,8 @@ fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> 
                     }
                 }
                 crate::ui::a_auth::TextField { id: "upload-album", label: "Album", value: album, error: field_error(&errs, "album") }
-                div { class: "col-span-2 sm:col-span-1",
-                    crate::ui::a_auth::TextField { id: "upload-no", label: "No. lagu", value: track_no, kind: "number", error: field_error(&errs, "track_no") }
-                }
+                crate::ui::a_auth::TextField { id: "upload-no", label: "No. lagu", value: track_no, kind: "number", error: field_error(&errs, "track_no") }
+                crate::ui::a_auth::TextField { id: "upload-year", label: "Tahun", value: year, kind: "number", placeholder: "2024", error: field_error(&errs, "year") }
             }
             div { class: "flex flex-col gap-2",
                 label { class: "text-13 font-semibold text-ink", r#for: "upload-lyrics", "Lirik (opsional)" }

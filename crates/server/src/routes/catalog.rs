@@ -31,6 +31,7 @@ pub fn router() -> Router<AppState> {
             "/artists/{id}/image",
             put(put_artist_image).delete(delete_artist_image).layer(DefaultBodyLimit::max(IMAGE_MAX_BYTES as usize)),
         )
+        .route("/artists/{id}/featured", put(put_featured))
         .route("/me/follows/artists/{id}", put(follow).delete(unfollow))
         .route("/categories", get(categories))
         .route("/categories/{slug}/tracks", get(category_tracks))
@@ -46,6 +47,7 @@ async fn album(State(state): State<AppState>, user: AuthUser, Path(id): Path<Alb
         album: row.to_summary(urls),
         duration_ms: u64::try_from(row.duration_ms).unwrap_or(0),
         saved: repo::album_saved(db, user.id, id).await?,
+        featured: repo::featured_album(db, ArtistId(row.artist_id)).await? == Some(id.0),
         tracks,
         more_by_artist: more.iter().map(|a| a.to_summary(urls)).collect(),
     }))
@@ -64,6 +66,8 @@ async fn artist(State(state): State<AppState>, user: AuthUser, Path(id): Path<Ar
     let mut top = repo::ranked_tracks(db, user.id, scope, Rank::Popular, TOP_TRACKS, 0).await?;
     top.truncate(TOP_TRACKS as usize);
     let albums = repo::artist_albums(db, user.id, id, None, ALBUMS_MAX).await?;
+    // Only an album the viewer can see counts as the pick.
+    let featured_album = row.featured_album_id.filter(|f| albums.iter().any(|a| a.id == *f)).map(AlbumId);
     Ok(Json(Artist {
         id,
         name: row.name,
@@ -76,7 +80,22 @@ async fn artist(State(state): State<AppState>, user: AuthUser, Path(id): Path<Ar
         following: row.following,
         top_tracks: summaries(&top, urls),
         albums: albums.iter().map(|a| a.to_summary(urls)).collect(),
+        featured_album,
     }))
+}
+
+/// Like the photo, any signed-in user who can see the artist may pick its featured album.
+async fn put_featured(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(id): Path<ArtistId>,
+    Json(body): Json<SetFeaturedAlbumRequest>,
+) -> ApiResult<Json<Ok>> {
+    visible_artist(&state, &user, id).await?;
+    if !repo::set_featured_album(&state.db, id, body.album_id).await? {
+        return Err(AppError::field("album_id", "Album ini bukan milik artis ini").into());
+    }
+    Ok(Json(Ok::YES))
 }
 
 async fn ranked_page(

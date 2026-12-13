@@ -8,6 +8,8 @@ pub const USERNAME_MAX: usize = 30;
 pub const PASSWORD_MIN: usize = 8;
 pub const PASSWORD_MAX: usize = 128;
 pub const TITLE_MAX: usize = 200;
+pub const YEAR_MIN: i32 = 1900;
+pub const YEAR_MAX: i32 = 2100;
 pub const DESCRIPTION_MAX: usize = 1000;
 pub const DISPLAY_NAME_MAX: usize = 60;
 pub const LYRICS_MAX: usize = 50_000;
@@ -67,6 +69,10 @@ pub fn required_text(field: &str, value: &str, max: usize) -> Option<FieldError>
         return Some(FieldError::new(field, "Wajib diisi"));
     }
     optional_text(field, value, max)
+}
+
+pub fn year(field: &str, value: i32) -> Option<FieldError> {
+    (!(YEAR_MIN..=YEAR_MAX).contains(&value)).then(|| FieldError::new(field, format!("Tahun {YEAR_MIN} sampai {YEAR_MAX}")))
 }
 
 pub fn optional_text(field: &str, value: &str, max: usize) -> Option<FieldError> {

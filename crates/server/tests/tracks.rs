@@ -264,3 +264,25 @@ async fn cover_replaces_previous_version(pool: PgPool) {
     assert!(app.state.store().open(&format!("{old_prefix}/640.jpg")).await.is_err());
     assert!(app.state.store().open(&format!("{new_prefix}/64.jpg")).await.is_ok());
 }
+
+#[sqlx::test(migrator = "nada_db::MIGRATOR")]
+async fn patch_sets_the_album_year(pool: PgPool) {
+    let app = TestApp::new(pool).await;
+    let (token, me) = app.register("ayu").await;
+    let t = seed(&app, &me, "Satu", "private").await;
+    let path = format!("/tracks/{t}");
+
+    let d: TrackDetail =
+        app.req(Method::PATCH, &path, Some(&token), Some(json!({"artist": "Sora", "album": "Pagi", "year": 2019}))).await.parse();
+    assert_eq!(d.album_year, Some(2019));
+    // Same album, only the year changes.
+    let d: TrackDetail = app.req(Method::PATCH, &path, Some(&token), Some(json!({"year": 2021}))).await.parse();
+    assert_eq!(d.album_year, Some(2021));
+    // Editing something else keeps the year.
+    let d: TrackDetail = app.req(Method::PATCH, &path, Some(&token), Some(json!({"title": "Dua"}))).await.parse();
+    assert_eq!(d.album_year, Some(2021));
+
+    let res = app.req(Method::PATCH, &path, Some(&token), Some(json!({"year": 20}))).await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(res.json()["error"]["fields"][0]["field"], "year");
+}

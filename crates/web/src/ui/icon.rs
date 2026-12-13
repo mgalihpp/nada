@@ -17,6 +17,9 @@ pub enum IconName {
     Repeat,
     Heart,
     HeartFilled,
+    /// "Pilihan artis" on an album; filled once it is the pick.
+    Star,
+    StarFilled,
     More,
     Queue,
     Lyrics,
@@ -76,6 +79,7 @@ impl IconName {
             Prev => "M19 5 9 12l10 7zM5 5h2v14H5z",
             Shuffle => "M3 7h3.5c4 0 6 10 10 10H21M18 14l3 3-3 3M3 17h3.5c1.5 0 2.7-1.4 3.7-3M14 10c.9-1.6 2-3 3.5-3H21M18 4l3 3-3 3",
             Repeat => "M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3",
+            Star | StarFilled => "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
             Heart | HeartFilled => {
                 "M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"
             }
@@ -127,7 +131,7 @@ impl IconName {
     }
 
     const fn filled(self) -> bool {
-        matches!(self, IconName::Play | IconName::Pause | IconName::Next | IconName::Prev | IconName::HeartFilled)
+        matches!(self, IconName::Play | IconName::Pause | IconName::Next | IconName::Prev | IconName::HeartFilled | IconName::StarFilled)
     }
 }
 
@@ -136,7 +140,7 @@ impl IconName {
 pub fn Icon(name: IconName, #[props(default = 24)] size: u32, #[props(default)] class: String) -> Element {
     let filled = name.filled();
     let fill = if filled { "currentColor" } else { "none" };
-    let stroke = if filled && name != IconName::HeartFilled { "none" } else { "currentColor" };
+    let stroke = if filled && !matches!(name, IconName::HeartFilled | IconName::StarFilled) { "none" } else { "currentColor" };
     let width = if matches!(name, IconName::More | IconName::Drag) { "3" } else { "2" };
     rsx! {
         svg {

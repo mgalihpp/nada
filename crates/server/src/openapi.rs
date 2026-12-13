@@ -110,6 +110,7 @@ const OPS: &[Op] = &[
     op!(Get "/artists/{id}/tracks", "catalog", User, "Lagu artis", q: PAGE, req: Nothing, res: Paged("TrackSummary")),
     op!(Put "/artists/{id}/image", "catalog", User, "Ganti foto artis (gambar mentah)", q: &[], req: Binary("image/*"), res: One("Ok")),
     op!(Delete "/artists/{id}/image", "catalog", User, "Hapus foto artis", q: &[], req: Nothing, res: One("Ok")),
+    op!(Put "/artists/{id}/featured", "catalog", User, "Atur Pilihan artis (album)", q: &[], req: One("SetFeaturedAlbumRequest"), res: One("Ok")),
     op!(Put "/me/follows/artists/{id}", "catalog", User, "Ikuti artis", q: &[], req: Nothing, res: One("Ok")),
     op!(Delete "/me/follows/artists/{id}", "catalog", User, "Berhenti mengikuti artis", q: &[], req: Nothing, res: One("Ok")),
     op!(Get "/categories", "catalog", User, "Daftar kategori", q: &[], req: Nothing, res: List("Category")),
@@ -242,7 +243,7 @@ fn components() -> utoipa::openapi::Components {
     schemas!(
         AuthConfig, RegisterRequest, LoginRequest, AuthResponse, ForgotPasswordRequest, ResetPasswordRequest,
         ChangePasswordRequest, Ok, Me, UpdateMeRequest, Settings, UpdateSettingsRequest, ArtistSummary, TasteRequest,
-        UserProfile, UserRef, CreateInviteRequest, Invite, HideTrackRequest, AdminUser, SetUserActiveRequest, CategoryInput,
+        UserProfile, UserRef, CreateInviteRequest, Invite, HideTrackRequest, AdminUser, SetUserActiveRequest, SetFeaturedAlbumRequest, CategoryInput,
         Category, TrackSummary, TrackDetail, TrackMetadataInput, Playback, Lyrics, Waveform, Album, Artist, CategoryPage,
         CreatePlaylistRequest, Playlist, UpdatePlaylistRequest, PlaylistTracksRequest, AddTracksResponse, ReorderRequest,
         Library, SearchResults, RecentSearch, RecentSearchInput, Home, ChartEntry, EventBatch, HistoryEntry,
