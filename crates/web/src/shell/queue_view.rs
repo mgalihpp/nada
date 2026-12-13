@@ -9,6 +9,7 @@ use crate::player::use_player;
 use crate::platform::gesture::{autoscroll_while_dragging, capture_pointer, scroll_box, use_swipe, Allow};
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::{Icon, IconName};
+use crate::ui::layer::use_ui;
 use crate::ui::track::{ArtistLink, EqBars};
 
 const ROW_H: f64 = 60.0;
@@ -16,6 +17,7 @@ const ROW_H: f64 = 60.0;
 #[component]
 pub fn QueueView() -> Element {
     let player = use_player();
+    let ui = use_ui();
     let q = player.queue.read();
     let current = q.current().cloned();
     let added: Vec<QueueItem> = q.added().to_vec();
@@ -39,6 +41,14 @@ pub fn QueueView() -> Element {
                     div {
                         class: "flex h-[60px] cursor-pointer items-center gap-3 rounded-8 px-2 transition-colors lg:hover:bg-surface-2",
                         onclick: move |_| player.toggle(),
+                        oncontextmenu: {
+                            let t = c.track.clone();
+                            move |e: MouseEvent| {
+                                e.prevent_default();
+                                let p = e.client_coordinates();
+                                ui.song_menu(vec![t.clone()], Some((p.x, p.y)), None);
+                            }
+                        },
                         Cover { art: Art::track(&c.track), size: 48, class: "size-12" }
                         div { class: "min-w-0 flex-1",
                             p { class: "truncate text-15 font-semibold text-amber", "{c.track.title}" }
@@ -85,6 +95,7 @@ fn SectionRows(items: Vec<QueueItem>, section: Section) -> Element {
 #[component]
 fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section, drag: Signal<Option<Drag>>) -> Element {
     let player = use_player();
+    let ui = use_ui();
     let swipe = use_swipe(Allow { left: true, ..Allow::default() });
     let mut drag = drag;
     let id = item.id;
@@ -122,6 +133,14 @@ fn QueueRow(item: QueueItem, index: usize, len: usize, section: Section, drag: S
                     }
                 },
                 onpointercancel: move |_| swipe.cancel(),
+                oncontextmenu: {
+                    let t = item.track.clone();
+                    move |e: MouseEvent| {
+                        e.prevent_default();
+                        let p = e.client_coordinates();
+                        ui.song_menu(vec![t.clone()], Some((p.x, p.y)), None);
+                    }
+                },
                 Cover { art: Art::track(&item.track), size: 44, class: "size-11" }
                 div { class: "min-w-0 flex-1",
                     p { class: "truncate text-15 font-semibold text-ink", "{item.track.title}" }

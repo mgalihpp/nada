@@ -1,10 +1,12 @@
 //! Cover tiles and the shelves that hold them (D02/M05, D04, D05/M08). Mobile shelves scroll
 //! sideways with 140 px tiles; desktop shows one row of five in a grid.
 
+use api_types::TrackSummary;
 use dioxus::prelude::*;
 
 use super::cover::{Art, Cover};
 use super::icon::{Icon, IconName};
+use super::layer::use_ui;
 use crate::routes::Route;
 
 /// What tapping a tile does: open a page, or play straight away (songs).
@@ -27,7 +29,11 @@ pub fn MediaTile(
     /// Desktop hover play button for tiles that open a page.
     #[props(default)]
     on_play: Option<EventHandler<()>>,
+    /// Song behind a song tile: right click opens its song menu.
+    #[props(default)]
+    track: Option<TrackSummary>,
 ) -> Element {
+    let ui = use_ui();
     let align = if round { "items-center text-center" } else { "items-start text-left" };
     let badge_to = match &action {
         TileAction::Go(to) => Some(to.clone()),
@@ -50,6 +56,13 @@ pub fn MediaTile(
     let tile = "press flex w-full flex-col gap-2 rounded-12 text-ink focus-visible:outline-2 focus-visible:outline-amber lg:gap-2.5";
     rsx! {
         div { class: "group relative w-[140px] flex-none lg:w-auto",
+            oncontextmenu: move |e: MouseEvent| {
+                if let Some(t) = &track {
+                    e.prevent_default();
+                    let p = e.client_coordinates();
+                    ui.song_menu(vec![t.clone()], Some((p.x, p.y)), None);
+                }
+            },
             match action {
                 TileAction::Go(to) => rsx! {
                     Link {

@@ -150,8 +150,16 @@ pub fn HitRow(
     let subtitle = if plain { hit_owner(&hit) } else { hit_subtitle(&hit) };
     let route = hit_route(&hit);
     let title_tone = if current { "text-amber" } else { "text-ink" };
+    let t_menu = track.clone();
     rsx! {
         div { class: "flex min-h-14 items-center gap-3 rounded-8",
+            oncontextmenu: move |e: MouseEvent| {
+                if let Some(t) = &t_menu {
+                    e.prevent_default();
+                    let p = e.client_coordinates();
+                    ui.song_menu(vec![t.clone()], Some((p.x, p.y)), None);
+                }
+            },
             button {
                 r#type: "button",
                 class: "press flex min-w-0 flex-1 items-center gap-3 text-left",

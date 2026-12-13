@@ -113,6 +113,14 @@ fn NowPlaying() -> Element {
                     button {
                         class: "tap mt-2 flex w-full items-center gap-3 rounded-8 p-1 text-left hover:bg-surface-3",
                         onclick: move |_| player.jump_to(n.id),
+                        oncontextmenu: {
+                            let t = n.track.clone();
+                            move |e: MouseEvent| {
+                                e.prevent_default();
+                                let p = e.client_coordinates();
+                                ui.song_menu(vec![t.clone()], Some((p.x, p.y)), None);
+                            }
+                        },
                         Cover { art: Art::track(&n.track), size: 48, class: "size-12" }
                         span { class: "min-w-0",
                             span { class: "block truncate text-15 font-semibold text-ink", "{n.track.title}" }

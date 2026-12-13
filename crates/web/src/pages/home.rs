@@ -236,6 +236,7 @@ fn HomeShelf(shelf: Shelf, more: Option<Route>) -> Element {
                             title: t.title.clone(),
                             subtitle: t.artist.name.clone(),
                             art: Art::track(t),
+                            track: t.clone(),
                             action: TileAction::Play(EventHandler::new({
                                 let tracks = tracks.clone();
                                 let title = title.clone();
