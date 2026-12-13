@@ -111,7 +111,7 @@ pub fn MyUploadsPage() -> Element {
 }
 
 #[component]
-fn StatusBadge(status: TrackStatus) -> Element {
+fn StatusBadge(status: TrackStatus, #[props(default)] file_sent: bool) -> Element {
     match status {
         // A ready track is the normal case: only states that need attention get a badge.
         TrackStatus::Ready => rsx! {},
@@ -123,6 +123,10 @@ fn StatusBadge(status: TrackStatus) -> Element {
                 span { class: "size-3 animate-spin rounded-full border-2 border-current border-t-transparent", "aria-hidden": "true" }
                 "Diproses"
             }
+        },
+        // The file is all there; only the details were never saved.
+        TrackStatus::Uploading if file_sent => rsx! {
+            span { class: "inline-flex flex-none items-center gap-1 text-12 font-bold text-amber", Icon { name: IconName::Edit, size: 14 } "Detail belum diisi" }
         },
         TrackStatus::Uploading => rsx! {
             span { class: "inline-flex flex-none items-center gap-1.5 text-12 font-bold text-ink-2",
@@ -151,6 +155,31 @@ fn UploadRow(upload: UploadStatus, ready: Vec<api_types::TrackSummary>, on_edit:
     let visibility = u.track.as_ref().map(|t| visibility_label(t.visibility));
     let index = ready.iter().position(|t| t.id == track_id);
     let upload_id = u.id;
+    let uploads = use_context::<crate::uploads::Uploads>();
+    let nav = use_navigator();
+    // Left unfinished (tab closed mid-upload, or details never saved): pick it up again.
+    let file_sent = u.bytes_received == u.size_bytes;
+    let resend_input = format!("resend-{upload_id}");
+    let fill_details = {
+        let u = u.clone();
+        move |_| {
+            uploads.resume(&u, None);
+            nav.push(Route::UploadDetail {});
+        }
+    };
+    let resend = {
+        let u = u.clone();
+        let input = resend_input.clone();
+        move |_| {
+            let Some(file) = crate::platform::upload::files_of_input(&input).into_iter().next() else { return };
+            if file.size != u.size_bytes {
+                toaster.error(format!("Pilih file yang sama: {}", u.filename));
+                return;
+            }
+            uploads.resume(&u, Some(file));
+            nav.push(Route::UploadDetail {});
+        }
+    };
     let play = move |_| {
         if let Some(i) = index {
             let context = PlayContext { source: PlaySource::Library, label: "Upload kamu".into(), href: Some("/uploads/mine".into()) };
@@ -206,7 +235,7 @@ fn UploadRow(upload: UploadStatus, ready: Vec<api_types::TrackSummary>, on_edit:
                 span { class: "flex min-w-0 flex-1 flex-col gap-1",
                     span { class: "truncate text-15 font-semibold {title_tone}", "{title}" }
                     span { class: "flex min-w-0 items-center gap-2 text-13 text-ink-2",
-                        StatusBadge { status: u.status }
+                        StatusBadge { status: u.status, file_sent }
                         if !artist.is_empty() {
                             span { class: "truncate", "{artist}" }
                         }
@@ -222,6 +251,18 @@ fn UploadRow(upload: UploadStatus, ready: Vec<api_types::TrackSummary>, on_edit:
             }
             if u.status == TrackStatus::Failed {
                 Button { variant: Variant::Outline, small: true, icon: IconName::Repeat, loading: retrying(), onclick: retry, "Coba lagi" }
+            }
+            if u.status == TrackStatus::Uploading && file_sent {
+                Button { variant: Variant::Outline, small: true, onclick: fill_details, "Isi detail" }
+            }
+            if u.status == TrackStatus::Uploading && !file_sent {
+                label {
+                    class: "press inline-flex h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line px-4 text-14 font-bold text-ink hover:bg-surface-2 focus-within:ring-2 focus-within:ring-amber",
+                    title: "Pilih lagi file {u.filename}",
+                    input { id: "{resend_input}", r#type: "file", class: "sr-only", accept: crate::pages::upload::ACCEPT, onchange: resend }
+                    Icon { name: IconName::Upload, size: 16 }
+                    "Kirim ulang"
+                }
             }
             if u.track.is_some() && u.status != TrackStatus::Uploading {
                 IconButton { icon: IconName::Edit, label: "Edit {title}", icon_size: 20, onclick: move |_| on_edit.call(track_id) }
