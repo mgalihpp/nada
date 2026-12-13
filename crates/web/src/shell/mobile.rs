@@ -20,7 +20,7 @@ pub fn MobileDock() -> Element {
         (Route::Home {}, IconName::Home, "Beranda", matches!(route, Route::Home {})),
         (Route::search(""), IconName::Search, "Cari", matches!(route, Route::Search { .. } | Route::Genre { .. })),
         (Route::Library {}, IconName::Library, "Koleksi", matches!(route, Route::Library {} | Route::Liked {} | Route::Playlist { .. } | Route::MyUploads {})),
-        (Route::Upload {}, IconName::Upload, "Unggah", matches!(route, Route::Upload {})),
+        (Route::Upload {}, IconName::Upload, "Unggah", matches!(route, Route::Upload {} | Route::UploadDetail {})),
     ];
     let busy = use_context::<crate::uploads::Uploads>().active();
     // One pill for the whole bar: it slides to the active tab instead of each tab drawing its own.

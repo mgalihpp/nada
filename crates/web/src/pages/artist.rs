@@ -167,7 +167,7 @@ fn ArtistBody(artist: Artist) -> Element {
         Button {
             variant: Variant::Outline,
             small: true,
-            class: if following() { "border-amber! text-amber!" } else { "" },
+            class: if following() { "border-amber! text-amber! max-[359px]:px-3!" } else { "max-[359px]:px-3!" },
             onclick: toggle_follow,
             if following() { "Mengikuti" } else { "Ikuti" }
         }
@@ -197,7 +197,9 @@ fn ArtistBody(artist: Artist) -> Element {
             }
             div { class: "h-5 bg-[linear-gradient(180deg,#0B0C10,var(--bg))] lg:bg-[linear-gradient(180deg,#0B0C10,var(--surface-1))]", "aria-hidden": "true" }
             div { class: "flex flex-col gap-[22px] px-5 pt-3.5 lg:gap-7 lg:px-7 lg:pt-6",
-                div { class: "flex items-center gap-2.5 lg:gap-4",
+                // Below 360px (e.g. 320px phones) gaps, padding and the round buttons tighten so
+                // "Mengikuti" plus the photo actions and play still fit one line.
+                div { class: "flex items-center gap-2 min-[360px]:gap-2.5 lg:gap-4",
                     div { class: "hidden lg:block", PlayButton { tracks: play_all.clone(), context: context.clone(), label: "Putar {artist.name}" } }
                     div { class: "hidden lg:block", ShuffleButton { tracks: play_all.clone(), context: context.clone() } }
                     // On phones the photo actions shrink to icons so the whole row stays on one line.
@@ -219,8 +221,7 @@ fn ArtistBody(artist: Artist) -> Element {
                             span { class: "sr-only lg:not-sr-only", "Hapus foto" }
                         }
                     }
-                    span { class: "flex-1" }
-                    div { class: "flex flex-none items-center gap-1 lg:hidden",
+                    div { class: "ml-auto flex flex-none items-center gap-1 lg:hidden max-[359px]:gap-0 max-[359px]:[&_button]:size-11",
                         ShuffleButton { tracks: play_all.clone(), context: context.clone() }
                         PlayButton { tracks: play_all.clone(), context: context.clone(), label: "Putar {artist.name}" }
                     }

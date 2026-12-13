@@ -30,7 +30,7 @@ pub use my_uploads::MyUploadsPage;
 pub use playlist::PlaylistPage;
 pub use album::AlbumPage;
 pub use artist::ArtistPage;
-pub use upload::UploadPage;
+pub use upload::{UploadDetailPage, UploadPage};
 pub use profile::ProfilePage;
 pub use settings::SettingsPage;
 pub use history::HistoryPage;
