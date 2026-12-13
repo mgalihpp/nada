@@ -1359,6 +1359,9 @@
   .bg-amber-dark {
     background-color: #2a2113;
   }
+  .bg-amber\/12 {
+    background-color: color-mix(in oklab, #ffb13d 12%, transparent);
+  }
   .bg-bg {
     background-color: var(--bg);
   }
@@ -2445,6 +2448,13 @@
       }
     }
   }
+  .hover\:bg-amber\/18 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: color-mix(in oklab, #ffb13d 18%, transparent);
+      }
+    }
+  }
   .hover\:bg-black\/5 {
     &:hover {
       @media (hover: hover) {
@@ -3323,12 +3333,6 @@
       border-width: 1px;
     }
   }
-  .lg\:border-t {
-    @media (width >= 64rem) {
-      border-top-style: var(--tw-border-style);
-      border-top-width: 1px;
-    }
-  }
   .lg\:border-t-0 {
     @media (width >= 64rem) {
       border-top-style: var(--tw-border-style);
@@ -3344,11 +3348,6 @@
   .lg\:border-line {
     @media (width >= 64rem) {
       border-color: var(--line);
-    }
-  }
-  .lg\:border-surface-3 {
-    @media (width >= 64rem) {
-      border-color: var(--surface-3);
     }
   }
   .lg\:bg-surface-1 {
@@ -3485,11 +3484,6 @@
   .lg\:pt-1 {
     @media (width >= 64rem) {
       padding-top: calc(var(--spacing) * 1);
-    }
-  }
-  .lg\:pt-5 {
-    @media (width >= 64rem) {
-      padding-top: calc(var(--spacing) * 5);
     }
   }
   .lg\:pt-6 {

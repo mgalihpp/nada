@@ -17,7 +17,7 @@ use crate::uploads::{Details, Item, Phase, Uploads, lyrics_synced};
 
 const FILE_INPUT: &str = "upload-files";
 const COVER_INPUT: &str = "upload-cover";
-const ACCEPT: &str = ".mp3,.m4a,.flac,.wav,.ogg,audio/*";
+pub const ACCEPT: &str = ".mp3,.m4a,.flac,.wav,.ogg,audio/*";
 
 fn field_error(errs: &[FieldError], field: &str) -> Option<String> {
     errs.iter()
@@ -130,6 +130,22 @@ pub fn UploadPage() -> Element {
             UploadHeading { step: 1 }
             div { class: "flex flex-col gap-6 px-4 lg:mx-auto lg:w-full lg:max-w-[944px] lg:gap-7 lg:px-8",
                 FileInput {}
+                // Files picked earlier still wait for details: say so first, not under the list.
+                if pending > 0 {
+                    Link {
+                        to: Route::UploadDetail {},
+                        class: "press flex items-center gap-3 rounded-12 bg-amber/12 px-4 py-3 text-14 text-ink hover:bg-amber/18",
+                        Icon {
+                            name: IconName::Edit,
+                            size: 20,
+                            class: "flex-none text-amber",
+                        }
+                        span { class: "min-w-0 flex-1 font-semibold",
+                            "{pending} lagu belum diisi detailnya"
+                        }
+                        span { class: "flex-none font-bold text-amber", "Lanjut isi" }
+                    }
+                }
                 DropZone {}
                 Requirements {}
                 label {
@@ -137,13 +153,6 @@ pub fn UploadPage() -> Element {
                     class: "press flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full bg-amber text-15 font-extrabold text-night focus-within:ring-2 focus-within:ring-amber lg:hidden",
                     Icon { name: IconName::Upload, size: 20 }
                     "Pilih file lagu"
-                }
-                if pending > 0 {
-                    Link {
-                        to: Route::UploadDetail {},
-                        class: "press flex h-11 items-center justify-center rounded-full border border-line text-14 font-bold text-ink hover:bg-surface-3 lg:self-start lg:px-5",
-                        "Lanjut isi detail ({pending})"
-                    }
                 }
             }
         }

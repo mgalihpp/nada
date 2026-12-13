@@ -247,6 +247,37 @@ impl Uploads {
         }
     }
 
+    /// Brings back an upload left unfinished in an earlier visit (listed in "Upload kamu").
+    /// With `file` the transfer runs again into the same session; without, the file is
+    /// already on the server and only the details are missing.
+    pub fn resume(mut self, status: &UploadStatus, file: Option<PickedFile>) {
+        if let Some(key) = self.items.peek().iter().find(|i| i.upload == Some(status.id)).map(|i| i.key) {
+            self.selected.set(Some(key));
+            return;
+        }
+        let key = *self.next.peek();
+        self.next.set(key + 1);
+        let phase = match file {
+            Some(_) => Phase::Sending { sent: 0, total: status.size_bytes },
+            None => Phase::Uploaded,
+        };
+        self.items.write().push(Item {
+            key,
+            name: status.filename.clone(),
+            size: status.size_bytes,
+            upload: Some(status.id),
+            phase,
+            details: Details::for_file(&status.filename),
+            cover_url: None,
+            started_ms: crate::platform::now_ms(),
+        });
+        self.selected.set(Some(key));
+        if let Some(file) = file {
+            let id = status.id;
+            spawn_forever(async move { self.transfer(key, id, file).await });
+        }
+    }
+
     fn send(self, key: u64, file: PickedFile) {
         spawn_forever(async move {
             let req = CreateUploadRequest { filename: file.name.clone(), size_bytes: file.size, mime: file.mime.clone() };
@@ -255,33 +286,38 @@ impl Uploads {
                 Err(e) => return self.update(key, |i| i.phase = Phase::Rejected(e.message())),
             };
             self.update(key, |i| i.upload = Some(session.id));
-            let (tx, mut rx) = futures_channel::mpsc::unbounded();
-            let Some(handle) = crate::platform::upload::put_file(session.id, &file, tx) else {
-                return self.update(key, |i| i.phase = Phase::Failed("Upload belum bisa mulai. Coba pilih filenya lagi".into()));
-            };
-            HANDLES.with(|h| h.borrow_mut().insert(key, Rc::new(handle)));
-            while let Some(ev) = rx.next().await {
-                match ev {
-                    UploadEvent::Progress { sent, total } => self.update(key, |i| {
-                        if matches!(i.phase, Phase::Sending { .. }) {
-                            i.phase = Phase::Sending { sent, total };
-                        }
-                    }),
-                    UploadEvent::Done(result) => {
-                        HANDLES.with(|h| h.borrow_mut().remove(&key));
-                        match *result {
-                            Ok(_) => self.update(key, |i| {
-                                if matches!(i.phase, Phase::Sending { .. }) {
-                                    i.phase = Phase::Uploaded;
-                                }
-                            }),
-                            Err(e) => self.update(key, |i| i.phase = Phase::Failed(e.message())),
-                        }
-                        break;
+            self.transfer(key, session.id, file).await;
+        });
+    }
+
+    /// Sends the file into an existing session and moves the item along as it goes.
+    async fn transfer(self, key: u64, id: UploadId, file: PickedFile) {
+        let (tx, mut rx) = futures_channel::mpsc::unbounded();
+        let Some(handle) = crate::platform::upload::put_file(id, &file, tx) else {
+            return self.update(key, |i| i.phase = Phase::Failed("Upload belum bisa mulai. Coba pilih filenya lagi".into()));
+        };
+        HANDLES.with(|h| h.borrow_mut().insert(key, Rc::new(handle)));
+        while let Some(ev) = rx.next().await {
+            match ev {
+                UploadEvent::Progress { sent, total } => self.update(key, |i| {
+                    if matches!(i.phase, Phase::Sending { .. }) {
+                        i.phase = Phase::Sending { sent, total };
                     }
+                }),
+                UploadEvent::Done(result) => {
+                    HANDLES.with(|h| h.borrow_mut().remove(&key));
+                    match *result {
+                        Ok(_) => self.update(key, |i| {
+                            if matches!(i.phase, Phase::Sending { .. }) {
+                                i.phase = Phase::Uploaded;
+                            }
+                        }),
+                        Err(e) => self.update(key, |i| i.phase = Phase::Failed(e.message())),
+                    }
+                    break;
                 }
             }
-        });
+        }
     }
 
     /// Stops the transfer, drops the server session and forgets the file.
