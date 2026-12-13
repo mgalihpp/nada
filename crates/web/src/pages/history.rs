@@ -8,14 +8,15 @@ use crate::player::use_player;
 use crate::prefs::use_prefs;
 use crate::routes::Route;
 use crate::store::use_store;
-use crate::ui::button::{Button, Variant};
-use crate::ui::icon::IconName;
-use crate::ui::page::PageHeading;
+use crate::ui::button::{Button, IconButton, Variant};
+use crate::ui::icon::{Icon, IconName};
 use crate::ui::state::{EmptyState, ErrorState, Skeleton, SkeletonRows};
 use crate::ui::toast::use_toaster;
 use crate::ui::track::TrackRow;
 
 const PAGE: u32 = 50;
+/// Banner tint, like the category pages ("Paling diputar", "Baru diunggah").
+const TINT: &str = "#2F5D8A";
 const DAY: i64 = 86_400;
 const WEEKDAYS: [&str; 7] = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 const MONTHS: [&str; 12] =
@@ -81,6 +82,8 @@ pub fn HistoryPage() -> Element {
         async move { crate::api::player::history(&PageQuery { cursor: None, limit: Some(PAGE) }).await }
     });
     let private = prefs.settings.read().private_session;
+    let nav = use_navigator();
+    use_effect(|| crate::platform::dom::set_title("Riwayat putar | Nada"));
 
     let body = match &*first.read() {
         None => rsx! {
@@ -131,7 +134,32 @@ pub fn HistoryPage() -> Element {
                 });
             };
             let has_more = if fresh { more.read().cursor.is_some() } else { page.next_cursor.is_some() };
+            let context = PlayContext { source: PlaySource::Other, label: "Riwayat putar".into(), href: Some("/history".into()) };
+            let (play_tracks, play_ctx) = (tracks.clone(), context.clone());
+            let (shuffle_tracks, shuffle_ctx) = (tracks.clone(), context);
             rsx! {
+                div { class: "flex items-center gap-3 px-5 pt-1 pb-5 lg:px-7",
+                    button {
+                        r#type: "button",
+                        class: "press flex size-14 items-center justify-center rounded-full bg-amber text-night shadow-card hover:brightness-105",
+                        "aria-label": "Putar semua riwayat",
+                        onclick: move |_| player.play_list(play_tracks.clone(), 0, play_ctx.clone()),
+                        Icon { name: IconName::Play, size: 26 }
+                    }
+                    IconButton {
+                        icon: IconName::Shuffle,
+                        label: "Putar acak",
+                        icon_size: 26,
+                        onclick: move |_| {
+                            let n = shuffle_tracks.len();
+                            let start = (crate::platform::random_seed() % n as u64) as usize;
+                            player.play_list(shuffle_tracks.clone(), start, shuffle_ctx.clone());
+                            if !player.queue.peek().shuffle() {
+                                player.toggle_shuffle();
+                            }
+                        },
+                    }
+                }
                 for (label, start, n) in groups {
                     section { key: "{start}", class: "pb-4", "aria-label": "{label}",
                         h2 { class: "px-4 pb-2 text-15 font-extrabold text-ink lg:px-8", "{label}" }
@@ -162,8 +190,23 @@ pub fn HistoryPage() -> Element {
         }
     };
     rsx! {
-        PageHeading { title: "Riwayat putar", subtitle: "Lagu yang kamu putar, terbaru di atas." }
-        {body}
+        div { class: "pb-6",
+            header {
+                class: "dark banner anim-fade flex flex-col gap-2.5 px-5 pt-4 pb-5 lg:px-7 lg:pt-10 lg:pb-7",
+                style: "--tint:{TINT}",
+                IconButton {
+                    icon: IconName::Back,
+                    label: "Kembali",
+                    class: "bg-black/30 text-white lg:hidden",
+                    onclick: move |_| nav.go_back(),
+                }
+                span { class: "hidden text-12 font-bold tracking-[.08em] lg:block", "RIWAYAT" }
+                h1 { class: "text-[44px] leading-none font-extrabold tracking-[-0.03em] lg:text-[72px] lg:leading-[76px]", "Riwayat putar" }
+                p { class: "banner-text max-w-[640px] text-14 leading-relaxed text-white/85 lg:text-15", "Lagu yang kamu putar, terbaru di atas." }
+            }
+            div { class: "banner-fade lg:[--fade-to:var(--surface-1)]", style: "--tint:{TINT}", "aria-hidden": "true" }
+            {body}
+        }
     }
 }
 
