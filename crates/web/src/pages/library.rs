@@ -93,7 +93,12 @@ pub fn LibraryPage() -> Element {
         }
     };
     let new_playlist = move |_| ui.open(Overlay::CreatePlaylist { tracks: Vec::new() });
-    let open_menu = move |m: (Entry, Option<(f64, f64)>)| item_menu.set(Some(m));
+    // Android fires `contextmenu` on a long press too: below `lg` drop the point so it opens
+    // the same sheet as the long press instead of a dropdown under the finger.
+    let open_menu = move |(entry, at): (Entry, Option<(f64, f64)>)| {
+        let at = at.filter(|_| crate::platform::dom::viewport().0 >= 1024.0);
+        item_menu.set(Some((entry, at)));
+    };
 
     let me = session.me().map(|m| m.id);
     let state = items.read().clone();
