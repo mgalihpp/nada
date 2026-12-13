@@ -1,156 +1,194 @@
-# Nada
+<div align="center">
+  <img src="crates/web/public/icons/logo.svg" alt="Logo Nada" width="96" height="96">
 
-Nada adalah aplikasi streaming musik untuk lagu yang diunggah sendiri oleh penggunanya.
-Backend memakai Rust (Axum, sqlx, PostgreSQL), frontend memakai Rust ke WebAssembly (Dioxus,
-Tailwind v4). Kebutuhan produk ada di [docs/PRD.md](docs/PRD.md), rancangan teknis di
-[docs/SDD.md](docs/SDD.md), dan desain layar di `docs/design/`.
+  <h1>Nada</h1>
 
-## Isi repo
+  <p>Aplikasi streaming musik untuk lagu yang kamu unggah sendiri, ditulis penuh dengan Rust.</p>
 
-| Crate | Isi |
+  <p>
+    <img src="https://img.shields.io/badge/Rust-2024-orange?logo=rust" alt="Rust 2024">
+    <img src="https://img.shields.io/badge/Axum-0.8-blue" alt="Axum">
+    <img src="https://img.shields.io/badge/Dioxus-0.7-purple" alt="Dioxus">
+    <img src="https://img.shields.io/badge/PostgreSQL-15%2B-336791?logo=postgresql&logoColor=white" alt="PostgreSQL">
+    <img src="https://img.shields.io/badge/license-MIT-green" alt="Lisensi MIT">
+  </p>
+</div>
+
+## Daftar isi
+
+- [Overview](#overview)
+- [Fitur](#fitur)
+- [Tech stack](#tech-stack)
+- [Struktur proyek](#struktur-proyek)
+- [Prasyarat](#prasyarat)
+- [Instalasi](#instalasi)
+- [Menjalankan aplikasi](#menjalankan-aplikasi)
+- [Tes](#tes)
+- [Build dan deploy](#build-dan-deploy)
+- [Dokumentasi](#dokumentasi)
+- [Lisensi](#lisensi)
+
+## Overview
+
+Nada adalah web app streaming musik untuk desktop dan HP (PWA). Kamu mengunggah lagu sendiri,
+menyusunnya ke playlist, mencarinya, lalu memutarnya tanpa musik terputus saat pindah halaman.
+Backend dan frontend sama-sama ditulis dengan Rust: frontend dikompilasi ke WebAssembly.
+
+## Fitur
+
+- Daftar dan masuk dengan email atau username, dengan mode undangan atau terbuka
+- Upload lagu (MP3, M4A, FLAC, WAV, OGG), lalu diproses otomatis: transcode, waveform, sampul
+- Player global yang tetap jalan saat pindah halaman, dengan antrean dan seek
+- Playlist, like, riwayat putar, dan rekomendasi
+- Pencarian lagu, album, dan artis
+- Halaman album, artis, kategori, dan mood
+- Audio disajikan lewat URL bertanda tangan dengan dukungan HTTP Range
+- Tampilan desktop dan mobile, bisa dipasang sebagai PWA
+
+## Tech stack
+
+| Bagian | Teknologi |
 |---|---|
-| `crates/api-types` | DTO, ID, enum dan validasi bersama backend dan frontend |
-| `crates/core` | Aturan bisnis murni: kebijakan akses, normalisasi, validasi |
-| `crates/db` | Query sqlx dan migrasi (`crates/db/migrations`) |
-| `crates/media` | ffprobe, transcode, waveform, cover |
-| `crates/storage` | Penyimpanan file lokal dan URL bertanda tangan |
-| `crates/worker` | Antrean proses upload di Postgres |
-| `crates/server` | Router Axum, auth, CLI admin |
-| `crates/web` | Aplikasi Dioxus |
+| Frontend | Dioxus 0.7 (Rust ke WASM), Tailwind v4 |
+| Backend | Axum, tokio, sqlx |
+| Database | PostgreSQL 15+ |
+| Media | ffmpeg dan ffprobe |
+| Tes E2E | Python 3, Node 20 + Playwright |
 
-## Setup dalam 15 menit
+## Struktur proyek
 
-Langkah ini untuk Windows (Git Bash) dan Linux/macOS. Semua perintah dijalankan dari root repo.
-
-### 1. Pasang alat
-
-- Rust stable 1.87 atau lebih baru, dengan target WASM:
-
-  ```sh
-  rustup target add wasm32-unknown-unknown
-  ```
-
-- Dioxus CLI 0.7:
-
-  ```sh
-  cargo install dioxus-cli --version 0.7.12 --locked
-  ```
-
-- PostgreSQL 15 atau lebih baru. Butuh `initdb`, `pg_ctl` dan `createdb`.
-- ffmpeg dan ffprobe. Taruh di `PATH`, atau isi `FFMPEG_PATH` dan `FFPROBE_PATH` di `.env`.
-
-### 2. Siapkan database
-
-Cluster terpisah di port 5433 supaya tidak bentrok dengan Postgres lain di mesinmu:
-
-```sh
-initdb -D data/pg -U nada --auth=trust
-pg_ctl -D data/pg -o "-p 5433" -l data/pg.log start
-createdb -h localhost -p 5433 -U nada nada
+```
+crates/
+├── api-types   DTO, ID, enum dan validasi bersama backend dan frontend
+├── core        Aturan bisnis murni: kebijakan akses, normalisasi, validasi
+├── db          Query sqlx dan migrasi
+├── media       ffprobe, transcode, waveform, sampul
+├── storage     Penyimpanan file lokal dan URL bertanda tangan
+├── worker      Antrean proses upload di Postgres
+├── server      Router Axum, auth, CLI admin
+└── web         Aplikasi Dioxus
+docs/           PRD, SDD, dan desain layar
+e2e/            Tes end to end (API dan browser)
+scripts/        Seed data dev dan deploy
 ```
 
-Auth `trust` hanya untuk dev lokal. Server menjalankan migrasi sendiri saat start.
+## Prasyarat
 
-### 3. Isi `.env`
+- [Rust](https://rustup.rs) stable 1.87 atau lebih baru
+- [Dioxus CLI](https://dioxuslabs.com) 0.7
+- [PostgreSQL](https://www.postgresql.org) 15 atau lebih baru (`initdb`, `pg_ctl`, `createdb`)
+- [ffmpeg](https://ffmpeg.org) dan ffprobe di `PATH`
 
-```sh
-cp .env.example .env
-```
+Semua perintah di bawah dijalankan dari root repo, di Linux/macOS atau Git Bash di Windows.
 
-Isi `JWT_SECRET` dan `MEDIA_SIGNING_KEY` dengan dua string acak berbeda, masing-masing minimal
-32 karakter, misalnya dari `openssl rand -hex 32`. Jangan pernah commit `.env`.
+## Instalasi
 
-### 4. Jalankan backend
+1. Clone repo:
 
-```sh
-cargo run -p server -- serve
-```
+   ```sh
+   git clone https://github.com/mgalihpp/nada.git
+   cd nada
+   ```
 
-Backend mendengarkan di `127.0.0.1:3000`. Cek dengan `curl http://127.0.0.1:3000/healthz`.
+2. Pasang target WASM dan Dioxus CLI:
 
-### 5. Jalankan frontend
+   ```sh
+   rustup target add wasm32-unknown-unknown
+   cargo install dioxus-cli --version 0.7.12 --locked
+   ```
 
-Di terminal kedua:
+3. Siapkan database di port 5433, supaya tidak bentrok dengan Postgres lain:
 
-```sh
-CARGO_TARGET_DIR=crates/web/target-web dx serve -p web --port 8080
-```
+   ```sh
+   initdb -D data/pg -U nada --auth=trust
+   pg_ctl -D data/pg -o "-p 5433" -l data/pg.log start
+   createdb -h localhost -p 5433 -U nada nada
+   ```
 
-Buka <http://localhost:8080>. dx meneruskan `/api` dan `/media` ke backend, jadi browser hanya
-bicara dengan satu origin. Jalankan `dx` dari root repo, bukan dari `crates/web`.
+   Auth `trust` hanya untuk dev lokal. Migrasi berjalan otomatis saat server start.
 
-### 6. Buat akun
+4. Salin `.env.example` ke `.env`:
 
-Dengan `REGISTRATION=invite` (bawaan), buat admin lalu kode undangan:
+   ```sh
+   cp .env.example .env
+   ```
 
-```sh
-NADA_ADMIN_PASSWORD='ganti-password-ini' cargo run -p server -- create-admin admin@contoh.id admin
-cargo run -p server -- create-invite 7
-```
+   Isi `JWT_SECRET` dan `MEDIA_SIGNING_KEY` dengan dua string acak berbeda, minimal 32 karakter,
+   misalnya dari `openssl rand -hex 32`. Jangan commit `.env`.
 
-Kode undangan dipakai di halaman daftar. Dengan `REGISTRATION=open` siapa pun bisa mendaftar.
+## Menjalankan aplikasi
 
-### 7. Isi data contoh (opsional)
+1. Jalankan backend (mendengarkan di `127.0.0.1:3000`):
 
-Dengan backend hidup dan `REGISTRATION=open`:
+   ```sh
+   cargo run -p server -- serve
+   ```
 
-```sh
-scripts/seed-dev.sh
-```
+2. Di terminal kedua, jalankan frontend:
 
-Script membuat tiga pengguna, 24 lagu pendek hasil ffmpeg, playlist, like dan riwayat putar.
-Akun tercatat di `data/dev-accounts.txt`. Script aman dijalankan ulang.
+   ```sh
+   CARGO_TARGET_DIR=crates/web/target-web dx serve -p web --port 8080
+   ```
 
-## Email
+3. Buka <http://localhost:8080>.
 
-Link reset password tidak dikirim lewat SMTP. Server menulisnya ke log (outbox lokal) dengan
-target `nada::outbox`. Cari baris itu di output backend.
+4. Buat akun admin dan kode undangan (mode bawaan `REGISTRATION=invite`):
 
-## Dokumentasi API
+   ```sh
+   NADA_ADMIN_PASSWORD='ganti-password-ini' cargo run -p server -- create-admin admin@contoh.id admin
+   cargo run -p server -- create-invite 7
+   ```
 
-Spesifikasi OpenAPI 3.1 tersedia di <http://127.0.0.1:3000/api/openapi.json>. Semua endpoint ada
-di bawah `/api/v1`. Endpoint selain auth butuh header `Authorization: Bearer <token>`. Request
-yang menulis data butuh header `x-requested-with: nada`.
+   Dengan `REGISTRATION=open`, siapa pun bisa mendaftar tanpa kode.
 
-## Tes dan lint
+5. Opsional: isi data contoh (butuh backend hidup dan `REGISTRATION=open`):
 
-Tes backend memakai database sungguhan. Setiap tes membuat database sementara di cluster dari
-`DATABASE_URL`.
+   ```sh
+   scripts/seed-dev.sh
+   ```
+
+   Akun contoh tercatat di `data/dev-accounts.txt`.
+
+> Link reset password tidak dikirim lewat email. Server menulisnya ke log dengan target
+> `nada::outbox`.
+
+## Tes
 
 ```sh
 cargo test --workspace
 cargo clippy --workspace --tests -- -D warnings
-CARGO_TARGET_DIR=crates/web/target-web cargo clippy -p web --target wasm32-unknown-unknown -- -D warnings
 ```
 
-Di Windows, matikan backend sebelum `cargo test -p server`, karena `server.exe` yang sedang jalan
-terkunci dan tidak bisa ditimpa.
+Tes backend membuat database sementara di cluster dari `DATABASE_URL`. Di Windows, matikan
+backend dulu sebelum `cargo test -p server`. Tes end to end ada di [e2e/README.md](e2e/README.md).
 
-## Build produksi
+## Build dan deploy
+
+Build produksi:
 
 ```sh
 CARGO_TARGET_DIR=crates/web/target-web dx bundle -p web --release
 cargo build -p server --release
 ```
 
-Isi `WEB_DIST` di `.env` dengan folder `public` yang dicetak `dx bundle`. Backend lalu menyajikan
-aplikasi web dan API dari satu port. Set `PUBLIC_BASE_URL` ke alamat publik backend.
+Isi `WEB_DIST` di `.env` dengan folder `public` hasil `dx bundle`, supaya backend menyajikan web
+dan API dari satu port.
 
-## Deploy ke VPS
+Deploy ke VPS (butuh Docker yang sedang jalan):
 
 ```sh
 scripts/deploy.sh          # backend dan frontend
-scripts/deploy.sh server   # backend saja
-scripts/deploy.sh web      # frontend saja
 scripts/deploy.sh rollback # kembali ke versi sebelumnya
 ```
 
-Backend di-build di Docker (`rust:1-bullseye`, glibc sama dengan VPS Debian 11), jadi Docker
-Desktop harus jalan. Script mengunggah ke `/opt/nada`, me-restart service systemd `nada`, lalu
-mengecek alamat publik. Versi sebelumnya disimpan sebagai `server.prev` dan `public.prev`.
+## Dokumentasi
 
-## Yang belum ada
+- Kebutuhan produk: [docs/PRD.md](docs/PRD.md)
+- Rancangan teknis: [docs/SDD.md](docs/SDD.md)
+- Desain layar: [docs/design/](docs/design/)
+- API: spesifikasi OpenAPI 3.1 di `http://127.0.0.1:3000/api/openapi.json`
+- Atribusi gambar dan lagu: [CREDITS.md](CREDITS.md)
 
-- Streaming HLS. Audio disajikan sebagai file utuh lewat URL bertanda tangan dengan dukungan
-  `Range`.
-- Pengiriman email sungguhan. Lihat bagian Email.
+## Lisensi
+
+MIT. Lihat `license` di [Cargo.toml](Cargo.toml).
