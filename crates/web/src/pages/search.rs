@@ -155,8 +155,11 @@ fn MobileSearchBox(q: String) -> Element {
         "h-12 bg-inverse pl-12 font-semibold text-on-inverse placeholder:text-[#5C616C] light:bg-surface-2 light:text-ink light:placeholder:text-ink-3"
     };
     let glyph = if active { "left-3 text-ink-2" } else { "left-3.5 text-on-inverse light:text-ink" };
+    // Pulled up under the "Cari" heading only. With a query the heading is gone and the box is
+    // the first thing in the scroll area, where a negative margin would clip its top edge.
+    let pull = if active { "" } else { "-mt-2" };
     rsx! {
-        div { class: "-mt-2 flex items-center gap-2.5 lg:hidden",
+        div { class: "{pull} flex items-center gap-2.5 lg:hidden",
             form { class: "relative flex-1", role: "search", onsubmit: move |e| e.prevent_default(),
                 Icon { name: IconName::Search, size: if active { 20 } else { 22 }, class: "pointer-events-none absolute top-1/2 -translate-y-1/2 {glyph}" }
                 input {
