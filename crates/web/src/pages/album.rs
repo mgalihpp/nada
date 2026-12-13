@@ -48,6 +48,8 @@ fn AlbumBody(album: Album) -> Element {
     let toaster = use_toaster();
     let a = album.album.clone();
     let saved = use_signal(|| album.saved);
+    let mut featured = use_signal(|| album.featured);
+    let mut featuring = use_signal(|| false);
     let title = a.title.clone();
     use_effect(use_reactive!(|title| crate::platform::dom::set_title(&format!("{title} | Nada"))));
     let href = format!("/album/{}", a.id);
@@ -62,6 +64,23 @@ fn AlbumBody(album: Album) -> Element {
     let save_label = if saved() { "Hapus dari koleksi" } else { "Simpan ke koleksi" };
     let store = use_store();
     let toggle_save = move |_| set_saved(store, toaster, LibraryKind::Album, album_id.clone(), !saved(), saved);
+    let (artist_id, this_album) = (a.artist.id, a.id);
+    let feature_label = if featured() { "Batal jadikan Pilihan artis" } else { "Jadikan Pilihan artis" };
+    let toggle_featured = move |_| {
+        let on = !featured();
+        featuring.set(true);
+        spawn(async move {
+            match crate::api::catalog::set_featured_album(artist_id, on.then_some(this_album)).await {
+                Ok(_) => {
+                    featured.set(on);
+                    toaster.info(if on { "Jadi Pilihan artis" } else { "Pilihan artis balik ke rilis terbaru" });
+                    store.invalidate();
+                }
+                Err(e) => toaster.error(e.message()),
+            }
+            featuring.set(false);
+        });
+    };
     let share = move |_| {
         let url = format!("{}{}", crate::platform::dom::origin(), href);
         spawn(async move {
@@ -115,6 +134,14 @@ fn AlbumBody(album: Album) -> Element {
                         onclick: toggle_save,
                     }
                     IconButton { icon: IconName::Share, label: "Salin link album", onclick: share }
+                    IconButton {
+                        icon: if featured() { IconName::StarFilled } else { IconName::Star },
+                        label: feature_label,
+                        pressed: Some(featured()),
+                        active: featured(),
+                        disabled: featuring(),
+                        onclick: toggle_featured,
+                    }
                     span { class: "flex-1" }
                     div { class: "flex items-center gap-1 lg:hidden",
                         ShuffleButton { tracks: tracks.clone(), context: context.clone(), accent: true }

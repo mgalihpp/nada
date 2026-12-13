@@ -273,6 +273,7 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
     let album = use_signal(|| t.album.as_ref().map(|a| a.title.clone()).unwrap_or_default());
     let mut category = use_signal(|| t.category.as_ref().map(|c| c.slug.clone()).unwrap_or_default());
     let track_no = use_signal(|| detail.track_no.map(|n| n.to_string()).unwrap_or_default());
+    let year = use_signal(|| detail.album_year.map(|y| y.to_string()).unwrap_or_default());
     let mut lyrics = use_signal(|| lrc.clone());
     let mut visibility = use_signal(|| t.visibility);
     let mut rights = use_signal(|| false);
@@ -314,6 +315,8 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
         let ly = lyrics.read().trim().to_string();
         let no_text = track_no.read().trim().to_string();
         let no = no_text.parse::<u32>().ok();
+        let year_text = year.read().trim().to_string();
+        let yr = year_text.parse::<i32>().ok().filter(|y| v::year("year", *y).is_none());
         let mut errs = v::collect([
             v::required_text("title", &ti, v::TITLE_MAX),
             v::required_text("artist", &ar, v::TITLE_MAX),
@@ -322,6 +325,9 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
         ]);
         if !no_text.is_empty() && no.is_none() {
             errs.push(api_types::FieldError { field: "track_no".into(), message: "Isi pakai angka".into() });
+        }
+        if !year_text.is_empty() && yr.is_none() {
+            errs.push(api_types::FieldError { field: "year".into(), message: "Tahun 4 angka, misalnya 2024".into() });
         }
         let going_public = visibility() == Visibility::Public && o.visibility != Visibility::Public;
         if going_public && !rights() {
@@ -338,6 +344,7 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
             album: (al != o.album.as_ref().map(|a| a.title.clone()).unwrap_or_default()).then_some(al),
             category: (!cat.is_empty() && Some(&cat) != o.category.as_ref().map(|c| &c.slug)).then_some(cat),
             track_no: (no != original.track_no).then_some(no).flatten(),
+            year: (yr != original.album_year).then_some(yr).flatten(),
             lyrics_lrc: (ly != original_lrc.trim()).then_some(ly),
             visibility: (visibility() != o.visibility).then_some(visibility()),
             rights_confirmed: going_public && rights(),
@@ -399,7 +406,8 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
                         TextField { id: "track-edit-artist", label: "Artis", value: artist, error: field_error(&errs, "artist") }
                     }
                 }
-                div { class: "grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_96px]",
+                // Phones: Kategori | Album, then No. lagu | Tahun. Wider: all four on one line.
+                div { class: "grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_88px_88px]",
                     div { class: "flex flex-col gap-2",
                         label { class: "text-13 font-semibold text-ink", r#for: "track-edit-cat", "Kategori" }
                         select {
@@ -414,6 +422,7 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
                     }
                     TextField { id: "track-edit-album", label: "Album", value: album, error: field_error(&errs, "album") }
                     TextField { id: "track-edit-no", label: "No. lagu", value: track_no, kind: "number", error: field_error(&errs, "track_no") }
+                    TextField { id: "track-edit-year", label: "Tahun", value: year, kind: "number", placeholder: "2024", error: field_error(&errs, "year") }
                 }
                 div { class: "flex flex-col gap-2",
                     label { class: "text-13 font-semibold text-ink", r#for: "track-edit-lyrics", "Lirik (opsional)" }

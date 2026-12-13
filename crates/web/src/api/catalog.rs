@@ -1,6 +1,8 @@
 //! Albums, artists, categories, Beranda and the weekly chart.
 
-use api_types::{Album, AlbumId, Artist, ArtistId, Category, CategoryPage, ChartEntry, Home, Ok, Page, PageQuery, TrackSummary};
+use api_types::{
+    Album, AlbumId, Artist, ArtistId, Category, CategoryPage, ChartEntry, Home, Ok, Page, PageQuery, SetFeaturedAlbumRequest, TrackSummary,
+};
 
 use super::users::encode_segment;
 use super::{delete, get, send, ApiResult, Body, Method, Query};
@@ -28,6 +30,11 @@ pub async fn put_artist_image(id: ArtistId, bytes: Vec<u8>, mime: &str) -> ApiRe
 
 pub async fn delete_artist_image(id: ArtistId) -> ApiResult<Ok> {
     send(Method::Delete, &format!("/artists/{id}/image"), Body::None).await
+}
+
+/// Sets the artist's "Pilihan artis"; `None` goes back to the newest album.
+pub async fn set_featured_album(artist: ArtistId, album: Option<AlbumId>) -> ApiResult<Ok> {
+    send(Method::Put, &format!("/artists/{artist}/featured"), Body::json(&SetFeaturedAlbumRequest { album_id: album })).await
 }
 
 pub async fn follow_artist(id: ArtistId) -> ApiResult<Ok> {

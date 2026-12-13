@@ -159,7 +159,10 @@ fn ArtistBody(artist: Artist) -> Element {
     } else {
         "text-[48px] leading-[56px] lg:text-[88px] lg:leading-[96px]"
     };
-    let latest = artist.albums.iter().max_by_key(|al| al.year.unwrap_or(0)).cloned();
+    // "Pilihan artis": the album picked by hand, else the newest release.
+    let picked = artist.featured_album.and_then(|id| artist.albums.iter().find(|al| al.id == id)).cloned();
+    let pick_note = if picked.is_some() { "Dipilih" } else { "Rilis terbaru" };
+    let latest = picked.or_else(|| artist.albums.iter().max_by_key(|al| al.year.unwrap_or(0)).cloned());
     let follow_btn = rsx! {
         Button {
             variant: Variant::Outline,
@@ -255,7 +258,7 @@ fn ArtistBody(artist: Artist) -> Element {
                                     class: "press hidden min-w-0 items-center gap-3.5 rounded-12 bg-surface-2 p-3.5 text-ink hover:bg-surface-3 lg:flex",
                                     Cover { art: Art::album(&l), size: 300, class: "size-[88px]" }
                                     span { class: "flex min-w-0 flex-col gap-1",
-                                        span { class: "text-12 text-ink-2", "Rilis terbaru · {kind_label(l.kind)}" }
+                                        span { class: "text-12 text-ink-2", "{pick_note} · {kind_label(l.kind)}" }
                                         span { class: "truncate font-extrabold", "{l.title}" }
                                         if let Some(y) = l.year {
                                             span { class: "text-12 text-ink-2", "{y}" }

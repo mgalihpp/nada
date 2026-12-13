@@ -46,6 +46,7 @@ pub struct Details {
     pub album: String,
     pub category: String,
     pub track_no: String,
+    pub year: String,
     pub lyrics: String,
     pub visibility: Visibility,
     pub rights: bool,
@@ -59,6 +60,7 @@ impl Details {
             album: String::new(),
             category: String::new(),
             track_no: String::new(),
+            year: String::new(),
             lyrics: String::new(),
             visibility: Visibility::Private,
             rights: false,
@@ -82,6 +84,16 @@ impl Details {
                 }
             },
         };
+        let year = match self.year.trim() {
+            "" => None,
+            y => match y.parse::<i32>() {
+                Ok(v) if api_types::validate::year("year", v).is_none() => Some(v),
+                _ => {
+                    errs.push(FieldError::new("year", "Tahun 4 angka, misalnya 2024"));
+                    None
+                }
+            },
+        };
         if self.visibility == Visibility::Public && !self.rights {
             errs.push(FieldError::new("rights_confirmed", "Centang dulu kalau kamu pemilik hak lagu ini"));
         }
@@ -94,6 +106,7 @@ impl Details {
             album: opt(&self.album),
             category: opt(&self.category),
             track_no,
+            year,
             lyrics_lrc: opt(&self.lyrics),
             visibility: Some(self.visibility),
             rights_confirmed: self.visibility == Visibility::Public && self.rights,
@@ -403,15 +416,17 @@ mod tests {
 
         d.title = "  ".into();
         d.track_no = "x".into();
+        d.year = "24".into();
         d.visibility = Visibility::Public;
         let fields: Vec<String> = d.to_input().unwrap_err().into_iter().map(|e| e.field).collect();
-        assert_eq!(fields, ["title", "track_no", "rights_confirmed"]);
+        assert_eq!(fields, ["title", "track_no", "year", "rights_confirmed"]);
 
         d.title = "Senja".into();
         d.track_no = "3".into();
+        d.year = " 2024 ".into();
         d.rights = true;
         let input = d.to_input().unwrap();
-        assert_eq!((input.track_no, input.rights_confirmed), (Some(3), true));
+        assert_eq!((input.track_no, input.year, input.rights_confirmed), (Some(3), Some(2024), true));
     }
 
     #[test]
