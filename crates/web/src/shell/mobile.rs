@@ -23,34 +23,42 @@ pub fn MobileDock() -> Element {
         (Route::Upload {}, IconName::Upload, "Unggah", matches!(route, Route::Upload {})),
     ];
     let busy = use_context::<crate::uploads::Uploads>().active();
+    // One pill for the whole bar: it slides to the active tab instead of each tab drawing its own.
+    let active_index = tabs.iter().position(|t| t.3);
+    let pill_x = active_index.unwrap_or(0) * 100;
     use_hook(|| crate::platform::dom::track_dock_height("mobile-dock"));
     rsx! {
-        div { id: "mobile-dock", class: "fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg via-bg to-bg/0 pt-6 lg:hidden",
+        div { id: "mobile-dock", class: "fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg/70 to-bg/0 pt-6 lg:hidden",
             MiniPlayer {}
-            nav { class: "flex bg-bg px-2 pb-[max(18px,env(safe-area-inset-bottom))] pt-1.5", "aria-label": "Navigasi utama",
+            nav { class: "px-3 pb-[max(14px,env(safe-area-inset-bottom))] pt-1", "aria-label": "Navigasi utama",
+                div { class: "relative flex items-center rounded-full border border-ink/10 bg-surface-1/60 p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_8px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl backdrop-saturate-150",
+                span {
+                    class: if active_index.is_some() { "absolute inset-y-1.5 left-1.5 w-[calc((100%-12px)/4)] rounded-full bg-ink/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-[translate,opacity] duration-[380ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none" } else { "absolute inset-y-1.5 left-1.5 w-[calc((100%-12px)/4)] rounded-full bg-ink/10 opacity-0 transition-opacity duration-200" },
+                    style: "translate: {pill_x}% 0",
+                    "aria-hidden": "true",
+                }
                 for (to, icon, label, active) in tabs {
                     Link {
                         key: "{label}",
                         to,
-                        class: if active { "press flex h-[50px] flex-1 flex-col items-center justify-center gap-1 rounded-12 text-11 font-bold text-ink" } else { "press flex h-[50px] flex-1 flex-col items-center justify-center gap-1 rounded-12 text-11 font-bold text-ink-3 transition-colors duration-200" },
+                        class: if active { "press relative flex h-12 flex-1 items-center justify-center rounded-full text-ink transition-colors duration-200" } else { "press relative flex h-12 flex-1 items-center justify-center rounded-full text-ink-3 transition-colors duration-200" },
                         "aria-current": if active { "page" },
-                        span { class: "relative flex h-7 w-14 items-center justify-center",
-                            if active {
-                                span { class: "anim-pill absolute inset-0 rounded-full bg-amber/20", "aria-hidden": "true" }
-                            }
+                        "aria-label": "{label}",
+                        title: "{label}",
+                        span { class: "relative flex items-center justify-center",
                             span { class: if active { "relative anim-pop" } else { "relative" },
                                 Icon { name: icon, size: 22 }
                             }
                             if label == "Unggah" && busy > 0 {
                                 span {
-                                    class: "absolute -top-0.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[10px] font-extrabold leading-4 text-night anim-pop",
+                                    class: "absolute -top-2 -right-3 flex min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[10px] font-extrabold leading-4 text-night anim-pop",
                                     "aria-label": "{busy} lagu lagi diunggah",
                                     "{busy}"
                                 }
                             }
                         }
-                        "{label}"
                     }
+                }
                 }
             }
         }
