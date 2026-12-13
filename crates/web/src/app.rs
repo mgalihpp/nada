@@ -12,7 +12,9 @@ use crate::store::Store;
 use crate::ui::layer::Ui;
 use crate::ui::toast::{ToastHost, Toaster};
 
-const TAILWIND: Asset = asset!("/assets/tailwind.css");
+// In the built index.html <head>, not inserted by the app: the browser then loads the CSS
+// before first paint instead of after the WASM boots, so nothing renders unstyled.
+const TAILWIND: Asset = asset!("/assets/tailwind.css", AssetOptions::css().with_static_head(true));
 const FONT: Asset = asset!("/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2");
 
 #[component]
@@ -40,7 +42,6 @@ pub fn App() -> Element {
     });
 
     rsx! {
-        document::Link { rel: "stylesheet", href: TAILWIND }
         document::Link { rel: "preload", href: FONT, r#as: "font", r#type: "font/woff2", crossorigin: "anonymous" }
         document::Style {
             "@font-face{{font-family:'Plus Jakarta Sans';src:url('{FONT}') format('woff2');font-weight:200 800;font-style:normal;font-display:swap}}"
