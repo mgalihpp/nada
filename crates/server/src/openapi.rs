@@ -108,6 +108,8 @@ const OPS: &[Op] = &[
     op!(Get "/albums/{id}", "catalog", User, "Detail album", q: &[], req: Nothing, res: One("Album")),
     op!(Get "/artists/{id}", "catalog", User, "Detail artis", q: &[], req: Nothing, res: One("Artist")),
     op!(Get "/artists/{id}/tracks", "catalog", User, "Lagu artis", q: PAGE, req: Nothing, res: Paged("TrackSummary")),
+    op!(Put "/artists/{id}/image", "catalog", User, "Ganti foto artis (gambar mentah)", q: &[], req: Binary("image/*"), res: One("Ok")),
+    op!(Delete "/artists/{id}/image", "catalog", User, "Hapus foto artis", q: &[], req: Nothing, res: One("Ok")),
     op!(Put "/me/follows/artists/{id}", "catalog", User, "Ikuti artis", q: &[], req: Nothing, res: One("Ok")),
     op!(Delete "/me/follows/artists/{id}", "catalog", User, "Berhenti mengikuti artis", q: &[], req: Nothing, res: One("Ok")),
     op!(Get "/categories", "catalog", User, "Daftar kategori", q: &[], req: Nothing, res: List("Category")),
