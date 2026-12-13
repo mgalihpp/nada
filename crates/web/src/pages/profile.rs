@@ -138,7 +138,7 @@ fn Profile(profile: UserProfile) -> Element {
             Avatar { name: user.display_name.clone(), url: user.avatar_url.clone(), size: 180, class: "hidden shadow-cover lg:flex" }
             div { class: "flex min-w-0 flex-col items-center gap-2.5 lg:items-start",
                 span { class: "hidden text-12 font-bold tracking-[.08em] lg:block", "PROFIL" }
-                h1 { class: "max-w-full truncate text-[calc(1.625rem*var(--text-scale))] font-extrabold lg:text-[calc(4.5rem*var(--text-scale))] lg:leading-[1.06] lg:tracking-[-0.03em]", "{user.display_name}" }
+                h1 { class: "-mb-[0.15em] max-w-full truncate pb-[0.15em] text-[calc(1.625rem*var(--text-scale))] font-extrabold lg:text-[calc(4.5rem*var(--text-scale))] lg:leading-[1.06] lg:tracking-[-0.03em]", "{user.display_name}" }
                 crate::ui::Stats { class: "justify-center text-13 text-ink-2 lg:hidden", {counts.clone()} }
                 crate::ui::Stats { class: "hidden! text-14 lg:flex!",
                     span { "@{user.username}" }

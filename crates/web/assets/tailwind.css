@@ -494,6 +494,9 @@
   .-mb-6 {
     margin-bottom: calc(var(--spacing) * -6);
   }
+  .-mb-\[0\.15em\] {
+    margin-bottom: calc(0.15em * -1);
+  }
   .mb-1 {
     margin-bottom: calc(var(--spacing) * 1);
   }
@@ -1740,6 +1743,9 @@
   }
   .pb-40 {
     padding-bottom: calc(var(--spacing) * 40);
+  }
+  .pb-\[0\.15em\] {
+    padding-bottom: 0.15em;
   }
   .pb-\[22px\] {
     padding-bottom: 22px;
