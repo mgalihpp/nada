@@ -166,6 +166,9 @@
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+    /* The app scrolls inside its own areas. Without this, the right panel sliding in from
+       24 px off the edge (anim-panel) gives the page a horizontal scrollbar for a moment. */
+    overflow-x: clip;
   }
 
   #main {
