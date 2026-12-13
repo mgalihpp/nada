@@ -30,10 +30,10 @@ pub fn MobileDock() -> Element {
     rsx! {
         div { id: "mobile-dock", class: "fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg/70 to-bg/0 pt-6 lg:hidden",
             MiniPlayer {}
-            nav { class: "px-3 pb-[max(14px,env(safe-area-inset-bottom))] pt-1", "aria-label": "Navigasi utama",
-                div { class: "relative flex items-center rounded-full border border-ink/10 bg-surface-1/60 p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_8px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl backdrop-saturate-150",
+            nav { class: "px-2 pb-[max(14px,env(safe-area-inset-bottom))] pt-1", "aria-label": "Navigasi utama",
+                div { class: "relative flex items-center rounded-12 border border-ink/10 bg-surface-1/60 p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_8px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl backdrop-saturate-150",
                 span {
-                    class: if active_index.is_some() { "absolute inset-y-1.5 left-1.5 w-[calc((100%-12px)/4)] rounded-full bg-ink/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-[translate,opacity] duration-[380ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none" } else { "absolute inset-y-1.5 left-1.5 w-[calc((100%-12px)/4)] rounded-full bg-ink/10 opacity-0 transition-opacity duration-200" },
+                    class: if active_index.is_some() { "absolute inset-y-1.5 left-1.5 w-[calc((100%-12px)/4)] rounded-6 bg-ink/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-[translate,opacity] duration-[380ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none" } else { "absolute inset-y-1.5 left-1.5 w-[calc((100%-12px)/4)] rounded-6 bg-ink/10 opacity-0 transition-opacity duration-200" },
                     style: "translate: {pill_x}% 0",
                     "aria-hidden": "true",
                 }
@@ -41,7 +41,7 @@ pub fn MobileDock() -> Element {
                     Link {
                         key: "{label}",
                         to,
-                        class: if active { "press relative flex h-12 flex-1 items-center justify-center rounded-full text-ink transition-colors duration-200" } else { "press relative flex h-12 flex-1 items-center justify-center rounded-full text-ink-3 transition-colors duration-200" },
+                        class: if active { "press relative flex h-12 flex-1 items-center justify-center rounded-6 text-ink transition-colors duration-200" } else { "press relative flex h-12 flex-1 items-center justify-center rounded-6 text-ink-3 transition-colors duration-200" },
                         "aria-current": if active { "page" },
                         "aria-label": "{label}",
                         title: "{label}",
