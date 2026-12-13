@@ -23,6 +23,7 @@ pub struct TrackAccess {
     pub rights_confirmed: bool,
     pub duration_ms: i32,
     pub track_no: Option<i32>,
+    pub album_year: Option<i32>,
     pub fail_reason: Option<String>,
     pub original_key: Option<String>,
     pub audio_128_key: Option<String>,
@@ -48,7 +49,8 @@ impl TrackAccess {
     }
 }
 
-const ACCESS_COLS: &str = "id, uploader_id, status, visibility, hidden, rights_confirmed, duration_ms, track_no, fail_reason, \
+const ACCESS_COLS: &str = "id, uploader_id, status, visibility, hidden, rights_confirmed, duration_ms, track_no, \
+                           (SELECT EXTRACT(YEAR FROM al.release_date)::int FROM albums al WHERE al.id = tracks.album_id) AS album_year, fail_reason, \
                            original_key, audio_128_key, audio_256_key, cover_key, waveform, lyrics_lrc";
 
 pub async fn access(db: &PgPool, id: TrackId) -> AppResult<Option<TrackAccess>> {
@@ -152,17 +154,21 @@ pub async fn resolve_artist(conn: &mut PgConnection, name: &str, owner: UserId) 
     .map_err(db_err)
 }
 
-pub async fn resolve_album(conn: &mut PgConnection, artist: Uuid, title: &str) -> AppResult<Uuid> {
+/// Finds or creates the album. A `year` sets its release date (1 January of that year);
+/// `None` keeps whatever the album already has.
+pub async fn resolve_album(conn: &mut PgConnection, artist: Uuid, title: &str, year: Option<i32>) -> AppResult<Uuid> {
     let title = normalize::clean(title);
     sqlx::query_scalar::<_, Uuid>(
-        "INSERT INTO albums (id, title, title_normalized, artist_id) VALUES ($1, $2, $3, $4)
-         ON CONFLICT (artist_id, title_normalized) DO UPDATE SET title = albums.title
+        "INSERT INTO albums (id, title, title_normalized, artist_id, release_date) VALUES ($1, $2, $3, $4, make_date($5::int, 1, 1))
+         ON CONFLICT (artist_id, title_normalized) DO UPDATE
+         SET title = albums.title, release_date = COALESCE(EXCLUDED.release_date, albums.release_date)
          RETURNING id",
     )
     .bind(Uuid::now_v7())
     .bind(&title)
     .bind(normalize::name_key(&title))
     .bind(artist)
+    .bind(year)
     .fetch_one(conn)
     .await
     .map_err(db_err)
@@ -187,8 +193,8 @@ pub async fn refresh_search(conn: &mut PgConnection, id: TrackId) -> AppResult<(
 /// artist (same title), since albums belong to one artist.
 pub async fn apply_edit(db: &PgPool, id: TrackId, owner: UserId, edit: &MetadataEdit) -> AppResult<()> {
     let mut tx = db.begin().await.map_err(db_err)?;
-    let (current_artist, current_album): (Option<Uuid>, Option<String>) = sqlx::query_as(
-        "SELECT t.artist_id, al.title FROM tracks t LEFT JOIN albums al ON al.id = t.album_id WHERE t.id = $1 FOR UPDATE OF t",
+    let (current_artist, current_album_id, current_album): (Option<Uuid>, Option<Uuid>, Option<String>) = sqlx::query_as(
+        "SELECT t.artist_id, t.album_id, al.title FROM tracks t LEFT JOIN albums al ON al.id = t.album_id WHERE t.id = $1 FOR UPDATE OF t",
     )
     .bind(id.0)
     .fetch_optional(&mut *tx)
@@ -207,9 +213,18 @@ pub async fn apply_edit(db: &PgPool, id: TrackId, owner: UserId, edit: &Metadata
     };
     let album_changes = edit.album.is_some() || edit.artist.is_some();
     let album = match (album_changes, album_title, artist) {
-        (true, Some(title), Some(artist)) => Some(resolve_album(&mut tx, artist, &title).await?),
+        (true, Some(title), Some(artist)) => Some(resolve_album(&mut tx, artist, &title, edit.year).await?),
         _ => None,
     };
+    // The album stays the same but its year changed.
+    if let (false, Some(year), Some(album)) = (album_changes, edit.year, current_album_id) {
+        sqlx::query("UPDATE albums SET release_date = make_date($2, 1, 1), updated_at = now() WHERE id = $1")
+            .bind(album)
+            .bind(year)
+            .execute(&mut *tx)
+            .await
+            .map_err(db_err)?;
+    }
     let category = match &edit.category {
         Some(Some(slug)) => Some(Some(category_id(&mut tx, slug).await?)),
         Some(None) => Some(None),

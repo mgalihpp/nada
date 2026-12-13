@@ -68,7 +68,7 @@ pub async fn process_track(config: &WorkerConfig, track: TrackId) -> anyhow::Res
     let mut tx = config.db.begin().await?;
     let artist_id = repo::resolve_artist(&mut tx, &meta.artist, owner).await?;
     let album_id = match &meta.album {
-        Some(title) => Some(repo::resolve_album(&mut tx, artist_id, title).await?),
+        Some(title) => Some(repo::resolve_album(&mut tx, artist_id, title, pending.year).await?),
         None => None,
     };
     let category_id = match nada_core::normalize::non_empty(pending.category.as_deref()) {

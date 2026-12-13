@@ -245,3 +245,34 @@ async fn category_page_ranks_tracks_and_lists_public_playlists(pool: PgPool) {
     assert_eq!(status(&app, Method::GET, "/categories/galau/tracks?cursor=-1", Some(&b_token)).await, StatusCode::BAD_REQUEST);
     assert_eq!(status(&app, Method::GET, "/categories/galau/tracks", None).await, StatusCode::UNAUTHORIZED);
 }
+
+#[sqlx::test(migrator = "nada_db::MIGRATOR")]
+async fn featured_album_is_picked_by_hand_within_the_artist(pool: PgPool) {
+    let app = TestApp::new(pool).await;
+    let (token, me) = app.register("ayu").await;
+    let ar = artist(&app, "Kala Biru").await;
+    let old = album(&app, ar, "Lama", Some(2015)).await;
+    let new = album(&app, ar, "Baru", Some(2024)).await;
+    for al in [old, new] {
+        track(&app, Seed { album: Some(al), ..seed(&me, ar) }, "Lagu", "public").await;
+    }
+    let other = artist(&app, "Rintik").await;
+    let foreign = album(&app, other, "Lain", None).await;
+    track(&app, Seed { album: Some(foreign), ..seed(&me, other) }, "Lagu", "public").await;
+    let path = format!("/artists/{ar}/featured");
+
+    let a: Artist = app.get(&format!("/artists/{ar}"), &token).await.parse();
+    assert_eq!(a.featured_album, None);
+
+    let res = app.req(Method::PUT, &path, Some(&token), Some(json!({"album_id": old}))).await;
+    assert_eq!(res.status, StatusCode::OK, "{}", String::from_utf8_lossy(&res.body));
+    let a: Artist = app.get(&format!("/artists/{ar}"), &token).await.parse();
+    assert_eq!(a.featured_album.map(|f| f.0), Some(old));
+
+    let res = app.req(Method::PUT, &path, Some(&token), Some(json!({"album_id": foreign}))).await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    app.req(Method::PUT, &path, Some(&token), Some(json!({"album_id": null}))).await;
+    let a: Artist = app.get(&format!("/artists/{ar}"), &token).await.parse();
+    assert_eq!(a.featured_album, None);
+}

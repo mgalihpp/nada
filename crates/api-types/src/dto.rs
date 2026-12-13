@@ -275,6 +275,9 @@ pub struct TrackDetail {
     #[serde(flatten)]
     pub track: TrackSummary,
     pub track_no: Option<u32>,
+    /// Release year of the track's album.
+    #[serde(default)]
+    pub album_year: Option<i32>,
     pub fail_reason: Option<String>,
     pub is_owner: bool,
     pub hidden: bool,
@@ -308,6 +311,9 @@ pub struct TrackMetadataInput {
     pub category: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub track_no: Option<u32>,
+    /// Release year of the album. Ignored when the track has no album.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub year: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lyrics_lrc: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -399,6 +405,16 @@ pub struct Artist {
     pub following: bool,
     pub top_tracks: Vec<TrackSummary>,
     pub albums: Vec<AlbumSummary>,
+    /// "Pilihan artis" picked by hand; `None` means the newest album is shown.
+    #[serde(default)]
+    pub featured_album: Option<AlbumId>,
+}
+
+/// PUT /artists/{id}/featured. `None` goes back to showing the newest album.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SetFeaturedAlbumRequest {
+    pub album_id: Option<AlbumId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -420,6 +436,9 @@ pub struct Album {
     pub album: AlbumSummary,
     pub duration_ms: u64,
     pub saved: bool,
+    /// This album is its artist's "Pilihan artis".
+    #[serde(default)]
+    pub featured: bool,
     pub tracks: Vec<TrackSummary>,
     pub more_by_artist: Vec<AlbumSummary>,
 }

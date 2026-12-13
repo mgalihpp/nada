@@ -140,13 +140,14 @@ pub struct ArtistDetailRow {
     pub followers: i64,
     pub plays_7d: i64,
     pub following: bool,
+    pub featured_album_id: Option<Uuid>,
 }
 
 /// The artist, or `None` when the viewer cannot see any of its tracks: artists are created
 /// from uploads, so a private upload must not reveal the name.
 pub async fn artist(db: &PgPool, viewer: UserId, id: ArtistId) -> AppResult<Option<ArtistDetailRow>> {
     sqlx::query_as::<_, ArtistDetailRow>(crate::fragments(format!(
-        "SELECT ar.id, ar.name, ar.bio, ar.image_key, ar.cover_color, s.track_count, s.plays_7d,
+        "SELECT ar.id, ar.name, ar.bio, ar.image_key, ar.cover_color, ar.featured_album_id, s.track_count, s.plays_7d,
                 (SELECT count(*) FROM follows f WHERE f.artist_id = ar.id)::bigint AS followers,
                 EXISTS (SELECT 1 FROM follows f WHERE f.artist_id = ar.id AND f.user_id = $1) AS following
          FROM artists ar
@@ -160,6 +161,29 @@ pub async fn artist(db: &PgPool, viewer: UserId, id: ArtistId) -> AppResult<Opti
     .fetch_optional(db)
     .await
     .map_err(db_err)
+}
+
+pub async fn featured_album(db: &PgPool, artist: ArtistId) -> AppResult<Option<Uuid>> {
+    sqlx::query_scalar::<_, Option<Uuid>>("SELECT featured_album_id FROM artists WHERE id = $1")
+        .bind(artist.0)
+        .fetch_optional(db)
+        .await
+        .map_err(db_err)
+        .map(Option::flatten)
+}
+
+/// Sets or clears the artist's "Pilihan artis". False when the album is not this artist's.
+pub async fn set_featured_album(db: &PgPool, artist: ArtistId, album: Option<AlbumId>) -> AppResult<bool> {
+    let done = sqlx::query(
+        "UPDATE artists SET featured_album_id = $2, updated_at = now()
+         WHERE id = $1 AND ($2::uuid IS NULL OR EXISTS (SELECT 1 FROM albums WHERE id = $2 AND artist_id = $1))",
+    )
+    .bind(artist.0)
+    .bind(album.map(|a| a.0))
+    .execute(db)
+    .await
+    .map_err(db_err)?;
+    Ok(done.rows_affected() == 1)
 }
 
 /// Points the artist at a new image (or none); returns the previous prefix so the caller can delete its files.
