@@ -33,6 +33,8 @@ pub enum Route {
         Artist { id: ArtistId },
         #[route("/upload", UploadPage)]
         Upload {},
+        #[route("/upload/detail", UploadDetailPage)]
+        UploadDetail {},
         #[route("/user/:username", ProfilePage)]
         Profile { username: String },
         #[route("/settings", SettingsPage)]
