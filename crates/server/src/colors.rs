@@ -16,6 +16,9 @@ pub async fn backfill(state: AppState) {
                 continue;
             }
         };
+        if !rows.is_empty() {
+            tracing::info!(?kind, count = rows.len(), "backfilling image colours");
+        }
         for (id, prefix) in rows {
             match color_of(&state, &prefix).await {
                 Ok(color) => {
