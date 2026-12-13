@@ -235,6 +235,7 @@ fn HomeShelf(shelf: Shelf, more: Option<Route>) -> Element {
                             key: "{t.id}",
                             title: t.title.clone(),
                             subtitle: t.artist.name.clone(),
+                            subtitle_to: Route::Artist { id: t.artist.id },
                             art: Art::track(t),
                             track: t.clone(),
                             action: TileAction::Play(EventHandler::new({
@@ -247,12 +248,12 @@ fn HomeShelf(shelf: Shelf, more: Option<Route>) -> Element {
                 },
                 ShelfItems::Playlists(list) => rsx! {
                     for p in list {
-                        MediaTile { key: "{p.id}", title: p.title.clone(), subtitle: p.owner.display_name.clone(), art: Art::playlist(&p), action: TileAction::Go(Route::Playlist { id: p.id }) }
+                        MediaTile { key: "{p.id}", title: p.title.clone(), subtitle: p.owner.display_name.clone(), subtitle_to: Route::Profile { username: p.owner.username.clone() }, art: Art::playlist(&p), action: TileAction::Go(Route::Playlist { id: p.id }) }
                     }
                 },
                 ShelfItems::Albums(list) => rsx! {
                     for a in list {
-                        MediaTile { key: "{a.id}", title: a.title.clone(), subtitle: a.artist.name.clone(), art: Art::album(&a), action: TileAction::Go(Route::Album { id: a.id }) }
+                        MediaTile { key: "{a.id}", title: a.title.clone(), subtitle: a.artist.name.clone(), subtitle_to: Route::Artist { id: a.artist.id }, art: Art::album(&a), action: TileAction::Go(Route::Album { id: a.id }) }
                     }
                 },
                 ShelfItems::Artists(list) => rsx! {

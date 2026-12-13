@@ -93,6 +93,22 @@ pub fn AuthTabs(register: bool) -> Element {
     }
 }
 
+/// "Dengan masuk, kamu setuju ..." line under the main button of the sign-in and sign-up forms.
+#[component]
+pub fn Consent(action: String, #[props(default)] class: String) -> Element {
+    use crate::routes::Route;
+    let link = "font-semibold text-ink-2 underline decoration-ink-3/60 underline-offset-2 hover:text-ink";
+    rsx! {
+        p { class: "text-center text-12 leading-[18px] text-ink-3 {class}",
+            "Dengan {action}, kamu setuju dengan "
+            Link { to: Route::Terms {}, class: link, "Ketentuan Layanan" }
+            " dan "
+            Link { to: Route::Privacy {}, class: link, "Kebijakan Privasi" }
+            " Nada."
+        }
+    }
+}
+
 /// Round 44 px back button used at the top of the mobile auth screens.
 #[component]
 pub fn BackButton(#[props(default)] class: String, onclick: EventHandler<()>) -> Element {

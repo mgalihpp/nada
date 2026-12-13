@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 
 use crate::routes::Route;
 use crate::session::{use_session, Auth};
-use crate::ui::a_auth::{AuthHeading, AuthSplit, AuthTabs, BackButton, TextField};
+use crate::ui::a_auth::{AuthHeading, AuthSplit, AuthTabs, BackButton, Consent, TextField};
 use crate::ui::button::Button;
 
 #[component]
@@ -74,9 +74,7 @@ pub fn LoginPage(next: String) -> Element {
                     "Lupa kata sandi?"
                 }
                 Button { submit: true, full: true, loading: busy(), class: "h-[52px]! text-16! font-extrabold!", "Masuk" }
-                p { class: "hidden text-center text-12 leading-[18px] text-ink-3 lg:block",
-                    "Tekan Tab buat pindah kolom, Enter buat masuk. Pesan kesalahan dibacakan otomatis."
-                }
+                Consent { action: "masuk" }
             }
             p { class: "mt-auto mb-[34px] text-center text-14 text-ink-2 lg:hidden",
                 "Belum punya akun? "

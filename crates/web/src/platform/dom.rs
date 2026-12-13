@@ -479,6 +479,19 @@ pub fn set_scroll_top(id: &str, y: f64) {
     let _ = (id, y);
 }
 
+/// Smoothly scrolls the element with `id` to the top of its scroll area, for in-page links.
+pub fn scroll_to(id: &str) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(e) = window().document().and_then(|d| d.get_element_by_id(id)) {
+        let opts = web_sys::ScrollIntoViewOptions::new();
+        opts.set_block(web_sys::ScrollLogicalPosition::Start);
+        opts.set_behavior(web_sys::ScrollBehavior::Smooth);
+        e.scroll_into_view_with_scroll_into_view_options(&opts);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = id;
+}
+
 pub fn focus(id: &str) {
     #[cfg(target_arch = "wasm32")]
     {

@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 
 use crate::routes::Route;
 use crate::session::{use_session, Auth};
-use crate::ui::a_auth::{field_error, AuthHeading, AuthSplit, AuthTabs, StepBar, StrengthMeter, TextField};
+use crate::ui::a_auth::{field_error, AuthHeading, AuthSplit, AuthTabs, Consent, StepBar, StrengthMeter, TextField};
 use crate::ui::button::Button;
 
 const STEP1_FIELDS: [&str; 4] = ["email", "username", "password", "invite_code"];
@@ -131,7 +131,8 @@ pub fn RegisterPage(invite: String) -> Element {
                         TextField { id: "invite", label: "Kode undangan", value: code, autocomplete: "off", placeholder: "Dari admin atau teman", error: err("invite_code") }
                     }
                     GeneralError { message: general() }
-                    Button { submit: true, full: true, loading: busy(), class: "mt-auto mb-[34px] h-[52px]! text-16! font-extrabold! lg:mt-0 lg:mb-0", "Lanjut" }
+                    Button { submit: true, full: true, loading: busy(), class: "mt-auto h-[52px]! text-16! font-extrabold! lg:mt-0", "Lanjut" }
+                    Consent { action: "bikin akun", class: "-mt-2 mb-[34px] lg:mt-0 lg:mb-0" }
                 }
             } else {
                 StepBar { step: 2, of: 3, on_back: move |_| step.set(1) }
