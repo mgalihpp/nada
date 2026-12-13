@@ -20,6 +20,9 @@ pub enum TileAction {
 pub fn MediaTile(
     title: String,
     #[props(default)] subtitle: String,
+    /// Page the subtitle links to: the artist, or the profile of the playlist's creator.
+    #[props(default)]
+    subtitle_to: Option<Route>,
     art: Art,
     action: TileAction,
     #[props(default)] round: bool,
@@ -46,16 +49,26 @@ pub fn MediaTile(
                 super::track::PlayingBadge { to }
             }
         }
-        span { class: "flex w-full min-w-0 flex-col gap-[3px] {align}",
+        span { class: "flex w-full min-w-0 flex-col {align}",
             span { class: "w-full truncate text-13 font-bold text-ink lg:text-14", "{title}" }
-            if !subtitle.is_empty() {
-                span { class: "w-full truncate text-12 text-ink-2", "{subtitle}" }
-            }
+        }
+    };
+    // Outside the tile's own link: a link cannot sit inside another link.
+    let sub_align = if round { "mx-auto text-center" } else { "text-left" };
+    let subtitle_el = if subtitle.is_empty() {
+        rsx! {}
+    } else if let Some(to) = subtitle_to {
+        rsx! {
+            Link { to, class: "mt-[3px] block w-fit max-w-full truncate text-12 text-ink-2 hover:text-ink hover:underline {sub_align}", "{subtitle}" }
+        }
+    } else {
+        rsx! {
+            span { class: "mt-[3px] block w-full truncate text-12 text-ink-2 {sub_align}", "{subtitle}" }
         }
     };
     let tile = "press flex w-full flex-col gap-2 rounded-12 text-ink focus-visible:outline-2 focus-visible:outline-amber lg:gap-2.5";
     rsx! {
-        div { class: "group relative w-[140px] flex-none lg:w-auto",
+        div { class: "group relative flex w-[140px] flex-none flex-col lg:w-auto",
             oncontextmenu: move |e: MouseEvent| {
                 if let Some(t) = &track {
                     e.prevent_default();
@@ -91,6 +104,7 @@ pub fn MediaTile(
                     }
                 },
             }
+            {subtitle_el}
             if let Some(play) = on_play {
                 button {
                     r#type: "button",
