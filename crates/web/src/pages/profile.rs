@@ -124,7 +124,18 @@ fn Profile(profile: UserProfile) -> Element {
     let ctx = |label: &str| PlayContext { source: PlaySource::Other, label: label.to_string(), href: Some(format!("/user/{}", user.username)) };
     let nothing = p.public_playlists.is_empty() && p.public_uploads.is_empty() && p.top_artists.is_empty() && p.top_tracks.is_empty();
 
+    // With an avatar colour the whole top (back row and header) fades from it into the page, in
+    // both themes; without one, the fixed lilac gradient on desktop stays.
+    let (top_style, header_bg) = match &p.avatar_color {
+        Some(c) => (format!("background: linear-gradient(180deg, color-mix(in srgb, {c} 55%, var(--fade-to, var(--bg))) 0%, var(--fade-to, var(--bg)) 100%);"), ""),
+        None => (
+            String::new(),
+            "lg:bg-[linear-gradient(180deg,#3B2A6E_0%,var(--surface-1)_100%)] light:lg:bg-[linear-gradient(180deg,#DDD5FF_0%,var(--surface-1)_100%)]",
+        ),
+    };
+
     rsx! {
+        div { class: "lg:[--fade-to:var(--surface-1)]", style: "{top_style}",
         div { class: "flex items-center justify-between px-5 pt-2 lg:hidden",
             IconButton { icon: IconName::Back, label: "Kembali", class: "bg-surface-2 text-ink", onclick: move |_| nav.go_back() }
             if p.is_me {
@@ -133,7 +144,7 @@ fn Profile(profile: UserProfile) -> Element {
                 }
             }
         }
-        header { class: "flex flex-col items-center gap-2.5 px-5 pt-0 pb-[22px] text-center lg:flex-row lg:items-end lg:gap-7 lg:bg-[linear-gradient(180deg,#3B2A6E_0%,var(--surface-1)_100%)] lg:px-7 lg:pt-8 lg:pb-7 lg:text-left light:lg:bg-[linear-gradient(180deg,#DDD5FF_0%,var(--surface-1)_100%)]",
+        header { class: "flex flex-col items-center gap-2.5 px-5 pt-0 pb-[22px] text-center lg:flex-row lg:items-end lg:gap-7 lg:px-7 lg:pt-8 lg:pb-7 lg:text-left {header_bg}",
             Avatar { name: user.display_name.clone(), url: user.avatar_url.clone(), size: 120, class: "lg:hidden" }
             Avatar { name: user.display_name.clone(), url: user.avatar_url.clone(), size: 180, class: "hidden shadow-cover lg:flex" }
             div { class: "flex min-w-0 flex-col items-center gap-2.5 lg:items-start",
@@ -153,6 +164,7 @@ fn Profile(profile: UserProfile) -> Element {
                 {action}
                 IconButton { icon: IconName::Share, label: "Salin link profil", size: 36, icon_size: 18, class: "border border-line text-ink", onclick: share }
             }
+        }
         }
         div { class: "flex flex-col gap-[22px] px-5 pb-8 lg:gap-7 lg:px-7",
             div { class: "grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-3",

@@ -137,14 +137,14 @@ async fn put_artist_image(State(state): State<AppState>, user: AuthUser, Path(id
     for (size, bytes) in &processed.sizes {
         state.store().save(&cover_size_key(&prefix, *size), bytes).await.map_err(AppError::internal)?;
     }
-    let old = repo::set_artist_image(&state.db, id, Some(&prefix)).await?;
+    let old = repo::set_artist_image(&state.db, id, Some(&prefix), Some(&processed.color)).await?;
     remove_prefix(&state, old).await;
     Ok(Json(Ok::YES))
 }
 
 async fn delete_artist_image(State(state): State<AppState>, user: AuthUser, Path(id): Path<ArtistId>) -> ApiResult<Json<Ok>> {
     visible_artist(&state, &user, id).await?;
-    let old = repo::set_artist_image(&state.db, id, None).await?;
+    let old = repo::set_artist_image(&state.db, id, None, None).await?;
     remove_prefix(&state, old).await;
     Ok(Json(Ok::YES))
 }

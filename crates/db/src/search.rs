@@ -204,6 +204,7 @@ pub struct PlaylistHitRow {
     pub id: Uuid,
     pub title: String,
     pub cover_key: Option<String>,
+    pub cover_color: Option<String>,
     pub visibility: String,
     pub track_count: i64,
     pub updated_at: OffsetDateTime,
@@ -225,8 +226,9 @@ impl PlaylistHitRow {
                 display_name: self.owner_display_name.clone(),
                 avatar_url: signer.avatar(self.owner_avatar_key.as_deref()),
             },
-            cover: signer.cover(self.cover_key.as_deref(), None),
+            cover: signer.cover(self.cover_key.as_deref(), self.cover_color.as_deref()),
             mosaic: self.mosaic.iter().map(|k| signer.image_url(&cover_size_key(k, 300))).collect(),
+            color: self.cover_key.as_ref().and(self.cover_color.clone()),
             visibility: Visibility::parse(&self.visibility).unwrap_or_default(),
             track_count: self.track_count,
             updated_at: self.updated_at,
@@ -237,7 +239,7 @@ impl PlaylistHitRow {
 /// Counts and mosaic only cover tracks the viewer (`$1`) may open, so they leak nothing.
 pub(crate) fn playlist_sql(filter: &str, tail: &str) -> String {
     format!(
-        "SELECT p.id, p.title, p.cover_key, p.visibility, p.updated_at,
+        "SELECT p.id, p.title, p.cover_key, p.cover_color, p.visibility, p.updated_at,
                 (SELECT count(*) FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id
                   WHERE pt.playlist_id = p.id AND {TRACK_VIEWABLE})::bigint AS track_count,
                 CASE WHEN p.cover_key IS NULL THEN ARRAY(

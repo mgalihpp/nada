@@ -187,14 +187,15 @@ pub async fn set_featured_album(db: &PgPool, artist: ArtistId, album: Option<Alb
 }
 
 /// Points the artist at a new image (or none); returns the previous prefix so the caller can delete its files.
-pub async fn set_artist_image(db: &PgPool, id: ArtistId, key: Option<&str>) -> AppResult<Option<String>> {
+pub async fn set_artist_image(db: &PgPool, id: ArtistId, key: Option<&str>, color: Option<&str>) -> AppResult<Option<String>> {
     let row: Option<(Option<String>,)> = sqlx::query_as(
-        "UPDATE artists a SET image_key = $2, updated_at = now()
+        "UPDATE artists a SET image_key = $2, cover_color = $3, updated_at = now()
          FROM (SELECT image_key FROM artists WHERE id = $1 FOR UPDATE) old
          WHERE a.id = $1 RETURNING old.image_key",
     )
     .bind(id.0)
     .bind(key)
+    .bind(color)
     .fetch_optional(db)
     .await
     .map_err(db_err)?;

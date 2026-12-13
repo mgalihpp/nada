@@ -42,6 +42,12 @@ pub fn process(bytes: &[u8]) -> Result<ProcessedCover, CoverError> {
     Ok(ProcessedCover { sizes, color: dominant_color(&square) })
 }
 
+/// Dominant colour of an image already saved by [`process`], for rows that predate storing it.
+pub fn color_of(bytes: &[u8]) -> Result<String, CoverError> {
+    let img = image::load_from_memory(bytes).map_err(|_| CoverError::Decode)?;
+    Ok(dominant_color(&img))
+}
+
 fn dominant_color(img: &DynamicImage) -> String {
     let small = img.resize_exact(16, 16, FilterType::Triangle).to_rgb8();
     let (mut r, mut g, mut b, mut n) = (0u64, 0u64, 0u64, 0u64);

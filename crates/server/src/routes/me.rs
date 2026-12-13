@@ -60,13 +60,13 @@ async fn put_avatar(State(state): State<AppState>, user: AuthUser, body: Bytes) 
     for (size, bytes) in &processed.sizes {
         state.store().save(&cover_size_key(&prefix, *size), bytes).await.map_err(AppError::internal)?;
     }
-    let old = repo::set_avatar(&state.db, user.id, Some(&prefix)).await?;
+    let old = repo::set_avatar(&state.db, user.id, Some(&prefix), Some(&processed.color)).await?;
     remove_prefix(&state, old).await;
     load_me(&state, &user).await
 }
 
 async fn delete_avatar(State(state): State<AppState>, user: AuthUser) -> ApiResult<Json<Me>> {
-    let old = repo::set_avatar(&state.db, user.id, None).await?;
+    let old = repo::set_avatar(&state.db, user.id, None, None).await?;
     remove_prefix(&state, old).await;
     load_me(&state, &user).await
 }

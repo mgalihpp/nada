@@ -71,7 +71,7 @@ pub async fn set_track_hidden(db: &PgPool, id: TrackId, hidden: bool) -> AppResu
 
 pub async fn list_users(db: &PgPool) -> AppResult<Vec<UserRow>> {
     sqlx::query_as::<_, UserRow>(
-        "SELECT id, email::text AS email, username, display_name, password_hash, role, avatar_key, bio, onboarded,
+        "SELECT id, email::text AS email, username, display_name, password_hash, role, avatar_key, avatar_color, bio, onboarded,
                 is_active, created_at
          FROM users ORDER BY created_at DESC",
     )

@@ -143,7 +143,7 @@ fn PlaylistBody(playlist: Playlist) -> Element {
     };
 
     let vis = visibility_label(p.visibility);
-    let tint = p.cover.as_ref().and_then(|c| c.color.clone()).unwrap_or_else(|| DEFAULT_TINT.to_string());
+    let tint = p.color.clone().unwrap_or_else(|| DEFAULT_TINT.to_string());
     let songs = crate::format::count(p.track_count);
     let total = crate::format::total(playlist.duration_ms);
     let owner_ref = p.owner.clone();

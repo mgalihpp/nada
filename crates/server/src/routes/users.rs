@@ -47,6 +47,7 @@ async fn profile(State(state): State<AppState>, viewer: AuthUser, Path(username)
             display_name: target.display_name.clone(),
             avatar_url: urls.avatar(target.avatar_key.as_deref()),
         },
+        avatar_color: target.avatar_key.as_ref().and(target.avatar_color.clone()),
         bio: target.bio.clone(),
         is_me,
         following,

@@ -11,7 +11,9 @@ use dioxus::prelude::*;
 use crate::pages::playlist::visibility_label;
 use crate::player::use_player;
 use crate::routes::Route;
+use crate::session::use_session;
 use crate::store::use_store;
+use crate::ui::c_header::{PlayButton, ShuffleButton, DEFAULT_TINT};
 use crate::ui::a_auth::{field_error, TextField};
 use crate::ui::a_controls::Segmented;
 use crate::ui::button::{Button, IconButton, Tag, Variant};
@@ -59,6 +61,15 @@ pub fn MyUploadsPage() -> Element {
     });
 
     let state = uploads.read().clone();
+    let context = PlayContext { source: PlaySource::Library, label: "Upload kamu".into(), href: Some("/uploads/mine".into()) };
+    let (ready, total, processing) = match &state {
+        Some(Ok(page)) => (
+            page.items.iter().filter_map(|u| u.track.clone().filter(|_| u.status == TrackStatus::Ready)).collect::<Vec<_>>(),
+            Some(page.items.len()),
+            page.items.iter().filter(|u| matches!(u.status, TrackStatus::Uploading | TrackStatus::Processing)).count(),
+        ),
+        _ => (Vec::new(), None, 0),
+    };
     let body = match state {
         None => rsx! { SkeletonRows { count: 6 } },
         Some(Err(e)) => rsx! { ErrorState { title: "Daftar upload kamu belum bisa ditampilin", error: Some(e), on_retry: move |_| uploads.restart() } },
@@ -68,17 +79,9 @@ pub fn MyUploadsPage() -> Element {
             }
         },
         Some(Ok(page)) => {
-            let ready: Vec<_> = page.items.iter().filter_map(|u| u.track.clone().filter(|_| u.status == TrackStatus::Ready)).collect();
-            let processing = page.items.iter().filter(|u| matches!(u.status, TrackStatus::Uploading | TrackStatus::Processing)).count();
-            let total = crate::format::count(page.items.len() as i64);
+            let ready = ready.clone();
             rsx! {
-                crate::ui::Stats { class: "-mt-4 text-14 text-ink-2",
-                    crate::ui::Stat { icon: IconName::Note, value: total, label: "lagu" }
-                    if processing > 0 {
-                        crate::ui::Stat { icon: IconName::Clock, value: processing.to_string(), label: "lagi diproses" }
-                    }
-                }
-                ul { class: "-mx-2 flex flex-col gap-1",
+                ul { class: "-mx-2 -mt-3 flex flex-col gap-1",
                     for u in page.items.iter() {
                         UploadRow { key: "{u.id}", upload: u.clone(), ready: ready.clone(), on_edit: move |id| editing.set(Some(id)) }
                     }
@@ -91,22 +94,55 @@ pub fn MyUploadsPage() -> Element {
     };
 
     rsx! {
-        div { class: "flex flex-col gap-6 px-5 pt-1 pb-6 lg:gap-7 lg:px-7",
-            div { class: "flex min-h-11 items-center justify-between gap-3",
-                h1 { class: "whitespace-nowrap text-22 font-extrabold text-ink min-[360px]:text-24 lg:text-28", "Upload kamu" }
-                Link {
-                    to: Route::Upload {},
-                    class: "press inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-full bg-amber px-4 text-14 font-bold text-night hover:brightness-105 lg:px-5",
-                    Icon { name: IconName::Upload, size: 18 }
-                    "Upload"
-                    span { class: "hidden min-[360px]:inline", " lagu" }
+        div { class: "pb-6",
+            UploadsHeader { total, processing }
+            div { class: "flex flex-col gap-6 px-5 lg:gap-7 lg:px-7",
+                div { class: "flex items-center gap-2 lg:gap-4",
+                    PlayButton { tracks: ready.clone(), context: context.clone(), label: "Putar Upload kamu" }
+                    ShuffleButton { tracks: ready, context, accent: true }
+                    Link {
+                        to: Route::Upload {},
+                        class: "press ml-auto inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-full border border-line px-4 text-14 font-bold text-ink hover:border-ink-2 lg:px-5",
+                        Icon { name: IconName::Upload, size: 18 }
+                        "Upload lagu"
+                    }
                 }
+                {body}
             }
-            {body}
         }
         if let Some(id) = editing() {
             EditTrack { key: "{id}", id, on_close: move |_| editing.set(None) }
         }
+    }
+}
+
+/// Same banner as Lagu disukai: the user's own list, tinted with their avatar colour.
+#[component]
+fn UploadsHeader(total: Option<usize>, processing: usize) -> Element {
+    let nav = use_navigator();
+    let tint = use_session().me().and_then(|m| m.avatar_color).unwrap_or_else(|| DEFAULT_TINT.to_string());
+    rsx! {
+        header { class: "dark banner anim-fade flex flex-col gap-3.5 px-5 pt-2 pb-4 lg:flex-row lg:items-end lg:gap-6 lg:px-7 lg:pt-6 lg:pb-6", style: "--tint:{tint}",
+            div { class: "lg:hidden",
+                IconButton { icon: IconName::Back, label: "Kembali", class: "bg-black/30 text-white", onclick: move |_| nav.go_back() }
+            }
+            span { class: "flex size-[160px] flex-none items-center justify-center self-center rounded-8 bg-amber text-night shadow-[0_16px_40px_rgba(0,0,0,.5)] lg:size-[200px] lg:self-auto",
+                Icon { name: IconName::Upload, size: 64 }
+            }
+            div { class: "flex min-w-0 flex-col gap-1.5 text-white lg:gap-2.5",
+                span { class: "hidden text-12 font-bold tracking-[.08em] lg:block", "PLAYLIST" }
+                h1 { class: "text-24 font-extrabold lg:text-[60px] lg:leading-[64px] lg:tracking-[-0.03em]", "Upload kamu" }
+                crate::ui::Stats { class: "banner-text text-13 font-semibold text-white/80 lg:text-14",
+                    if let Some(n) = total {
+                        crate::ui::Stat { icon: IconName::Note, value: crate::format::count(n as i64), label: "lagu" }
+                    }
+                    if processing > 0 {
+                        crate::ui::Stat { icon: IconName::Clock, value: processing.to_string(), label: "lagi diproses" }
+                    }
+                }
+            }
+        }
+        div { class: "banner-fade lg:[--fade-to:var(--surface-1)]", style: "--tint:{tint}", "aria-hidden": "true" }
     }
 }
 
