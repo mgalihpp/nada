@@ -18,6 +18,7 @@ pub struct UserRow {
     pub password_hash: String,
     pub role: String,
     pub avatar_key: Option<String>,
+    pub avatar_color: Option<String>,
     pub bio: Option<String>,
     pub onboarded: bool,
     pub is_active: bool,
@@ -37,6 +38,7 @@ impl UserRow {
             display_name: self.display_name.clone(),
             role: self.role(),
             avatar_url: signer.avatar(self.avatar_key.as_deref()),
+            avatar_color: self.avatar_key.as_ref().and(self.avatar_color.clone()),
             bio: self.bio.clone(),
             onboarded: self.onboarded,
             created_at: self.created_at,
@@ -44,7 +46,7 @@ impl UserRow {
     }
 }
 
-const USER_COLS: &str = "id, email::text AS email, username, display_name, password_hash, role, avatar_key, bio, onboarded, is_active, created_at";
+const USER_COLS: &str = "id, email::text AS email, username, display_name, password_hash, role, avatar_key, avatar_color, bio, onboarded, is_active, created_at";
 
 pub async fn active_user(db: &PgPool, id: UserId) -> AppResult<Option<UserRow>> {
     sqlx::query_as::<_, UserRow>(crate::fragments(format!("SELECT {USER_COLS} FROM users WHERE id = $1 AND is_active")))

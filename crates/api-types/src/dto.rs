@@ -144,6 +144,9 @@ pub struct Me {
     pub display_name: String,
     pub role: Role,
     pub avatar_url: Option<String>,
+    /// The avatar's dominant colour as `#RRGGBB`, for tinting the profile and Lagu Disukai.
+    #[serde(default)]
+    pub avatar_color: Option<String>,
     pub bio: Option<String>,
     pub onboarded: bool,
     #[serde(with = "time::serde::rfc3339")]
@@ -166,6 +169,9 @@ pub struct UpdateMeRequest {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct UserProfile {
     pub user: UserRef,
+    /// The avatar's dominant colour as `#RRGGBB`; `None` without an avatar.
+    #[serde(default)]
+    pub avatar_color: Option<String>,
     pub bio: Option<String>,
     pub is_me: bool,
     pub following: bool,
@@ -562,6 +568,9 @@ pub struct PlaylistSummary {
     /// Uploaded cover, or up to four track covers for a mosaic.
     pub cover: Option<Cover>,
     pub mosaic: Vec<String>,
+    /// Header tint: the uploaded cover's colour, or the first mosaic track's.
+    #[serde(default)]
+    pub color: Option<String>,
     pub visibility: Visibility,
     pub track_count: i64,
     #[serde(with = "time::serde::rfc3339")]

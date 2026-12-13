@@ -48,14 +48,15 @@ pub async fn update_profile(db: &PgPool, me: UserId, edit: &ProfileEdit) -> AppR
 }
 
 /// Sets the avatar prefix and returns the previous one so its files can be removed.
-pub async fn set_avatar(db: &PgPool, me: UserId, key: Option<&str>) -> AppResult<Option<String>> {
+pub async fn set_avatar(db: &PgPool, me: UserId, key: Option<&str>, color: Option<&str>) -> AppResult<Option<String>> {
     let row: Option<(Option<String>,)> = sqlx::query_as(
-        "UPDATE users u SET avatar_key = $2
+        "UPDATE users u SET avatar_key = $2, avatar_color = $3
          FROM (SELECT avatar_key FROM users WHERE id = $1 FOR UPDATE) old
          WHERE u.id = $1 RETURNING old.avatar_key",
     )
     .bind(me.0)
     .bind(key)
+    .bind(color)
     .fetch_optional(db)
     .await
     .map_err(db_err)?;

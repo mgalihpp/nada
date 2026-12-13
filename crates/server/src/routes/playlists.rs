@@ -156,7 +156,7 @@ async fn put_cover(State(state): State<AppState>, user: AuthUser, Path(id): Path
     for (size, bytes) in &processed.sizes {
         state.store().save(&cover_size_key(&prefix, *size), bytes).await.map_err(AppError::internal)?;
     }
-    let old = repo::set_cover(&state.db, id, &prefix).await?;
+    let old = repo::set_cover(&state.db, id, &prefix, &processed.color).await?;
     remove_prefix(&state, old).await;
     load(&state, &user, id).await
 }

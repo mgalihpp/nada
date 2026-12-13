@@ -7,6 +7,7 @@ pub mod rows;
 pub mod admin;
 pub mod auth;
 pub mod catalog;
+pub mod colors;
 pub mod events;
 pub mod home;
 pub mod jobs;

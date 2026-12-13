@@ -28,6 +28,8 @@ pub struct PlaylistRow {
     pub track_count: i64,
     pub updated_at: OffsetDateTime,
     pub mosaic: Vec<String>,
+    /// The custom cover's colour, or the first mosaic track's when there is no custom cover.
+    pub cover_color: Option<String>,
     pub owner_id: Uuid,
     pub owner_username: String,
     pub owner_display_name: String,
@@ -45,8 +47,9 @@ impl PlaylistRow {
                 display_name: self.owner_display_name.clone(),
                 avatar_url: signer.avatar(self.owner_avatar_key.as_deref()),
             },
-            cover: signer.cover(self.cover_key.as_deref(), None),
+            cover: signer.cover(self.cover_key.as_deref(), self.cover_color.as_deref()),
             mosaic: self.mosaic.iter().map(|k| signer.image_url(&cover_size_key(k, 300))).collect(),
+            color: self.cover_color.clone(),
             visibility: Visibility::parse(&self.visibility).unwrap_or_default(),
             track_count: self.track_count,
             updated_at: self.updated_at,
@@ -70,6 +73,13 @@ pub fn playlist_select() -> String {
                           AND {TRACK_VIEWABLE}
                         GROUP BY 1) m
                     ORDER BY m.first LIMIT 4) ELSE '{{}}'::text[] END AS mosaic,
+                CASE WHEN p.cover_key IS NULL THEN (
+                    SELECT CASE WHEN t.cover_key IS NULL THEN al.cover_color ELSE t.cover_color END
+                    FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id
+                    LEFT JOIN albums al ON al.id = t.album_id
+                    WHERE pt.playlist_id = p.id AND COALESCE(t.cover_key, al.cover_key) IS NOT NULL
+                      AND {TRACK_VIEWABLE}
+                    ORDER BY pt.position LIMIT 1) ELSE p.cover_color END AS cover_color,
                 u.id AS owner_id, u.username AS owner_username, u.display_name AS owner_display_name,
                 u.avatar_key AS owner_avatar_key"
     )
@@ -274,14 +284,15 @@ pub async fn delete(db: &PgPool, id: PlaylistId) -> AppResult<Option<String>> {
 }
 
 /// Points the playlist at a new cover and returns the previous prefix for cleanup.
-pub async fn set_cover(db: &PgPool, id: PlaylistId, prefix: &str) -> AppResult<Option<String>> {
+pub async fn set_cover(db: &PgPool, id: PlaylistId, prefix: &str, color: &str) -> AppResult<Option<String>> {
     sqlx::query_scalar::<_, Option<String>>(
-        "UPDATE playlists p SET cover_key = $2, updated_at = now()
+        "UPDATE playlists p SET cover_key = $2, cover_color = $3, updated_at = now()
          FROM (SELECT cover_key FROM playlists WHERE id = $1 FOR UPDATE) old
          WHERE p.id = $1 RETURNING old.cover_key",
     )
     .bind(id.0)
     .bind(prefix)
+    .bind(color)
     .fetch_optional(db)
     .await
     .map_err(db_err)

@@ -7,6 +7,7 @@ use api_types::{PageQuery, PlayContext, PlaySource, TrackId, TrackSummary};
 use dioxus::prelude::*;
 
 use crate::routes::Route;
+use crate::session::use_session;
 use crate::store::use_store;
 use crate::ui::b_track_table::TrackTable;
 use crate::ui::button::{Button, IconButton, Variant};
@@ -17,6 +18,9 @@ use crate::ui::toast::use_toaster;
 use crate::ui::track::TrackList;
 
 const PAGE: u32 = 50;
+
+/// Header tint for a user without an avatar colour.
+const DEFAULT_TINT: &str = "#6A55D8";
 
 #[derive(Clone, Default, PartialEq)]
 struct More {
@@ -142,8 +146,10 @@ fn LikedBody(tracks: Vec<TrackSummary>, has_more: bool, loading: bool, on_more: 
 
 #[component]
 fn LikedHeader(count: String, total: String, on_back: EventHandler<()>) -> Element {
+    // Your own list, so it takes your avatar's colour; without an avatar, the lilac of the heart tile.
+    let tint = use_session().me().and_then(|m| m.avatar_color).unwrap_or_else(|| DEFAULT_TINT.to_string());
     rsx! {
-        header { class: "dark banner anim-fade flex flex-col gap-3.5 px-5 pt-2 pb-4 lg:flex-row lg:items-end lg:gap-6 lg:px-7 lg:pt-6 lg:pb-6", style: "--tint:#6A55D8",
+        header { class: "dark banner anim-fade flex flex-col gap-3.5 px-5 pt-2 pb-4 lg:flex-row lg:items-end lg:gap-6 lg:px-7 lg:pt-6 lg:pb-6", style: "--tint:{tint}",
             div { class: "lg:hidden",
                 IconButton { icon: IconName::Back, label: "Kembali", class: "bg-black/30 text-white", onclick: move |_| on_back.call(()) }
             }
@@ -159,6 +165,6 @@ fn LikedHeader(count: String, total: String, on_back: EventHandler<()>) -> Eleme
                 }
             }
         }
-        div { class: "banner-fade lg:[--fade-to:var(--surface-1)]", style: "--tint:#6A55D8", "aria-hidden": "true" }
+        div { class: "banner-fade lg:[--fade-to:var(--surface-1)]", style: "--tint:{tint}", "aria-hidden": "true" }
     }
 }

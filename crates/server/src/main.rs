@@ -43,6 +43,7 @@ async fn serve(config: Config, db: nada_db::PgPool) -> anyhow::Result<()> {
     }
     let addr = config.bind_addr;
     let state = AppState::new(config, db)?;
+    tokio::spawn(server::colors::backfill(state.clone()));
     if state.config.worker_enabled {
         nada_worker::spawn(nada_worker::WorkerConfig {
             db: state.db.clone(),
