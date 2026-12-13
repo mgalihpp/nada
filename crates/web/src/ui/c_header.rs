@@ -102,7 +102,7 @@ pub fn CollectionHeader(
             }
             div { class: "flex min-w-0 flex-col gap-1.5 lg:gap-2.5",
                 span { class: "hidden text-12 font-bold tracking-[.08em] text-white uppercase lg:block", "{overline}" }
-                h1 { class: "line-clamp-2 text-24 font-extrabold text-white lg:text-[60px] lg:leading-[64px] lg:tracking-[-0.03em]", "{title}" }
+                h1 { class: "line-clamp-2 -mb-[0.15em] pb-[0.15em] text-24 font-extrabold text-white lg:text-[60px] lg:leading-[64px] lg:tracking-[-0.03em]", "{title}" }
                 if let Some(d) = description.filter(|d| !d.trim().is_empty()) {
                     p { class: "line-clamp-2 text-13 text-white/85 lg:text-14", "{d}" }
                 }
