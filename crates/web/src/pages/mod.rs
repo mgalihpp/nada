@@ -19,6 +19,7 @@ pub mod register;
 pub mod welcome;
 pub mod onboarding;
 pub mod reset;
+pub mod legal;
 
 pub use home::HomePage;
 pub use search::SearchPage;
@@ -39,3 +40,4 @@ pub use register::RegisterPage;
 pub use welcome::WelcomePage;
 pub use onboarding::OnboardingPage;
 pub use reset::ResetPage;
+pub use legal::{CreditsPage, PrivacyPage, TermsPage};

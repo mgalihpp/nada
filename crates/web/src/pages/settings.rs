@@ -126,6 +126,11 @@ pub fn SettingsPage() -> Element {
                         Icon { name: IconName::Logout, size: 18 }
                         "Keluar"
                     }
+                    nav { class: "flex flex-wrap justify-center gap-x-5 gap-y-2 text-13 text-ink-3 lg:justify-start", "aria-label": "Info legal",
+                        Link { to: Route::Terms {}, class: "hover:text-ink", "Ketentuan Layanan" }
+                        Link { to: Route::Privacy {}, class: "hover:text-ink", "Kebijakan Privasi" }
+                        Link { to: Route::Credits {}, class: "hover:text-ink", "Kredit" }
+                    }
                 }
             }
         }

@@ -52,6 +52,12 @@ pub enum Route {
     Onboarding { next: String },
     #[route("/reset?:token", ResetPage)]
     Reset { token: String },
+    #[route("/privacy", PrivacyPage)]
+    Privacy {},
+    #[route("/terms", TermsPage)]
+    Terms {},
+    #[route("/credits", CreditsPage)]
+    Credits {},
     #[route("/:..segments", NotFoundPage)]
     NotFound { segments: Vec<String> },
 }
@@ -59,7 +65,16 @@ pub enum Route {
 impl Route {
     /// Routes that render without a session.
     pub fn is_public(&self) -> bool {
-        matches!(self, Route::Login { .. } | Route::Register { .. } | Route::Welcome {} | Route::Reset { .. })
+        matches!(
+            self,
+            Route::Login { .. }
+                | Route::Register { .. }
+                | Route::Welcome {}
+                | Route::Reset { .. }
+                | Route::Privacy {}
+                | Route::Terms {}
+                | Route::Credits {}
+        )
     }
 
     pub fn search(q: impl Into<String>) -> Route {
@@ -110,6 +125,9 @@ mod tests {
         assert_eq!(Route::after("https://evil.example/x"), Route::Home {});
         assert_eq!(Route::after("/login?next=%2Flibrary"), Route::Home {});
         assert_eq!(Route::after("/onboarding?next=%2Flibrary"), Route::Home {});
+        assert_eq!(Route::after("/privacy"), Route::Home {});
+        assert_eq!("/terms".parse::<Route>().ok(), Some(Route::Terms {}));
+        assert_eq!("/credits".parse::<Route>().ok(), Some(Route::Credits {}));
         let to = Route::onboarding_then(&Route::Library {});
         assert_eq!(to, Route::Onboarding { next: "/library".into() });
     }
