@@ -248,9 +248,6 @@
   .top-2 {
     top: calc(var(--spacing) * 2);
   }
-  .top-10 {
-    top: calc(var(--spacing) * 10);
-  }
   .top-12 {
     top: calc(var(--spacing) * 12);
   }
@@ -317,14 +314,8 @@
   .bottom-\[164px\] {
     bottom: 164px;
   }
-  .bottom-\[calc\(var\(--mobile-chrome\,0px\)\+12px\)\] {
-    bottom: calc(var(--mobile-chrome,0px) + 12px);
-  }
   .bottom-\[var\(--kb\,0px\)\] {
     bottom: var(--kb,0px);
-  }
-  .bottom-\[var\(--mobile-chrome\,0px\)\] {
-    bottom: var(--mobile-chrome,0px);
   }
   .bottom-full {
     bottom: 100%;
@@ -623,10 +614,6 @@
     width: calc(var(--spacing) * 26);
     height: calc(var(--spacing) * 26);
   }
-  .size-28 {
-    width: calc(var(--spacing) * 28);
-    height: calc(var(--spacing) * 28);
-  }
   .size-32 {
     width: calc(var(--spacing) * 32);
     height: calc(var(--spacing) * 32);
@@ -754,9 +741,6 @@
   .h-\[88px\] {
     height: 88px;
   }
-  .h-\[180px\] {
-    height: 180px;
-  }
   .h-\[340px\] {
     height: 340px;
   }
@@ -801,9 +785,6 @@
   }
   .min-h-\[52px\] {
     min-height: 52px;
-  }
-  .min-h-\[calc\(100svh_-_244px\)\] {
-    min-height: calc(100svh - 244px);
   }
   .min-h-full {
     min-height: 100%;
@@ -930,9 +911,6 @@
   }
   .w-full {
     width: 100%;
-  }
-  .max-w-48 {
-    max-width: calc(var(--spacing) * 48);
   }
   .max-w-\[120px\] {
     max-width: 120px;
@@ -1500,6 +1478,9 @@
   .bg-\[linear-gradient\(180deg\,\#0B0C10\,var\(--bg\)\)\] {
     background-image: linear-gradient(180deg,#0B0C10,var(--bg));
   }
+  .bg-\[linear-gradient\(180deg\,rgba\(11\,12\,16\,\.45\)\,transparent\)\] {
+    background-image: linear-gradient(180deg,rgba(11,12,16,.45),transparent);
+  }
   .bg-\[linear-gradient\(180deg\,rgba\(11\,12\,16\,\.55\)\,transparent\)\] {
     background-image: linear-gradient(180deg,rgba(11,12,16,.55),transparent);
   }
@@ -1508,9 +1489,6 @@
   }
   .bg-\[linear-gradient\(180deg\,transparent\,var\(--bg\)_40\%\)\] {
     background-image: linear-gradient(180deg,transparent,var(--bg) 40%);
-  }
-  .bg-\[linear-gradient\(180deg\,var\(--mini\)\,var\(--bg\)\)\] {
-    background-image: linear-gradient(180deg,var(--mini),var(--bg));
   }
   .bg-\[radial-gradient\(120\%_120\%_at_70\%_20\%\,var\(--tint\)_0\%\,color-mix\(in_srgb\,var\(--tint\)_35\%\,\#0B0C10\)_50\%\,\#0B0C10_100\%\)\] {
     background-image: radial-gradient(120% 120% at 70% 20%,var(--tint) 0%,var(--tint) 50%,#0B0C10 100%);
@@ -1588,9 +1566,6 @@
   }
   .p-6 {
     padding: calc(var(--spacing) * 6);
-  }
-  .p-8 {
-    padding: calc(var(--spacing) * 8);
   }
   .p-\[3px\] {
     padding: 3px;
@@ -2759,11 +2734,6 @@
       white-space: normal;
     }
   }
-  .lg\:static {
-    @media (width >= 64rem) {
-      position: static;
-    }
-  }
   .lg\:top-10 {
     @media (width >= 64rem) {
       top: calc(var(--spacing) * 10);
@@ -2930,12 +2900,6 @@
       height: calc(var(--spacing) * 14);
     }
   }
-  .lg\:size-32 {
-    @media (width >= 64rem) {
-      width: calc(var(--spacing) * 32);
-      height: calc(var(--spacing) * 32);
-    }
-  }
   .lg\:size-40 {
     @media (width >= 64rem) {
       width: calc(var(--spacing) * 40);
@@ -3022,11 +2986,6 @@
       min-height: calc(var(--spacing) * 14);
     }
   }
-  .lg\:min-h-full {
-    @media (width >= 64rem) {
-      min-height: 100%;
-    }
-  }
   .lg\:w-80 {
     @media (width >= 64rem) {
       width: calc(var(--spacing) * 80);
@@ -3087,9 +3046,14 @@
       max-width: 420px;
     }
   }
-  .lg\:max-w-\[880px\] {
+  .lg\:max-w-\[944px\] {
     @media (width >= 64rem) {
-      max-width: 880px;
+      max-width: 944px;
+    }
+  }
+  .lg\:max-w-\[1264px\] {
+    @media (width >= 64rem) {
+      max-width: 1264px;
     }
   }
   .lg\:max-w-\[1280px\] {
@@ -3359,12 +3323,6 @@
       border-width: 1px;
     }
   }
-  .lg\:border-0 {
-    @media (width >= 64rem) {
-      border-style: var(--tw-border-style);
-      border-width: 0px;
-    }
-  }
   .lg\:border-t {
     @media (width >= 64rem) {
       border-top-style: var(--tw-border-style);
@@ -3527,11 +3485,6 @@
   .lg\:pt-1 {
     @media (width >= 64rem) {
       padding-top: calc(var(--spacing) * 1);
-    }
-  }
-  .lg\:pt-2 {
-    @media (width >= 64rem) {
-      padding-top: calc(var(--spacing) * 2);
     }
   }
   .lg\:pt-5 {
@@ -3937,13 +3890,6 @@
     @media (width < 64rem) {
       &:nth-child(n+7) {
         display: none;
-      }
-    }
-  }
-  .max-lg\:\[\&\>\*\]\:flex-1 {
-    @media (width < 64rem) {
-      &>* {
-        flex: 1;
       }
     }
   }

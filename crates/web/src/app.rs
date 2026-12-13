@@ -23,7 +23,17 @@ pub fn App() -> Element {
     let session = Session::provide();
     let prefs = Prefs::provide();
     let store = Store::provide(toaster);
-    crate::uploads::Uploads::provide(store, toaster);
+    let uploads = crate::uploads::Uploads::provide(store, toaster);
+    // Uploading, or picked files still waiting for details: leaving the tab would lose them.
+    let unload_busy = use_hook(|| std::rc::Rc::new(std::cell::Cell::new(false)));
+    use_hook({
+        let busy = unload_busy.clone();
+        move || std::rc::Rc::new(dom::guard_unload(busy))
+    });
+    use_effect(move || {
+        let busy = uploads.items().iter().any(|i| i.phase.lost_on_unload());
+        unload_busy.set(busy);
+    });
     Ui::provide();
     Player::provide(prefs, session, toaster);
     use_hook(dom::register_service_worker);

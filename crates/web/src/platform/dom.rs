@@ -111,6 +111,27 @@ pub fn on_connectivity(tx: UnboundedSender<bool>) -> Listener {
     }
 }
 
+/// While `busy` holds true, reloading or closing the tab asks first with the browser's own
+/// "Leave site? / Reload site?" dialog. Browsers show their own text, not ours.
+pub fn guard_unload(busy: std::rc::Rc<std::cell::Cell<bool>>) -> Listener {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let inner = listen(window().into(), "beforeunload", move |ev| {
+            if busy.get() {
+                ev.prevent_default();
+                // Older Chrome and Safari only ask when returnValue is set.
+                let _ = js_sys::Reflect::set(&ev, &"returnValue".into(), &"".into());
+            }
+        });
+        Listener { _inner: vec![inner] }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = busy;
+        Listener {}
+    }
+}
+
 /// Sends when the OS light/dark preference flips (for theme "Sistem").
 pub fn on_system_theme(tx: UnboundedSender<()>) -> Listener {
     #[cfg(target_arch = "wasm32")]

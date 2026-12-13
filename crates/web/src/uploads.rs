@@ -33,6 +33,11 @@ impl Phase {
     pub fn awaiting_details(&self) -> bool {
         matches!(self, Phase::Sending { .. } | Phase::Uploaded)
     }
+    /// Closing the tab now would lose work: the transfer, the unsaved details, or the save.
+    /// Processing runs on the server and survives it.
+    pub fn lost_on_unload(&self) -> bool {
+        self.awaiting_details() || matches!(self, Phase::Saving)
+    }
     pub fn finished(&self) -> bool {
         matches!(self, Phase::Rejected(_) | Phase::Ready(_) | Phase::Failed(_))
     }
@@ -65,6 +70,11 @@ impl Details {
             visibility: Visibility::Private,
             rights: false,
         }
+    }
+
+    /// A required field is still empty: no title, or public without the rights confirmation.
+    pub fn missing_required(&self) -> bool {
+        self.title.trim().is_empty() || (self.visibility == Visibility::Public && !self.rights)
     }
 
     /// Request body, or the field errors that stop it.
@@ -395,6 +405,27 @@ mod tests {
         assert_eq!(title_from_filename("senja_di-braga.mp3"), "senja di braga");
         assert_eq!(title_from_filename("rekaman  hp (final).flac"), "rekaman hp (final)");
         assert_eq!(title_from_filename("tanpa-ekstensi"), "tanpa ekstensi");
+    }
+
+    #[test]
+    fn leaving_the_tab_is_guarded_until_details_are_saved() {
+        assert!(Phase::Sending { sent: 1, total: 2 }.lost_on_unload());
+        assert!(Phase::Uploaded.lost_on_unload());
+        assert!(Phase::Saving.lost_on_unload());
+        assert!(!Phase::Processing.lost_on_unload());
+        assert!(!Phase::Rejected("x".into()).lost_on_unload());
+    }
+
+    #[test]
+    fn required_fields_are_the_title_and_public_rights() {
+        let mut d = Details::for_file("lagu.mp3");
+        assert!(!d.missing_required());
+        d.visibility = Visibility::Public;
+        assert!(d.missing_required());
+        d.rights = true;
+        assert!(!d.missing_required());
+        d.title = "  ".into();
+        assert!(d.missing_required());
     }
 
     #[test]
