@@ -1,4 +1,4 @@
-//! Sambutan (M01). Collage, pitch, then Daftar gratis or Masuk. Desktop shows the same pitch
+//! Sambutan (M01). Lake photo, pitch, then Daftar gratis or Masuk. Desktop shows the same pitch
 //! beside the D01 art panel.
 
 use dioxus::prelude::*;

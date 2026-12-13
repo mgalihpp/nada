@@ -81,7 +81,7 @@ fn UploadHeading(step: u8, #[props(default)] back: Option<Route>) -> Element {
 fn Stepper(step: u8) -> Element {
     rsx! {
         ol {
-            class: "flex items-center justify-center gap-2.5 text-13 font-bold lg:justify-start",
+            class: "flex items-center justify-center gap-2.5 text-13 font-bold",
             "aria-label": "Langkah upload",
             StepItem { n: 1, step, label: "Pilih file" }
             li {
@@ -128,7 +128,7 @@ pub fn UploadPage() -> Element {
     rsx! {
         div { class: "pb-8",
             UploadHeading { step: 1 }
-            div { class: "flex flex-col gap-6 px-4 lg:max-w-[880px] lg:gap-7 lg:px-8",
+            div { class: "flex flex-col gap-6 px-4 lg:mx-auto lg:w-full lg:max-w-[944px] lg:gap-7 lg:px-8",
                 FileInput {}
                 DropZone {}
                 Requirements {}
@@ -254,6 +254,18 @@ pub fn UploadDetailPage() -> Element {
     let sending = items
         .iter()
         .any(|i| matches!(i.phase, Phase::Sending { .. }));
+    // Every waiting file is saved at once, so one with an empty required field blocks the button.
+    let incomplete = items
+        .iter()
+        .any(|i| i.phase.awaiting_details() && i.details.missing_required());
+    let blocked = sending || incomplete;
+    let hint = if incomplete {
+        Some("Isi judul dulu, dan centang hak lagu kalau publik.")
+    } else if sending {
+        Some("Tunggu upload selesai dulu ya.")
+    } else {
+        None
+    };
     let selected = uploads.selected().filter(|i| i.phase.awaiting_details());
     let finished = items.iter().any(|i| i.phase.finished());
 
@@ -322,6 +334,35 @@ pub fn UploadDetailPage() -> Element {
             }
         }
     };
+    // Desktop: above the form, right-aligned and sticky. Mobile: at the end of the form, stacked
+    // and not sticky, so the mini player and tab bar keep the bottom edge.
+    let actions = |class: &'static str| {
+        rsx! {
+            div { class,
+                div { class: "flex flex-col gap-2.5 lg:flex-row-reverse lg:justify-start",
+                    Button {
+                        full: true,
+                        class: "lg:w-auto",
+                        disabled: blocked,
+                        onclick: save,
+                        "{save_label}"
+                    }
+                    Button {
+                        full: true,
+                        class: "lg:w-auto",
+                        variant: Variant::Outline,
+                        onclick: cancel_all,
+                        "Batal"
+                    }
+                }
+                if let Some(hint) = hint {
+                    p { class: "pt-2 text-center text-12 text-ink-2 lg:text-right",
+                        "{hint}"
+                    }
+                }
+            }
+        }
+    };
     let add_more = rsx! {
         label {
             r#for: FILE_INPUT,
@@ -335,7 +376,7 @@ pub fn UploadDetailPage() -> Element {
         div { class: "pb-8",
             UploadHeading { step: 2, back: Some(Route::Upload {}) }
             FileInput {}
-            div { class: "grid grid-cols-1 items-start gap-5 px-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6 lg:px-8",
+            div { class: "grid grid-cols-1 items-start gap-5 px-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6 lg:mx-auto lg:w-full lg:max-w-[1264px] lg:px-8",
                 // Desktop: the whole list beside the form.
                 aside {
                     class: "hidden flex-col gap-2.5 lg:flex",
@@ -351,6 +392,9 @@ pub fn UploadDetailPage() -> Element {
                     {file_list(None)}
                 }
                 div { class: "flex min-w-0 flex-col gap-5",
+                    if selected.is_some() {
+                        {actions("sticky top-0 z-10 hidden bg-surface-1 py-3 lg:block")}
+                    }
                     // Mobile: the current file, tap to switch in the sheet.
                     if let Some(item) = selected.as_ref() {
                         CurrentFile {
@@ -376,27 +420,7 @@ pub fn UploadDetailPage() -> Element {
                                         categories: categories.clone(),
                                         errs,
                                     }
-                                    div { class: "flex flex-col gap-2.5 pt-2 lg:flex-row-reverse lg:justify-start lg:border-t lg:border-surface-3 lg:pt-5",
-                                        Button {
-                                            full: true,
-                                            class: "lg:w-auto",
-                                            disabled: sending,
-                                            onclick: save,
-                                            "{save_label}"
-                                        }
-                                        Button {
-                                            full: true,
-                                            class: "lg:w-auto",
-                                            variant: Variant::Outline,
-                                            onclick: cancel_all,
-                                            "Batal"
-                                        }
-                                    }
-                                    if sending {
-                                        p { class: "pt-2 text-center text-12 text-ink-2 lg:text-right",
-                                            "Tunggu upload selesai dulu ya."
-                                        }
-                                    }
+                                    {actions("pt-2 lg:hidden")}
                                 }
                             }
                         }
@@ -751,32 +775,34 @@ fn DetailsForm(item: Item, categories: Vec<Category>, errs: Vec<FieldError>) -> 
     rsx! {
         div { class: "flex flex-col",
             FormSection { title: "Info dasar",
-                // Phones: cover with its upload button beside it, fields below. Wider: fields
-                // beside the cover.
+                // Phones: "Sampul" over the preview, the upload button beside it, fields below.
+                // Wider: fields beside the cover.
                 div { class: "grid grid-cols-[104px_minmax(0,1fr)] items-center gap-x-4 gap-y-3.5 lg:grid-cols-[160px_minmax(0,1fr)] lg:items-start lg:gap-x-5",
-                    div { class: "relative flex",
-                        Cover {
-                            art,
-                            size: 300,
-                            class: "size-26 rounded-10! lg:size-40",
-                        }
-                        label {
-                            class: "press absolute right-1.5 bottom-1.5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-night/80 text-ink focus-within:ring-2 focus-within:ring-amber",
-                            title: "Pilih sampul",
-                            input {
-                                id: COVER_INPUT,
-                                r#type: "file",
-                                class: "sr-only",
-                                accept: "image/jpeg,image/png,image/webp",
-                                "aria-label": "Pilih sampul",
-                                disabled: !cover_ready,
-                                onchange: pick_cover,
+                    div { class: "flex flex-col gap-2",
+                        span { class: "text-13 font-semibold text-ink", "Sampul" }
+                        div { class: "relative flex",
+                            Cover {
+                                art,
+                                size: 300,
+                                class: "size-26 rounded-10! lg:size-40",
                             }
-                            Icon { name: IconName::Image, size: 18 }
+                            label {
+                                class: "press absolute right-1.5 bottom-1.5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-night/80 text-ink focus-within:ring-2 focus-within:ring-amber",
+                                title: "Pilih sampul",
+                                input {
+                                    id: COVER_INPUT,
+                                    r#type: "file",
+                                    class: "sr-only",
+                                    accept: "image/jpeg,image/png,image/webp",
+                                    "aria-label": "Pilih sampul",
+                                    disabled: !cover_ready,
+                                    onchange: pick_cover,
+                                }
+                                Icon { name: IconName::Image, size: 18 }
+                            }
                         }
                     }
-                    div { class: "flex flex-col items-start gap-2.5 lg:hidden",
-                        span { class: "text-13 font-semibold text-ink", "Sampul" }
+                    div { class: "flex pt-6 lg:hidden",
                         label {
                             r#for: COVER_INPUT,
                             class: "press flex h-9 items-center gap-2 rounded-full border border-line px-4 text-14 font-bold text-ink",

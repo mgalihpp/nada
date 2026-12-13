@@ -1,46 +1,14 @@
-//! Auth screens (D01, M01 to M04): the split frame with the landscape picture (desktop) and the
-//! cover collage (mobile welcome), text fields with
+//! Auth screens (D01, M01 to M04): the split frame with the landscape picture (desktop panel and
+//! mobile welcome), text fields with
 //! errors under them, the step bar and the password strength meter.
 
 use api_types::FieldError;
 use dioxus::prelude::*;
 
-use super::cover::{Art, Cover};
 use super::icon::{Icon, IconName};
 use super::page::Logo;
 
-/// One cover of the collage: seed, size and position in px, rotation in degrees.
-struct Tile(u64, u32, i32, i32, i32);
-
-const MOBILE_TILES: [Tile; 9] = [
-    Tile(0, 150, -30, 20, -6),
-    Tile(6, 120, 140, 0, 4),
-    Tile(3, 140, 270, 30, -3),
-    Tile(9, 120, 10, 190, 5),
-    Tile(1, 150, 150, 150, -2),
-    Tile(4, 120, 300, 200, 6),
-    Tile(7, 140, -20, 330, 3),
-    Tile(11, 130, 130, 330, -5),
-    Tile(2, 150, 270, 350, 2),
-];
-
-#[component]
-fn Collage() -> Element {
-    let tiles = &MOBILE_TILES;
-    let radius = "rounded-12!";
-    rsx! {
-        for (i, Tile(seed, size, x, y, rot)) in tiles.iter().enumerate() {
-            div {
-                key: "{i}",
-                class: "absolute flex",
-                style: "left:{x}px;top:{y}px;width:{size}px;height:{size}px;transform:rotate({rot}deg)",
-                Cover { art: Art::Placeholder(seed + 12 * (i as u64 % 4)), size: *size, class: "size-full shadow-card {radius}" }
-            }
-        }
-    }
-}
-
-/// Picture on the left of the desktop sign-in screens: a dusk photo of a mountain lake from
+/// Picture of the sign-in screens (desktop panel, mobile welcome): a dusk photo of a mountain lake from
 /// Unsplash (see CREDITS.md), served from `public/images`.
 pub const HERO_IMAGE: &str = "/images/login-hero.webp";
 
@@ -66,8 +34,14 @@ pub fn AuthSplit(title: String, #[props(default)] hero: bool, children: Element)
             }
             section { class: "flex w-full flex-col lg:w-[560px] lg:flex-none lg:items-center lg:justify-center lg:p-12",
                 if hero {
-                    div { class: "relative h-[470px] overflow-hidden bg-[linear-gradient(180deg,var(--mini),var(--bg))] lg:hidden", "aria-hidden": "true",
-                        div { class: "absolute inset-x-0 top-10 bottom-0", Collage {} }
+                    div { class: "dark relative h-[470px] overflow-hidden bg-[#1F1640] lg:hidden", "aria-hidden": "true",
+                        img {
+                            class: "anim-img absolute inset-0 size-full object-cover object-[35%_center]",
+                            src: HERO_IMAGE,
+                            alt: "",
+                            decoding: "async",
+                        }
+                        div { class: "absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgba(11,12,16,.45),transparent)]" }
                         div { class: "absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(180deg,transparent,var(--bg))]" }
                     }
                 }
