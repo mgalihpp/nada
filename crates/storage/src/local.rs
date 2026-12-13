@@ -60,6 +60,11 @@ impl Storage for LocalDiskStorage {
         if key.is_empty() || key.contains('\\') || key.contains('\0') {
             return Err(invalid("bad key"));
         }
+        // A drive prefix like `C:` is a component on Windows but a plain name elsewhere, so reject
+        // it by hand: keys stay portable and a dev database can move to the Linux VPS.
+        if key.split('/').next().is_some_and(|first| first.contains(':')) {
+            return Err(invalid("key escapes media root"));
+        }
         let rel = Path::new(key);
         for part in rel.components() {
             if !matches!(part, Component::Normal(_)) {
