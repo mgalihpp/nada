@@ -208,7 +208,7 @@ fn PlaylistBody(playlist: Playlist) -> Element {
                 },
             }
             div { class: "flex flex-col gap-6 px-5 lg:gap-7 lg:px-7",
-                div { class: "-ml-2.5 flex items-center gap-1 lg:ml-0 lg:gap-4",
+                div { class: if owner && rows.len() > 1 { "-ml-2.5 flex items-center gap-1 lg:ml-0 lg:gap-4 max-[399px]:gap-0" } else { "-ml-2.5 flex items-center gap-1 lg:ml-0 lg:gap-4" },
                     div { class: "hidden lg:block", PlayButton { tracks: tracks.clone(), context: context.clone(), label: "Putar {p.title}" } }
                     div { class: "hidden lg:block", ShuffleButton { tracks: tracks.clone(), context: context.clone(), accent: true } }
                     {secondary}
@@ -218,9 +218,13 @@ fn PlaylistBody(playlist: Playlist) -> Element {
                             variant: if reordering() { Variant::Primary } else { Variant::Ghost },
                             small: true,
                             icon: IconName::Drag,
-                            class: "lg:hidden",
+                            class: if reordering() { "lg:hidden" } else { "lg:hidden max-[399px]:px-2.5" },
                             onclick: move |_| reordering.toggle(),
-                            if reordering() { "Selesai" } else { "Urutkan" }
+                            if reordering() {
+                                "Selesai"
+                            } else {
+                                span { class: "max-[399px]:sr-only", "Urutkan" }
+                            }
                         }
                     }
                     div { class: "flex items-center gap-1 lg:hidden",

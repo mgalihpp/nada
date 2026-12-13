@@ -2578,6 +2578,42 @@
       transition-property: none;
     }
   }
+  .max-\[399px\]\:sr-only {
+    @media (width < 399px) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+  }
+  .max-\[399px\]\:gap-0 {
+    @media (width < 399px) {
+      gap: calc(var(--spacing) * 0);
+    }
+  }
+  .max-\[399px\]\:px-2\.5 {
+    @media (width < 399px) {
+      padding-inline: calc(var(--spacing) * 2.5);
+    }
+  }
+  .max-\[359px\]\:sr-only {
+    @media (width < 359px) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+  }
   .max-\[359px\]\:hidden {
     @media (width < 359px) {
       display: none;
