@@ -183,6 +183,14 @@ pub fn set_title(title: &str) {
     let _ = title;
 }
 
+/// Removes the static splash from `index.html`, which covers the page until the WASM runs.
+pub fn remove_boot_splash() {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(el) = window().document().and_then(|doc| doc.get_element_by_id("boot-splash")) {
+        el.remove();
+    }
+}
+
 pub fn register_service_worker() {
     #[cfg(target_arch = "wasm32")]
     {

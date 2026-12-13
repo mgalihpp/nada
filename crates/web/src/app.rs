@@ -27,6 +27,8 @@ pub fn App() -> Element {
     Ui::provide();
     Player::provide(prefs, session, toaster);
     use_hook(dom::register_service_worker);
+    // After the first render, so the app's own Splash is already on screen underneath.
+    use_effect(dom::remove_boot_splash);
     use_hook(|| std::rc::Rc::new(dom::install_touch_feedback()));
     use_hook(|| std::rc::Rc::new(dom::install_keyboard_aware()));
 

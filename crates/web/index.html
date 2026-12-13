@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>{app_title}</title>
+        <meta content="text/html;charset=utf-8" http-equiv="Content-Type" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta charset="UTF-8" />
+        <!-- Shown while the WASM downloads and boots. It matches the app's own Splash
+             (shell/mod.rs), and App removes it once mounted, so the hand-off is invisible.
+             Styled inline so it needs nothing else to load first. -->
+        <style>
+            html, body { margin: 0; height: 100%; background: #0b0c10; }
+            #boot-splash { position: fixed; inset: 0; z-index: 2147483647; display: flex; align-items: center; justify-content: center; background: #0b0c10; }
+            #boot-splash img { width: 56px; height: 56px; animation: boot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+            @keyframes boot-pulse { 50% { opacity: 0.5; } }
+        </style>
+    </head>
+    <body>
+        <div id="boot-splash" role="status" aria-label="Memuat Nada"><img src="/icons/logo.svg" alt="" /></div>
+        <div id="main"></div>
+    </body>
+</html>
