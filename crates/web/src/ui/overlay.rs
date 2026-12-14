@@ -14,8 +14,29 @@ fn focus_on_mount(e: MountedEvent) {
     });
 }
 
+/// Centred dialog on desktop; below `lg` it opens as a [`Sheet`] (drawer) with the same title
+/// row and close button. The choice is made once when it opens, so it never swaps mid-form.
 #[component]
 pub fn Dialog(title: String, on_close: EventHandler<()>, #[props(default)] wide: bool, children: Element) -> Element {
+    let drawer = use_hook(|| crate::platform::dom::viewport().0 < 1024.0);
+    if drawer {
+        let header = rsx! {
+            div { class: "flex items-start justify-between gap-4 px-6 pb-2",
+                h2 { class: "text-20 font-extrabold text-ink", "{title}" }
+                button {
+                    class: "press -mr-2 -mt-2 flex size-11 items-center justify-center rounded-full text-ink-2 hover:text-ink",
+                    "aria-label": "Tutup",
+                    onclick: move |_| on_close.call(()),
+                    Icon { name: IconName::Close, size: 22 }
+                }
+            }
+        };
+        return rsx! {
+            Sheet { label: title.clone(), on_close, header,
+                div { class: "px-6 pb-6", {children} }
+            }
+        };
+    }
     let width = if wide { "max-w-[560px]" } else { "max-w-[420px]" };
     rsx! {
         div {
