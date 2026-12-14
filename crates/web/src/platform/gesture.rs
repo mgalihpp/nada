@@ -271,6 +271,13 @@ impl LongPress {
         }
     }
 
+    /// The finger lifted or the browser took the touch over: the pending press will not fire.
+    /// Unlike `up`, it keeps `fired`, so the click that follows can still be ignored. Bind it to
+    /// `pointerup` and `pointercancel`, because a child that stops the click never reaches `up`.
+    pub fn release(mut self) {
+        self.start.set(None);
+    }
+
     /// Ends the press. Returns true when the long press fired, so the click can be ignored.
     pub fn up(mut self) -> bool {
         self.start.set(None);

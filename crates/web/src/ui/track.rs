@@ -174,6 +174,8 @@ pub fn TrackRow(
                 long.down(&e, move |_, _| ui.song_menu(vec![t], None, playlist));
             },
             onpointermove: move |e: PointerEvent| long.moved(&e),
+            onpointerup: move |_| long.release(),
+            onpointercancel: move |_| long.release(),
             if selecting {
                 span {
                     class: "flex size-[26px] flex-none items-center justify-center rounded-full border-2",
