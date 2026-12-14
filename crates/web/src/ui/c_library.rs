@@ -222,6 +222,7 @@ pub fn LibTile(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>)
             onpointerup: move |_| {
                 long.up();
             },
+            onpointercancel: move |_| long.release(),
             Link {
                 to: entry.to.clone(),
                 class: "press flex min-w-0 flex-col gap-2.5 rounded-12 text-ink focus-visible:outline-2 focus-visible:outline-amber {align}",
@@ -271,6 +272,7 @@ pub fn LibRow(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>) 
                 onpointerup: move |_| {
                     long.up();
                 },
+                onpointercancel: move |_| long.release(),
                 Link {
                     to: entry.to.clone(),
                     class: "tap flex min-w-0 items-center gap-3 rounded-8 px-2 py-1 focus-visible:outline-2 focus-visible:outline-amber",
