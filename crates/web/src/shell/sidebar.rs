@@ -1,13 +1,16 @@
 //! Desktop sidebar (264 px): navigation, then "Koleksi kamu" with liked songs, uploads and the
-//! saved library. The playlist that is playing shows amber with a speaker.
+//! saved library. The playlist that is playing shows amber with a speaker. Right click on a row
+//! opens the same menu as in Koleksi.
 
 use api_types::{LibraryFilter, LibraryItem, LibraryQuery, PlaySource};
 use dioxus::prelude::*;
 
 use crate::player::use_player;
 use crate::routes::Route;
+use crate::session::use_session;
 use crate::store::use_store;
 use crate::ui::button::{Chip, IconButton};
+use crate::ui::c_library::{entry, Entry, ItemMenu};
 use crate::ui::cover::{Art, Cover};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::{use_ui, Overlay};
@@ -19,7 +22,9 @@ pub fn Sidebar() -> Element {
     let ui = use_ui();
     let store = use_store();
     let player = use_player();
+    let session = use_session();
     let mut filter = use_signal(|| LibraryFilter::All);
+    let mut menu = use_signal(|| None::<(Entry, (f64, f64))>);
     let library = use_resource(move || async move {
         let _ = store.epoch();
         crate::api::library::library(&LibraryQuery { filter: filter(), ..Default::default() }).await
@@ -82,11 +87,19 @@ pub fn Sidebar() -> Element {
                         },
                         Some(Ok(lib)) => rsx! {
                             for item in lib.items.iter().cloned() {
-                                LibraryRow { item, playing_href: playing_href.clone() }
+                                LibraryRow {
+                                    entry: entry(&item, session.me().map(|m| m.id)),
+                                    item,
+                                    playing_href: playing_href.clone(),
+                                    on_menu: move |open| menu.set(Some(open)),
+                                }
                             }
                         },
                     }
                 }
+            }
+            if let Some((e, (x, y))) = menu() {
+                ItemMenu { entry: e, at: Some((x, y)), on_close: move |_| menu.set(None) }
             }
         }
     }
@@ -95,7 +108,7 @@ pub fn Sidebar() -> Element {
 type RowParts = (Route, Option<Art>, String, String, Option<(IconName, &'static str)>);
 
 #[component]
-fn LibraryRow(item: LibraryItem, playing_href: Option<String>) -> Element {
+fn LibraryRow(item: LibraryItem, entry: Entry, playing_href: Option<String>, on_menu: EventHandler<(Entry, (f64, f64))>) -> Element {
     let (to, art, title, sub, special): RowParts = match &item {
         LibraryItem::LikedSongs { count } => (
             Route::Liked {},
@@ -130,20 +143,30 @@ fn LibraryRow(item: LibraryItem, playing_href: Option<String>) -> Element {
     let playing = playing_href.as_deref() == Some(to.to_string().as_str());
     let round = matches!(item, LibraryItem::Artist { .. });
     rsx! {
-        Link { to, class: "flex h-14 items-center gap-3 rounded-8 px-2 hover:bg-surface-2",
-            if let Some((icon, tone)) = special {
-                span { class: "flex size-11 flex-none items-center justify-center rounded-6 {tone}",
-                    Icon { name: icon, size: 20 }
+        // A Link takes no event handlers beyond onclick, so the menu listens on a wrapper.
+        div {
+            oncontextmenu: move |e: MouseEvent| {
+                if entry.has_menu() {
+                    e.prevent_default();
+                    let p = e.client_coordinates();
+                    on_menu.call((entry.clone(), (p.x, p.y)));
                 }
-            } else if let Some(art) = art {
-                Cover { art, size: 44, round, class: "size-11" }
-            }
-            span { class: "min-w-0 flex-1",
-                span { class: "block truncate text-15 font-semibold", class: if playing { "text-amber" } else { "text-ink" }, "{title}" }
-                span { class: "block truncate text-13 text-ink-2", "{sub}" }
-            }
-            if playing {
-                crate::ui::PlayingBars {}
+            },
+            Link { to, class: "flex h-14 items-center gap-3 rounded-8 px-2 hover:bg-surface-2",
+                if let Some((icon, tone)) = special {
+                    span { class: "flex size-11 flex-none items-center justify-center rounded-6 {tone}",
+                        Icon { name: icon, size: 20 }
+                    }
+                } else if let Some(art) = art {
+                    Cover { art, size: 44, round, class: "size-11" }
+                }
+                span { class: "min-w-0 flex-1",
+                    span { class: "block truncate text-15 font-semibold", class: if playing { "text-amber" } else { "text-ink" }, "{title}" }
+                    span { class: "block truncate text-13 text-ink-2", "{sub}" }
+                }
+                if playing {
+                    crate::ui::PlayingBars {}
+                }
             }
         }
     }

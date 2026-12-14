@@ -9,12 +9,11 @@ use crate::routes::Route;
 use crate::session::use_session;
 use crate::store::use_store;
 use crate::ui::button::{Chip, IconButton};
-use crate::ui::c_library::{delete_playlist_later, entry, is_pending_delete, unfollow, unsave, Entry, ItemAction, LibRow, LibTile};
+use crate::ui::c_library::{entry, is_pending_delete, Entry, ItemMenu, LibRow, LibTile};
 use crate::ui::icon::{Icon, IconName};
 use crate::ui::layer::{use_ui, Overlay};
 use crate::ui::overlay::{ContextMenu, MenuItem, Sheet};
 use crate::ui::state::{EmptyState, ErrorState, Skeleton};
-use crate::ui::toast::use_toaster;
 
 const VIEW_KEY: &str = "nada.library.view";
 const SEARCH_ID: &str = "library-search";
@@ -284,53 +283,6 @@ fn SortMenu(at: Option<(f64, f64)>, current: LibrarySort, on_pick: EventHandler<
                 on_close,
                 header: rsx! {
                     h2 { class: "px-4 pb-2 text-18 font-extrabold text-ink", "Urutkan" }
-                },
-                div { class: "px-2", {items} }
-            }
-        },
-    }
-}
-
-#[component]
-fn ItemMenu(entry: Entry, at: Option<(f64, f64)>, on_close: EventHandler<()>) -> Element {
-    let store = use_store();
-    let toaster = use_toaster();
-    let ui = use_ui();
-    let nav = use_navigator();
-    let to = entry.to.clone();
-    let action = entry.action.clone();
-    let tall = at.is_none();
-    let run = move |_| {
-        on_close.call(());
-        match action.clone() {
-            Some(ItemAction::Unsave { kind, id, title }) => unsave(store, toaster, kind, id, title),
-            Some(ItemAction::Unfollow { id, name }) => unfollow(store, toaster, id, name),
-            Some(ItemAction::DeletePlaylist { id, title, count }) => {
-                let body = format!("{title} dan {count} lagunya hilang dari koleksi kamu. Lagu yang kamu upload tetap aman.");
-                ui.confirm("Hapus playlist?", &body, "Hapus", move || delete_playlist_later(store, toaster, id, &title));
-            }
-            None => {}
-        }
-    };
-    let (icon, label, danger) = match &entry.action {
-        Some(ItemAction::Unsave { .. }) => (IconName::HeartFilled, "Hapus dari koleksi", false),
-        Some(ItemAction::Unfollow { .. }) => (IconName::User, "Berhenti ikuti", false),
-        Some(ItemAction::DeletePlaylist { .. }) => (IconName::Trash, "Hapus playlist", true),
-        None => (IconName::Close, "", false),
-    };
-    let items = rsx! {
-        MenuItem { icon: IconName::Right, label: "Buka", tall, onclick: move |_| { on_close.call(()); nav.push(to.clone()); } }
-        MenuItem { icon, label, danger, tall, onclick: run }
-    };
-    let title = entry.title.clone();
-    match at {
-        Some((x, y)) => rsx! { ContextMenu { x, y, label: "Opsi {title}", on_close, {items} } },
-        None => rsx! {
-            Sheet {
-                label: "Opsi {title}",
-                on_close,
-                header: rsx! {
-                    p { class: "truncate px-4 pb-2 text-18 font-extrabold text-ink", "{title}" }
                 },
                 div { class: "px-2", {items} }
             }

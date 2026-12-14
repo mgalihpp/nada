@@ -1,19 +1,24 @@
-//! Koleksi items (D06, M09) as grid tiles or list rows, plus the actions on them: unsave,
-//! unfollow and deleting an own playlist, each with an Undo.
+//! Koleksi items (D06, M09) as grid tiles or list rows, plus the menu on them: play, shuffle
+//! and queue the songs behind an item, open it, and unsave, unfollow or delete an own
+//! playlist, each with an Undo. The sidebar opens the same menu.
 
 use std::cell::Cell;
 use std::rc::Rc;
 
-use api_types::{LibraryItem, LibraryKind, PlaylistId, UserId};
+use api_types::{LibraryItem, LibraryKind, PageQuery, PlayContext, PlaySource, PlaylistId, TrackStatus, TrackSummary, UserId};
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
 
 use super::cover::{Art, Cover};
 use super::icon::{Icon, IconName};
+use super::overlay::{ContextMenu, MenuItem, Sheet};
+use crate::api::ApiResult;
 use crate::platform::gesture::use_long_press;
+use crate::player::use_player;
 use crate::routes::Route;
-use crate::store::Store;
-use crate::ui::toast::{Toaster, TOAST_MS};
+use crate::store::{use_store, Store};
+use crate::ui::layer::use_ui;
+use crate::ui::toast::{use_toaster, Toaster, TOAST_MS};
 
 /// How one Koleksi entry looks and where it leads.
 #[derive(Clone, PartialEq)]
@@ -35,7 +40,18 @@ pub enum Look {
     Art { art: Art, round: bool },
 }
 
-/// What the context menu offers for an entry.
+impl Entry {
+    /// Entries with songs behind them can be played from their menu.
+    pub fn playable(&self) -> bool {
+        matches!(self.to, Route::Liked {} | Route::MyUploads {} | Route::Playlist { .. } | Route::Album { .. }) && self.songs != Some(0)
+    }
+
+    pub fn has_menu(&self) -> bool {
+        self.action.is_some() || self.playable()
+    }
+}
+
+/// What the context menu offers for an entry besides playing it.
 #[derive(Clone, PartialEq)]
 pub enum ItemAction {
     Unsave { kind: LibraryKind, id: String, title: String },
@@ -206,14 +222,14 @@ pub fn LibTile(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>)
         div {
             class: "min-w-0",
             oncontextmenu: move |e: MouseEvent| {
-                if e_menu.action.is_some() {
+                if e_menu.has_menu() {
                     e.prevent_default();
                     let p = e.client_coordinates();
                     on_menu.call((e_menu.clone(), Some((p.x, p.y))));
                 }
             },
             onpointerdown: move |e: PointerEvent| {
-                if e_long.action.is_some() {
+                if e_long.has_menu() {
                     let en = e_long.clone();
                     long.down(&e, move |_, _| on_menu.call((en, None)));
                 }
@@ -256,14 +272,14 @@ pub fn LibRow(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>) 
             div {
                 class: "min-w-0 flex-1",
                 oncontextmenu: move |e: MouseEvent| {
-                    if e_menu.action.is_some() {
+                    if e_menu.has_menu() {
                         e.prevent_default();
                         let p = e.client_coordinates();
                         on_menu.call((e_menu.clone(), Some((p.x, p.y))));
                     }
                 },
                 onpointerdown: move |e: PointerEvent| {
-                    if e_long.action.is_some() {
+                    if e_long.has_menu() {
                         let en = e_long.clone();
                         long.down(&e, move |_, _| on_menu.call((en, None)));
                     }
@@ -292,7 +308,7 @@ pub fn LibRow(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>) 
                     }
                 }
             }
-            if entry.action.is_some() {
+            if entry.has_menu() {
                 super::button::IconButton {
                     icon: IconName::More,
                     label: "Opsi buat {entry.title}",
@@ -305,5 +321,105 @@ pub fn LibRow(entry: Entry, on_menu: EventHandler<(Entry, Option<(f64, f64)>)>) 
                 }
             }
         }
+    }
+}
+
+/// Songs behind a playable entry (the first page for long lists, as the pages themselves play)
+/// and where the play starts from.
+async fn songs_of(to: &Route) -> ApiResult<(Vec<TrackSummary>, PlaySource)> {
+    let page = PageQuery { cursor: None, limit: Some(api_types::validate::PAGE_LIMIT_MAX) };
+    match to {
+        Route::Liked {} => crate::api::library::likes(&page).await.map(|p| (p.items, PlaySource::Liked)),
+        Route::MyUploads {} => crate::api::uploads::mine(&page).await.map(|p| {
+            let ready = p.items.into_iter().filter(|u| u.status == TrackStatus::Ready).filter_map(|u| u.track);
+            (ready.collect(), PlaySource::Library)
+        }),
+        Route::Playlist { id } => crate::api::playlists::get_playlist(*id).await.map(|p| (p.tracks.into_iter().map(|r| r.track).collect(), PlaySource::Playlist)),
+        Route::Album { id } => crate::api::catalog::album(*id).await.map(|a| (a.tracks, PlaySource::Album)),
+        _ => Ok((Vec::new(), PlaySource::Other)),
+    }
+}
+
+#[derive(Clone, Copy)]
+enum PlayKind {
+    Play,
+    Shuffle,
+    Queue,
+}
+
+/// Menu for one Koleksi entry: a dropdown at `at`, or a bottom sheet when `at` is `None`.
+#[component]
+pub fn ItemMenu(entry: Entry, at: Option<(f64, f64)>, on_close: EventHandler<()>) -> Element {
+    let store = use_store();
+    let toaster = use_toaster();
+    let ui = use_ui();
+    let player = use_player();
+    let nav = use_navigator();
+    let to = entry.to.clone();
+    let action = entry.action.clone();
+    let tall = at.is_none();
+    let (play_to, label) = (entry.to.clone(), entry.title.clone());
+    let play = move |kind: PlayKind| {
+        on_close.call(());
+        let (to, label) = (play_to.clone(), label.clone());
+        spawn_forever(async move {
+            let (tracks, source) = match songs_of(&to).await {
+                Ok(found) => found,
+                Err(e) => return toaster.error(e.message()),
+            };
+            if tracks.is_empty() {
+                return toaster.info(format!("{label} belum ada lagunya"));
+            }
+            let context = PlayContext { source, label, href: Some(to.to_string()) };
+            match kind {
+                PlayKind::Play => player.play_list(tracks, 0, context),
+                PlayKind::Shuffle => super::c_header::play_shuffled(player, tracks, context),
+                PlayKind::Queue => player.add_to_queue(tracks),
+            }
+        });
+    };
+    let run = move |_| {
+        on_close.call(());
+        match action.clone() {
+            Some(ItemAction::Unsave { kind, id, title }) => unsave(store, toaster, kind, id, title),
+            Some(ItemAction::Unfollow { id, name }) => unfollow(store, toaster, id, name),
+            Some(ItemAction::DeletePlaylist { id, title, count }) => {
+                let body = format!("{title} dan {count} lagunya hilang dari koleksi kamu. Lagu yang kamu upload tetap aman.");
+                ui.confirm("Hapus playlist?", &body, "Hapus", move || delete_playlist_later(store, toaster, id, &title));
+            }
+            None => {}
+        }
+    };
+    let extra = match &entry.action {
+        Some(ItemAction::Unsave { .. }) => Some((IconName::HeartFilled, "Hapus dari koleksi", false)),
+        Some(ItemAction::Unfollow { .. }) => Some((IconName::User, "Berhenti ikuti", false)),
+        Some(ItemAction::DeletePlaylist { .. }) => Some((IconName::Trash, "Hapus playlist", true)),
+        None => None,
+    };
+    let (play_all, shuffle) = (play.clone(), play.clone());
+    let items = rsx! {
+        if entry.playable() {
+            MenuItem { icon: IconName::Play, label: "Putar", tall, onclick: move |_| play_all(PlayKind::Play) }
+            MenuItem { icon: IconName::Shuffle, label: "Putar acak", tall, onclick: move |_| shuffle(PlayKind::Shuffle) }
+            MenuItem { icon: IconName::Queue, label: "Tambah ke antrean", tall, onclick: move |_| play(PlayKind::Queue) }
+        }
+        MenuItem { icon: IconName::Right, label: "Buka", tall, onclick: move |_| { on_close.call(()); nav.push(to.clone()); } }
+        if let Some((icon, label, danger)) = extra {
+            MenuItem { icon, label, danger, tall, onclick: run }
+        }
+    };
+    let title = entry.title.clone();
+    match at {
+        Some((x, y)) => rsx! { ContextMenu { x, y, label: "Opsi {title}", on_close, {items} } },
+        None => rsx! {
+            Sheet {
+                label: "Opsi {title}",
+                on_close,
+                header: rsx! {
+                    p { class: "truncate px-4 pb-2 text-18 font-extrabold text-ink", "{title}" }
+                },
+                div { class: "px-2", {items} }
+            }
+        },
     }
 }
