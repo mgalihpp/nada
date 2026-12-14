@@ -1052,6 +1052,9 @@
   .scroll-mt-24 {
     scroll-margin-top: calc(var(--spacing) * 24);
   }
+  .scroll-mb-28 {
+    scroll-margin-bottom: calc(var(--spacing) * 28);
+  }
   .list-none {
     list-style-type: none;
   }
