@@ -360,7 +360,12 @@ pub fn sheet_pull(panel: &MountedEvent, on_move: impl Fn(f64) + 'static, on_end:
             let Some(y) = y_of(&e) else { return };
             // A scrolled box under the finger owns downward drags until it is back at the top.
             let mut node = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok());
-            let mut scrolled = false;
+            // A form field keeps its own drags (selecting text, moving a slider).
+            let field = node
+                .as_ref()
+                .and_then(|n| n.closest("input, textarea, select, [contenteditable]").ok().flatten())
+                .is_some();
+            let mut scrolled = field;
             while let Some(n) = node {
                 if n.scroll_top() > 0 {
                     scrolled = true;
