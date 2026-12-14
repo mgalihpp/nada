@@ -59,7 +59,11 @@ pub fn Dialog(title: String, on_close: EventHandler<()>, #[props(default)] wide:
                         Icon { name: IconName::Close, size: 22 }
                     }
                 }
-                div { class: "scroll-thin min-h-0 flex-1 overflow-y-auto px-6 pb-6", {children} }
+                // Padding sits on an inner box: on the scroller itself it would hold a sticky
+                // `DialogActions` 24px above the bottom edge, leaving a strip content shows through.
+                div { class: "scroll-thin min-h-0 flex-1 overflow-y-auto",
+                    div { class: "px-6 pb-6", {children} }
+                }
             }
         }
     }

@@ -533,7 +533,19 @@ fn EditForm(detail: api_types::TrackDetail, lrc: String, categories: Vec<Categor
                         span { class: "text-12 text-ink-2", "{vis_hint}" }
                     }
                     if to_public {
-                        label { class: "mt-1 flex cursor-pointer items-start gap-3 rounded-10 bg-amber-dark p-3 text-14 text-amber-soft",
+                        // Appears below the fold; bring it up past the sticky buttons so it is seen.
+                        label {
+                            class: "mt-1 flex scroll-mb-28 cursor-pointer items-start gap-3 rounded-10 bg-amber-dark p-3 text-14 text-amber-soft",
+                            onmounted: move |e: MountedEvent| {
+                                spawn(async move {
+                                    let opts = ScrollToOptions {
+                                        behavior: ScrollBehavior::Smooth,
+                                        vertical: ScrollLogicalPosition::Nearest,
+                                        ..ScrollToOptions::default()
+                                    };
+                                    let _ = e.scroll_to_with_options(opts).await;
+                                });
+                            },
                             input {
                                 r#type: "checkbox",
                                 class: "mt-0.5 size-5 flex-none accent-amber",
