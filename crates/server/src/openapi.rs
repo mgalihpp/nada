@@ -278,8 +278,43 @@ async fn serve() -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "application/json")], JSON.as_str())
 }
 
+/// Scalar renders the spec above. Version pinned; the page carries its own CSP so the
+/// app-wide one (`script-src 'self'`) stays strict everywhere else.
+const DOCS_HTML: &str = r#"<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nada API</title>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { createApiReference } from 'https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.88.0/esm.js'
+    createApiReference('#app', {
+      url: '/api/openapi.json',
+      withDefaultFonts: false,
+      showDeveloperTools: 'never',
+      agent: { disabled: true },
+      authentication: { preferredSecurityScheme: 'bearer' },
+      onBeforeRequest: ({ requestBuilder }) => {
+        requestBuilder.headers.set('x-requested-with', 'nada')
+      },
+    })
+  </script>
+</body>
+</html>"#;
+
+const DOCS_CSP: &str = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; \
+     style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; \
+     worker-src 'self' blob:; frame-ancestors 'none'";
+
+async fn docs() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/html; charset=utf-8"), (header::CONTENT_SECURITY_POLICY, DOCS_CSP)], DOCS_HTML)
+}
+
 pub fn router() -> Router<AppState> {
-    Router::new().route("/api/openapi.json", get(serve))
+    Router::new().route("/api/openapi.json", get(serve)).route("/api/docs", get(docs))
 }
 
 #[cfg(test)]
