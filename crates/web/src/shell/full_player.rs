@@ -164,23 +164,30 @@ pub fn FullPlayer() -> Element {
                     }
                     }
                 }
-                // Right column on desktop; replaces the cover on mobile.
+                // Right column on desktop; replaces the cover on mobile. The mobile close bar sits
+                // outside the scroll area so it stays put while the lyrics or queue scroll.
                 div {
-                    class: "scroll-thin min-h-0 overflow-x-hidden overflow-y-auto",
-                    class: if view == FullView::Cover { "hidden" } else { "block lg:rounded-20 lg:bg-white/[.04] lg:p-6" },
-                    if view == FullView::Queue {
-                        div { class: "flex items-center justify-between px-4 lg:hidden",
+                    class: "min-h-0 flex-col",
+                    class: if view == FullView::Cover { "hidden" } else { "flex lg:rounded-20 lg:bg-white/[.04] lg:p-6" },
+                    div { class: "flex flex-none items-center justify-between px-4 lg:hidden",
+                        if view == FullView::Queue {
                             h2 { class: "text-22 font-extrabold", "Antrean" }
-                            IconButton { icon: IconName::Close, label: "Tutup antrean", class: "text-ink", onclick: move |_| set_view(FullView::Cover) }
+                        } else {
+                            span {}
                         }
-                        QueueView {}
-                    } else {
-                        if view == FullView::Lyrics {
-                            div { class: "flex justify-end px-4 lg:hidden",
-                                IconButton { icon: IconName::Close, label: "Tutup lirik", class: "text-ink", onclick: move |_| set_view(FullView::Cover) }
-                            }
+                        IconButton {
+                            icon: IconName::Close,
+                            label: if view == FullView::Queue { "Tutup antrean" } else { "Tutup lirik" },
+                            class: "text-ink",
+                            onclick: move |_| set_view(FullView::Cover),
                         }
-                        Lyrics { size: LyricsSize::Full }
+                    }
+                    div { class: "scroll-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto",
+                        if view == FullView::Queue {
+                            QueueView {}
+                        } else {
+                            Lyrics { size: LyricsSize::Full }
+                        }
                     }
                 }
             }
