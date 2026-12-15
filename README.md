@@ -186,7 +186,7 @@ scripts/deploy.sh rollback # kembali ke versi sebelumnya
 - Kebutuhan produk: [docs/PRD.md](docs/PRD.md)
 - Rancangan teknis: [docs/SDD.md](docs/SDD.md)
 - Desain layar: [docs/design/](docs/design/)
-- API: spesifikasi OpenAPI 3.1 di `http://127.0.0.1:3000/api/openapi.json`
+- API: spesifikasi OpenAPI 3.1 di `http://127.0.0.1:3000/api/openapi.json`, tampilan interaktifnya di `http://127.0.0.1:3000/api/docs`
 - Atribusi gambar dan lagu: [CREDITS.md](CREDITS.md)
 
 ## Lisensi
