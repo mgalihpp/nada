@@ -3214,9 +3214,9 @@
       grid-template-columns: minmax(0,3fr) minmax(0,2fr);
     }
   }
-  .lg\:grid-cols-\[minmax\(0\,480px\)_1fr\] {
+  .lg\:grid-cols-\[minmax\(0\,480px\)_minmax\(0\,1fr\)\] {
     @media (width >= 64rem) {
-      grid-template-columns: minmax(0,480px) 1fr;
+      grid-template-columns: minmax(0,480px) minmax(0,1fr);
     }
   }
   .lg\:grid-cols-\[repeat\(auto-fill\,minmax\(152px\,1fr\)\)\] {
@@ -3874,9 +3874,9 @@
       }
     }
   }
-  .xl\:grid-cols-\[minmax\(0\,520px\)_1fr\] {
+  .xl\:grid-cols-\[minmax\(0\,520px\)_minmax\(0\,1fr\)\] {
     @media (width >= 80rem) {
-      grid-template-columns: minmax(0,520px) 1fr;
+      grid-template-columns: minmax(0,520px) minmax(0,1fr);
     }
   }
   .xl\:gap-20 {
