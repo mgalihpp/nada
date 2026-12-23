@@ -119,7 +119,7 @@ pub fn FullPlayer() -> Element {
             }
             div {
                 class: "grid min-h-0 flex-1 grid-cols-1 lg:px-16 lg:pb-8",
-                class: if view == FullView::Cover { "lg:mx-auto lg:w-full lg:max-w-[1280px]" } else { "lg:grid-cols-[minmax(0,480px)_1fr] lg:gap-16 xl:grid-cols-[minmax(0,520px)_1fr]" },
+                class: if view == FullView::Cover { "lg:mx-auto lg:w-full lg:max-w-[1280px]" } else { "lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]" },
                 // Left column on desktop; the whole screen on mobile when showing the cover.
                 div {
                     class: "scroll-thin min-h-0 flex-col justify-center-safe overflow-x-hidden overflow-y-auto px-6 pt-6 pb-6 lg:flex lg:px-0 lg:py-4",
